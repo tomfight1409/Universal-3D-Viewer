@@ -49,3 +49,6 @@ Ein sichtbares Fragment allein reicht bei einer Schnittebene nicht: Ein angeschn
 
 ## V2.9.7
 Zahlenlänge und Vorzeichen dürfen das Layout nicht bestimmen. Feste Wertspalten statt inhaltsabhängigem Flex-Wrapping; aktive Drag-Griffe nicht unter dem Cursor neu anordnen.
+
+## V2.9.8
+Ein gesperrtes Stempelzentrum darf nicht alle erlaubten Nachbarpixel verhindern. Markierungs- und Malmodus unterscheidbar machen; Erfolg durch tatsächliche Farbarrays prüfen und Nulländerung erklären.

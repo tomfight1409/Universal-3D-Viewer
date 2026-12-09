@@ -49,3 +49,6 @@ edit-visibility.js: analytischer Dreiecks-Halbraumtest und Gestenentscheidung; e
 
 ## V2.9.7
 section-gizmo.js: begrenzte Drag-Winkel, feste Griffanordnung und lokalisierte Dezimalwerte. editor.js: Pointer-Capture für die zwei Winkelgriffe, unabhängige Reset-Aktionen, synchroner Schnittzustand. index.html: feste CSS-Grid-Tracks, reservierte Wert- und Statusfelder.
+
+## V2.9.8
+Versionierter stroke-brush-v298.js mit begrenzter sichtbarer Ersatz-Seed-Suche, editor.js mit explizitem Direkt-Malmodus, Markierung→Farbcommit und sichtbarer Nulländerungs-Diagnose.

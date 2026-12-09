@@ -10,3 +10,6 @@ Bei aktivem Schnitt dürfen nur aktuell sichtbare, vollständig auf der erhalten
 
 ## Stabile Bedienelemente
 Numerische Werte und Statusmeldungen dürfen durch wechselnde Zeichenanzahl, Dezimalkomma oder Vorzeichen keine Bedienelemente in andere Zeilen verschieben. Feste Grid-Spalten und Wertfelder, tabellarische Ziffern und getrennte Scrollbereiche verwenden; bei unterschiedlichen Fenstergrößen responsiv prüfen. Direkte 3D-Griffe während einer Ziehgeste stabil halten.
+
+## Farbauftrag
+Markierung ist Vorschau, erfolgreiche Farbübernahme muss tatsächliche RGB-Daten und Grafikpuffer ändern. Bei null Änderungen begründen und Auswahl erhalten. Status im festen Viewerbereich sichtbar halten. Farb-/Schnittschutz niemals zur Fehlerumgehung abschalten.

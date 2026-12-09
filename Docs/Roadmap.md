@@ -50,3 +50,6 @@ Automatische Hintergrundnavigation und strenger Schnitt-Farbschutz implementiert
 
 ## V2.9.7
 Direkte Winkelgriffe, getrennte Resets und stabile Zahlenfelder implementiert. Nächste Priorität reale Desktop-/Safari-/iPhone-Abnahme, insbesondere schmaler Dock und Pointer-Gesten.
+
+## V2.9.8
+Farbauftrag und Rückmeldung verbessert. Benutzerabnahme von direktem Pinsel, markierter Farbübernahme und Schnittschutz vor weiteren Erweiterungen.
