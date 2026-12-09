@@ -55,3 +55,6 @@ Versionierter stroke-brush-v298.js mit begrenzter sichtbarer Ersatz-Seed-Suche, 
 
 ## V2.9.9
 visible-readback.js: ID-Auswertung in Zeilenblöcken; strokeCommit übernimmt die ID-Maske der unveränderten Strichansicht.
+
+## V2.10
+smart-area.js: begrenzte geometrische Kandidaten, Formwachstum, Farbfleck, Schale und Zwischenstufen. editor.js: Hover-/Stufen-/Klick-Controller und Sichtbarkeitsnachweis; separater GPU-Highlight-Kanal.

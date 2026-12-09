@@ -55,3 +55,6 @@ Ein gesperrtes Stempelzentrum darf nicht alle erlaubten Nachbarpixel verhindern.
 
 ## V2.9.9
 Displayauflösung darf eine notwendige Sicherheitsprüfung nicht komplett blockieren. Speicher durch Zeilenblöcke begrenzen; bereits belegte Sichtbarkeit nur bei unverändertem Zustand wiederverwenden.
+
+## V2.10
+Mehrere diskrete Formkandidaten sind bei komplexen Meshes nützlicher als ein einziger Sensitivitätswert. Die markierte Vorschau muss unabhängig von Materialfarben sein und darf keine Sichtbarkeitsprüfung beeinflussen.

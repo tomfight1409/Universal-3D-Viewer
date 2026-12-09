@@ -16,3 +16,6 @@ Markierung ist Vorschau, erfolgreiche Farbübernahme muss tatsächliche RGB-Date
 
 ## Sichtbarkeitsprüfung auf Retina
 Kein starres Gesamtpixellimit für die verpflichtende Sichtprüfung. GPU-Readback blockweise mit fester Speichergrenze; keine Qualitätsreduktion oder Umgehung des Schnittschutzes.
+
+## Automatisches Färben
+Hover-Vorschau strikt von echten Modellfarben trennen. Mausrad-Stufen müssen nachvollziehbar sein, Klick nur aktuelle sichtbare und freigegebene Vorschau übernehmen; Kamera- oder Schnittwechsel invalidiert veraltete Vorschau.
