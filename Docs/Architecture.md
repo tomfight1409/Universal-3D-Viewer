@@ -13,3 +13,6 @@ color-advanced.js: flächenbasierte Inselprüfung, iterative lokale Kanten-Glät
 
 ## V2.4
 geometry-select.js: kantenbasierte Flood-Auswahl, planare Filter, Normalenkovarianz/Jacobi-Eigenvektor und Kreis-Fit für gerade Zylinder, Auswahlmorphologie, Scanline-Lasso. editor.js: Auswahlmasken pro Objekt, GPU-Picking, Vorschau/Schutz, Foto-Pipette, Konfliktwachen mit Auto-Korrektur.
+
+## V2.5
+magnetic.js: geodätisch begrenztes Band, binärer Maxflow/Min-Cut mit geometrischen Kosten, Schutz und optionalem räumlichem Radius. editor.js: Magnetmodus, Modellfarbpipette, Bereichspunkte, selektive Vorschau und Undo über bestehenden Auto-Review.

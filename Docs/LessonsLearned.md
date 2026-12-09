@@ -13,3 +13,6 @@ Echter Trike-Test zeigt: mehr Korrekturen bedeuten nicht automatisch höhere Qua
 
 ## V2.4
 Farbunabhängige Geometrieauswahl behebt am Trike größere Farbflecken gezielt. Rohr-Fit muss bei Mehrdeutigkeit ablehnen; Radius-/Winkelgrenzen und Vorschau sind unverzichtbar. Foto-Pipette ist keine registrierte Texturprojektion.
+
+## V2.5
+Eine kürzere Farbkante ist kein Nachweis richtiger Bauteilfarbe. Globale Min-Cut-Vorschau kann gewollte Details ummalen; lokale Begrenzung, Schutz und explizite Übernahme bleiben notwendig.

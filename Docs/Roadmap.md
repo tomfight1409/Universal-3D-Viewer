@@ -14,3 +14,6 @@ Intensiv, Referenzpunkte, vier Zielfarben und Fehlerliste implementiert. Nächst
 
 ## V2.4
 Geometriebasierte Flächenauswahl, gerader Rohr-Fit, sichtbares Lasso und Referenzfoto-Pipette implementiert. Nächste Phasen: echte iPhone-Abnahme, robustere Bauteilgrenzen und Mehrfach-Fits für gebogene Rohre, optionale registrierte Mehrbild-Farbprojektion, kontinuierlicher Pinsel, Geometrie- und Wandstärkenprüfung, STEP/Bambu-Kompatibilität.
+
+## V2.5
+Magnetische Zweifarbgrenzen und lokale Begrenzung umgesetzt. Nächste Phasen: echte Geräteabnahme, bessere segmentbezogene Bauteilgrenzen, robuste gebogene Rohrverfolgung, Symmetrie, kontinuierlicher Pinsel und registrierte Referenzbildprojektion; geometrische Prüfung erst nach stabiler Farbkorrektur.
