@@ -47,3 +47,6 @@ Hover-Richtung und lokale Winkelregler implementiert. Nächste Priorität: reale
 
 ## V2.9.6
 Automatische Hintergrundnavigation und strenger Schnitt-Farbschutz implementiert. Nächste Priorität: reale Geräteabnahme und großer Trike-Farbtest.
+
+## V2.9.7
+Direkte Winkelgriffe, getrennte Resets und stabile Zahlenfelder implementiert. Nächste Priorität reale Desktop-/Safari-/iPhone-Abnahme, insbesondere schmaler Dock und Pointer-Gesten.

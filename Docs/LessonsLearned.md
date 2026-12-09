@@ -46,3 +46,6 @@ Schnittebene vor Klick visuell verständlich machen; Vorhersage und Übernahme m
 
 ## V2.9.6
 Ein sichtbares Fragment allein reicht bei einer Schnittebene nicht: Ein angeschnittenes Dreieck muss vor Farbänderung vollständig geschützt bleiben. Gestenbesitz beim ersten Pointer-Down festlegen. Undo/Redo darf unter Sichtbegrenzung keinen verdeckten Farbzustand ändern.
+
+## V2.9.7
+Zahlenlänge und Vorzeichen dürfen das Layout nicht bestimmen. Feste Wertspalten statt inhaltsabhängigem Flex-Wrapping; aktive Drag-Griffe nicht unter dem Cursor neu anordnen.

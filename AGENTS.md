@@ -7,3 +7,6 @@ Der 3D-Viewer bleibt während der Werkzeugbedienung sichtbar. Werkzeug-Dock unab
 
 ## Sichtschutz und Gesten
 Bei aktivem Schnitt dürfen nur aktuell sichtbare, vollständig auf der erhaltenen Seite liegende Dreiecke farblich geändert werden. Dies gilt für Pinsel, Radierer, manuelle Flächenübernahme und Undo/Redo. Der vollständige Export bleibt unabhängig von der Darstellung. Bei Malwerkzeugen beginnt eine Hintergrundgeste immer als Navigation und darf nicht unterwegs zum Malen wechseln.
+
+## Stabile Bedienelemente
+Numerische Werte und Statusmeldungen dürfen durch wechselnde Zeichenanzahl, Dezimalkomma oder Vorzeichen keine Bedienelemente in andere Zeilen verschieben. Feste Grid-Spalten und Wertfelder, tabellarische Ziffern und getrennte Scrollbereiche verwenden; bei unterschiedlichen Fenstergrößen responsiv prüfen. Direkte 3D-Griffe während einer Ziehgeste stabil halten.

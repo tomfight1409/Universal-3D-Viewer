@@ -46,3 +46,6 @@ section-orientation.js: lokale Rotation, projizierte Dreieckspunktberechnung und
 
 ## V2.9.6
 edit-visibility.js: analytischer Dreiecks-Halbraumtest und Gestenentscheidung; editor.js: GPU-Trefferprüfung am Gestenbeginn, Sichtschutz im Farbcommit und Transaktionsprüfung für Undo/Redo.
+
+## V2.9.7
+section-gizmo.js: begrenzte Drag-Winkel, feste Griffanordnung und lokalisierte Dezimalwerte. editor.js: Pointer-Capture für die zwei Winkelgriffe, unabhängige Reset-Aktionen, synchroner Schnittzustand. index.html: feste CSS-Grid-Tracks, reservierte Wert- und Statusfelder.
