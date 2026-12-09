@@ -8,3 +8,6 @@ Farbeditor und Standard-3MF-Export implementiert. Nächste Phasen: Geräteabnahm
 
 ## V2.2
 Automatische Farbkorrektur mit Vorschau und Schutz implementiert. Nächste Phasen: reale iPhone-/Trike-Abnahme, kontinuierlicher Pinsel, Wandstärken/Geometrieanalyse, STEP, Bambu-Farbdekodierung.
+
+## V2.3
+Intensiv, Referenzpunkte, vier Zielfarben und Fehlerliste implementiert. Nächste Phase: praktische iPhone-Abnahme, geschützte Details und Korrekturqualität bei Trike weiter prüfen; erst dann kontinuierlicher Pinsel und Geometrie-/Wandstärkenanalyse.

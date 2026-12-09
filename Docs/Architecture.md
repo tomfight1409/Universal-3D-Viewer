@@ -7,3 +7,6 @@ editor-core.js: positionsbasierte Netzindizierung, Vertex-Inzidenz, Kanten-BFS, 
 
 ## V2.2
 auto-color.js: typed-array edge graph pro Importgruppe, konservative Flächen-/Grenzanalyse, RGB-Palettenabgleich. editor.js: nichtdestruktive GPU-Vorschau, lokale Schutzmasken und globale Schutzfarben, Undo-Transaktion mit individuellen Zielwerten.
+
+## V2.3
+color-advanced.js: flächenbasierte Inselprüfung, iterative lokale Kanten-Glättung, begrenzte Dijkstra-Mehrquellen-Ausbreitung, zusammenhängende Fehlergruppen mit Flächen-/Bounds-Auswertung. editor.js: Referenzpunkte, selektive Vorschau und explizite Übernahme.

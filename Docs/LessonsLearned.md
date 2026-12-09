@@ -7,3 +7,6 @@ Base-Material-Farben dürfen keine Vertexgradienten bilden; gemischte Vertexfarb
 
 ## V2.2
 Farbfehler sind heuristisch: kleine gewollte Details können ähnlich aussehen. Vorschau und Schutz vor jeder Übernahme; keine stillschweigende Geometrieänderung.
+
+## V2.3
+Echter Trike-Test zeigt: mehr Korrekturen bedeuten nicht automatisch höhere Qualität. Große Farbfehler werden sichtbar; gleichzeitig können echte Blinker und Kennzeichen verschwinden. Daher standardmäßig keine Auswahl, gezielte Prüfung und explizite Übernahme.
