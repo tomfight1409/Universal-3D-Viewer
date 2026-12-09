@@ -4,3 +4,6 @@ Statische PWA, WebGL2; Import in Worker oder kompatiblem Hauptthread-Modus. Impo
 
 ## V2.1
 editor-core.js: positionsbasierte Netzindizierung, Vertex-Inzidenz, Kanten-BFS, ZIP/CRC/XML-Export. editor.js: GPU-Readback und Face-ID-Picking, lokale Farbänderungen mit Undo/Redo, UI. CPU-Kopien nur bei Bearbeitung.
+
+## V2.2
+auto-color.js: typed-array edge graph pro Importgruppe, konservative Flächen-/Grenzanalyse, RGB-Palettenabgleich. editor.js: nichtdestruktive GPU-Vorschau, lokale Schutzmasken und globale Schutzfarben, Undo-Transaktion mit individuellen Zielwerten.

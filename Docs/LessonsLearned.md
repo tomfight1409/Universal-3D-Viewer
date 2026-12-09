@@ -4,3 +4,6 @@ Die iOS-Dateivorschau ist kein verlässlicher WebGL/Worker-Host; statische HTTPS
 
 ## V2.1
 Base-Material-Farben dürfen keine Vertexgradienten bilden; gemischte Vertexfarben benötigen Materials Extension. Farbe ändern ist keine geometrische Reparatur.
+
+## V2.2
+Farbfehler sind heuristisch: kleine gewollte Details können ähnlich aussehen. Vorschau und Schutz vor jeder Übernahme; keine stillschweigende Geometrieänderung.
