@@ -1,0 +1,2 @@
+# Architektur
+Statische PWA, WebGL2; Import in Worker oder kompatiblem Hauptthread-Modus. Importierte Dreiecke in Float32-/RGB8-Chunks, GPU-Puffer ohne automatische Reduktion. Modellgruppen aus 3MF-Objekten/GLB-Knoten; Clipping, Farbe und Explosion als GPU-Uniforms. Picking rendert drei Ein-Pixel-Pässe mit 24-Bit-Koordinaten. A/B lädt nur eine Datei gleichzeitig. Keine Uploads. Service Worker cacht App-Dateien, nicht Modelldateien.
