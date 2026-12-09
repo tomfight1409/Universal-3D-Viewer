@@ -29,13 +29,13 @@ function clipMatrix(cal,near,far,eye){let P=cal.P,depth;
 function classify(r,g,b,palette,maxDistance,margin){let best=-1,d1=Infinity,d2=Infinity;for(let i=0;i<palette.length;i++){let q=palette[i].sample,d=(r-q[0])**2+(g-q[1])**2+(b-q[2])**2;if(d<d1){d2=d1;d1=d;best=i;}else if(d<d2)d2=d;}return Math.sqrt(d1)<=maxDistance&&Math.sqrt(d2)-Math.sqrt(d1)>=margin?best:-1;}
 async function vote(ids,photo,w,h,n,palette,opts={},progress=()=>{},yieldFn=pause){if(!Number.isInteger(n)||n<1||n>16777214||ids.length!==w*h*4||photo.length!==ids.length||palette.length<2||palette.length>8)throw Error('Ungültige Projektion oder Farbpalette.');
  // Only allocate counts for observed face IDs, cap sparse memory. ID buffer uses bottom-up GL rows, photo is top-down.
- const slot=new Int32Array(n).fill(-1),observed=[],counts=[];let totalVisible=0,accepted=0,rejected=0;const maxObserved=600000;
+ const slot=new Int32Array(n).fill(-1),maxObserved=Math.min(600000,n,w*h),observed=new Uint32Array(maxObserved),stride=palette.length+1,counts=new Uint32Array(maxObserved*stride);let observedCount=0,totalVisible=0,accepted=0,rejected=0;
  for(let y=0;y<h;y++){for(let x=0;x<w;x++){let i=(y*w+x)*4,t=ids[i]*65536+ids[i+1]*256+ids[i+2]-1;if(t<0||t>=n)continue;totalVisible++;let pi=((h-1-y)*w+x)*4,k=photo[pi+3]>=240?classify(photo[pi],photo[pi+1],photo[pi+2],palette,opts.maxDistance??95,opts.margin??12):-1;
- let s=slot[t];if(s<0){if(observed.length>=maxObserved)throw Error('Zu viele sichtbare Dreiecke. Bildauflösung verkleinern.');s=observed.length;slot[t]=s;observed.push(t);counts.push(new Uint32Array(palette.length+1));}counts[s][palette.length]++;if(k>=0){counts[s][k]++;accepted++;}else rejected++;}
+ let s=slot[t];if(s<0){if(observedCount>=maxObserved)throw Error('Zu viele sichtbare Dreiecke. Bildauflösung verkleinern.');s=observedCount++;slot[t]=s;observed[s]=t;}let base=s*stride;counts[base+palette.length]++;if(k>=0){counts[base+k]++;accepted++;}else rejected++;}
  if(y%32===0){progress(y/h);await yieldFn();}}
  let proposals=[],uncertain=0,protectedCount=0,support=opts.minPixels??3,consensus=opts.consensus??.75;
- for(let s=0;s<observed.length;s++){let t=observed[s],c=counts[s],best=0;for(let k=1;k<palette.length;k++)if(c[k]>c[best])best=k;if(c[best]<support||c[best]/c[palette.length]<consensus){uncertain++;continue;}if(opts.blocked?.(t)){protectedCount++;continue;}proposals.push({t,k:palette[best].target,pixels:c[best],confidence:c[best]/c[palette.length]});if(s%65536===0)await yieldFn();}
- return {proposals,observed:observed.length,uncertain,protectedCount,totalVisible,accepted,rejected};
+ for(let s=0;s<observedCount;s++){if(s%65536===0)await yieldFn();let t=observed[s],base=s*stride,best=0;for(let k=1;k<palette.length;k++)if(counts[base+k]>counts[base+best])best=k;let pixels=counts[base+best],confidence=pixels/counts[base+palette.length];if(pixels<support||confidence<consensus){uncertain++;continue;}if(opts.blocked?.(t)){protectedCount++;continue;}proposals.push({t,k:palette[best].target,pixels,confidence});}
+ return {proposals,observed:observedCount,uncertain,protectedCount,totalVisible,accepted,rejected};
 }
 root.PhotoProjection={calibrate,project,clipMatrix,classify,vote};
 })(globalThis);
