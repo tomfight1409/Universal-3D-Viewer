@@ -31,3 +31,6 @@ photo-projection.js: projektive/affine Kamera-Schätzung, Clip-Matrix, RGB-Klass
 
 ## V2.9.1
 export-3mf.js: synchronisierte Material-/Ganzdreiecks-Palette, blockweiser ZIP-Writer mit raw/zlib/STORE-Fallback. editor.js: Blob-Link mit Lebenszyklus und optionalem Web Share, vorbereitete Datei wird bei Änderungen invalidiert.
+
+## V2.9.2
+visibility.js: unabhängige Sichtbarkeitsmasken, Vertexattribut-Erzeugung, Face-ID-Auswertung. index.html: GPU-Discard vor normalem Rendering und Picking. editor.js: Auswahl-/Sichtbarkeitshistorie, optionaler Sichtschutz, Depth-Readback vor manuellem Farbcommit, globale Werkzeuge gesperrt bei Sichtbegrenzung; Export bleibt vollständig.

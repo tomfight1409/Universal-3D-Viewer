@@ -32,3 +32,6 @@ Kalibrierte Einzelbildprojektion implementiert; als nächste Phase zuerst reale 
 
 ## V2.9.1
 Exportformat, Bambu-Ganzdreieckszuweisung und expliziter iOS-Speicherschritt korrigiert; nächste Priorität tatsächliche Safari- und Bambu-Abnahme, bevor weitere große Funktionen ergänzt werden.
+
+## V2.9.2
+Dreiecksweises Ausblenden/Isolieren und sichtbar begrenzte Farbkorrektur umgesetzt. Nächste Priorität: praktische Abnahme an verdeckten Radläufen, Browser-/iPhone- und 3MF-Exporttest.

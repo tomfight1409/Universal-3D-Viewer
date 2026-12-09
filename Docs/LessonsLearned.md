@@ -31,3 +31,6 @@ Referenzbildfarben dürfen nur nach bestätigter Kameraregistrierung übertragen
 
 ## V2.9.1
 Standardfarben und Bambu paint_color müssen bei jeder Änderung konsistent sein. Asynchrone Dateierzeugung und direkte Nutzeraktion zum Speichern trennen. Dateiintegrität und Farbzuordnung mit großem Modell unabhängig prüfen; keine Garantie für Slicer-Profile oder iOS-Speicherverhalten.
+
+## V2.9.2
+Ausblenden darf niemals geometrische Löschung sein. Sichtbarkeitsmasken müssen Rendering UND Picking beeinflussen, und Farbcommits müssen auch verdeckte, nicht nur ausgeblendete Dreiecke berücksichtigen. Ausblendauswahl darf Farbschutz nicht aufheben. Export unabhängig von Darstellung.
