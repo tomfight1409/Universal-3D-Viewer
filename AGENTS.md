@@ -18,13 +18,13 @@ Markierung ist Vorschau, erfolgreiche Farbübernahme muss tatsächliche RGB-Date
 Kein starres Gesamtpixellimit für die verpflichtende Sichtprüfung. GPU-Readback blockweise mit fester Speichergrenze; keine Qualitätsreduktion oder Umgehung des Schnittschutzes.
 
 ## Automatisches Färben
-Hover-Vorschau strikt von echten Modellfarben trennen. Mausrad-Stufen müssen nachvollziehbar sein, Klick nur aktuelle sichtbare und freigegebene Vorschau übernehmen; Kamera- oder Schnittwechsel invalidiert veraltete Vorschau.
+Hover-Vorschau strikt von echten Modellfarben trennen. Mausrad-Stufen müssen nachvollziehbar sein, Klick übernimmt die vollständige freigegebene Formauswahl einschließlich kameraverdeckter Rückseiten, solange kein expliziter Sichtschutz aktiv ist. Bei Schnitt, Ausblendung, Farbfilter oder aktiviertem „nur sichtbare Flächen“-Modus ist ein aktueller Sichtnachweis zwingend. Kamerawechsel erhält die Auswahlidentität; veralteter Sichtnachweis darf nicht benutzt werden.
 
 ## Auswahl und Kameranavigation
-Kamerabewegung darf eine bestehende automatische Auswahl nicht löschen. Auswahlidentität von Sichtbarkeitsnachweis trennen; vor Farbcommit aktuelle Sichtbarkeit und Schnittschutz neu prüfen. Navigation darf nicht als Farb-Tap gewertet werden.
+Kamerabewegung darf eine bestehende automatische Auswahl nicht löschen. Auswahlidentität von Sichtbarkeitsnachweis trennen; vor Farbcommit bei aktivem Sichtschutz aktuelle Sichtbarkeit und Schnittschutz neu prüfen. Navigation darf nicht als Farb-Tap gewertet werden.
 
 ## Geometriegebundene Auswahl
-Auswahl darf nicht auf den ursprünglichen sichtbaren Kameraausschnitt reduziert werden. Vollständigen erkannten Formbereich erhalten, Sichtbarkeit erst beim Commit als harte Farbänderungsgrenze prüfen. Touch-Navigation und Farbcommit ausdrücklich trennen.
+Auswahl darf nicht auf den ursprünglichen sichtbaren Kameraausschnitt reduziert werden. Vollständigen erkannten Formbereich erhalten und im normalen Smart-Modus vollständig übernehmen. Sichtbarkeit nur bei explizit aktivem Sichtschutz als harte Farbänderungsgrenze prüfen. Restflächenbereinigung muss denselben Geltungsbereich einhalten. Touch-Navigation und Farbcommit ausdrücklich trennen.
 
 ## Farbinvariante Formauswahl
 Standard-Smart-Auswahl ausschließlich geometrisch. RGB darf weder Kandidaten, Reihenfolge, Startstufe noch Hover-Wiederverwendung beeinflussen. Farbgrenzen nur in ausdrücklich gewähltem Farbmodus. Expliziten Farbschutz beim Farbcommit weiterhin erzwingen.
