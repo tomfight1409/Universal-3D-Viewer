@@ -40,3 +40,6 @@ clip-drag.js: projektive Achsenabbildung und Drag-Umrechnung. index.html: getren
 
 ## V2.9.4
 surface-section.js: lokale Normalenglättung über eindeutige Kanten, Ebenenanker und Offset, projizierte Ziehachse und Ebenenpolygon. index.html: beliebige GPU-Clipping-Normale mit optionalem Objektgruppen-Scope. editor.js: Flächenauswahl, Offset/Griff, Sitzungs-Wiederverwendung und bestehende Sichtschutz-Anbindung.
+
+## V2.9.5
+section-orientation.js: lokale Rotation, projizierte Dreieckspunktberechnung und Halbseitenlogik. editor.js: gedrosseltes Hover-Picking, SVG-Richtungspfeile, zwei Winkelregler mit persistentem Schnittzustand. index.html: temporäre Shader-Tönung ausschließlich bei normalem Rendern.

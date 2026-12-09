@@ -41,3 +41,6 @@ Kompakter Arbeitsbereich, direktes Ausblenden und ziehbare Schnittebene umgesetz
 
 ## V2.9.4
 Flächenbasierte Schnittanalyse und freiorientierter Normalen-Ziehgriff ergänzt. Priorität bleibt praktische Abnahme am Trike sowie Safari-/iPhone-/Exporttest.
+
+## V2.9.5
+Hover-Richtung und lokale Winkelregler implementiert. Nächste Priorität: reale Geräteabnahme; optional direkte 3D-Drehringe.

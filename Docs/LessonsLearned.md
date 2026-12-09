@@ -40,3 +40,6 @@ Werkzeugmenüs dürfen die Modellansicht nicht verdrängen. Interaktionen direkt
 
 ## V2.9.4
 Eine frei orientierbare Schnittebene muss am gewählten Oberflächenpunkt verankert sein. Mesh-Normalen lokal glätten, nicht über scharfe Kanten mitteln. Schnitt und Gizmo getrennt schalten, damit freigelegte Flächen ohne störenden Griff bearbeitet werden können.
+
+## V2.9.5
+Schnittebene vor Klick visuell verständlich machen; Vorhersage und Übernahme müssen bei gültigem Hover dieselbe Richtung verwenden. Drehung und Verschiebung getrennt bedienbar halten.
