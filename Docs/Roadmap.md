@@ -44,3 +44,6 @@ Flächenbasierte Schnittanalyse und freiorientierter Normalen-Ziehgriff ergänzt
 
 ## V2.9.5
 Hover-Richtung und lokale Winkelregler implementiert. Nächste Priorität: reale Geräteabnahme; optional direkte 3D-Drehringe.
+
+## V2.9.6
+Automatische Hintergrundnavigation und strenger Schnitt-Farbschutz implementiert. Nächste Priorität: reale Geräteabnahme und großer Trike-Farbtest.

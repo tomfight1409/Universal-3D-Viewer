@@ -4,3 +4,6 @@ Zentraler Universal 3D Viewer. Originalauflösung erhalten. STL, 3MF, GLB, OBJ l
 
 ## UI-Regel
 Der 3D-Viewer bleibt während der Werkzeugbedienung sichtbar. Werkzeug-Dock unabhängig scrollbar und einklappbar, keine unbeschränkt über dem Viewer wachsenden Menüs. Mobile Touch-Ziele und frei zugängliche Auswahl-Schnellaktionen erhalten. Sichtbarkeitswerkzeuge niemals mit Geometrielöschung verwechseln.
+
+## Sichtschutz und Gesten
+Bei aktivem Schnitt dürfen nur aktuell sichtbare, vollständig auf der erhaltenen Seite liegende Dreiecke farblich geändert werden. Dies gilt für Pinsel, Radierer, manuelle Flächenübernahme und Undo/Redo. Der vollständige Export bleibt unabhängig von der Darstellung. Bei Malwerkzeugen beginnt eine Hintergrundgeste immer als Navigation und darf nicht unterwegs zum Malen wechseln.

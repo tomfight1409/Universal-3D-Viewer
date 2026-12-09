@@ -43,3 +43,6 @@ Eine frei orientierbare Schnittebene muss am gewählten Oberflächenpunkt verank
 
 ## V2.9.5
 Schnittebene vor Klick visuell verständlich machen; Vorhersage und Übernahme müssen bei gültigem Hover dieselbe Richtung verwenden. Drehung und Verschiebung getrennt bedienbar halten.
+
+## V2.9.6
+Ein sichtbares Fragment allein reicht bei einer Schnittebene nicht: Ein angeschnittenes Dreieck muss vor Farbänderung vollständig geschützt bleiben. Gestenbesitz beim ersten Pointer-Down festlegen. Undo/Redo darf unter Sichtbegrenzung keinen verdeckten Farbzustand ändern.

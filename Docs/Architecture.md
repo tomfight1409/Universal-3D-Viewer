@@ -43,3 +43,6 @@ surface-section.js: lokale Normalenglättung über eindeutige Kanten, Ebenenanke
 
 ## V2.9.5
 section-orientation.js: lokale Rotation, projizierte Dreieckspunktberechnung und Halbseitenlogik. editor.js: gedrosseltes Hover-Picking, SVG-Richtungspfeile, zwei Winkelregler mit persistentem Schnittzustand. index.html: temporäre Shader-Tönung ausschließlich bei normalem Rendern.
+
+## V2.9.6
+edit-visibility.js: analytischer Dreiecks-Halbraumtest und Gestenentscheidung; editor.js: GPU-Trefferprüfung am Gestenbeginn, Sichtschutz im Farbcommit und Transaktionsprüfung für Undo/Redo.
