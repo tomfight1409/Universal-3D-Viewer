@@ -61,3 +61,6 @@ Mehrere diskrete Formkandidaten sind bei komplexen Meshes nützlicher als ein ei
 
 ## V2.10.1
 Kamerazustand darf Sichtbarkeitsbelege invalidieren, aber nicht die Auswahlidentität. Vor Übernahme neuen Beleg erfassen; Navigationstaps ausschließen.
+
+## V2.10.2
+Persistenter Zustand allein genügt nicht, wenn Kandidaten auf den anfänglichen sichtbaren Ausschnitt beschränkt sind. Geometrieauswahl und sichtbaren Farbcommit getrennt halten. Browsercache mit versionierten Scripts entschärfen.

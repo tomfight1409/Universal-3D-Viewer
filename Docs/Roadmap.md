@@ -62,3 +62,6 @@ MeshSplitter-inspirierte automatische Hover-Farbübernahme umgesetzt. Priorität
 
 ## V2.10.1
 Auswahl bei Kameranavigation erhalten. Nächste Priorität iPhone-/Mac-Praxistest und Schnitt-Farbauftrag.
+
+## V2.10.2
+Gesamte Formauswahl bei Kameradrehung erhalten, Touch-Commit getrennt. Nächste Priorität Geräteabnahme mit realem Modell und aktivem Schnitt.

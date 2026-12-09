@@ -22,3 +22,6 @@ Hover-Vorschau strikt von echten Modellfarben trennen. Mausrad-Stufen müssen na
 
 ## Auswahl und Kameranavigation
 Kamerabewegung darf eine bestehende automatische Auswahl nicht löschen. Auswahlidentität von Sichtbarkeitsnachweis trennen; vor Farbcommit aktuelle Sichtbarkeit und Schnittschutz neu prüfen. Navigation darf nicht als Farb-Tap gewertet werden.
+
+## Geometriegebundene Auswahl
+Auswahl darf nicht auf den ursprünglichen sichtbaren Kameraausschnitt reduziert werden. Vollständigen erkannten Formbereich erhalten, Sichtbarkeit erst beim Commit als harte Farbänderungsgrenze prüfen. Touch-Navigation und Farbcommit ausdrücklich trennen.
