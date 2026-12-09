@@ -70,3 +70,6 @@ smart-area-v2103.js: RGB-freie geometrische Standardkandidaten; editor-v2.10.3.j
 
 ## V2.11 Beta
 mesh-shape-v211.js: speicherbewusste geometrische Analyse und Auswahl. mesh-shape-worker-v211.js: Worker/Cache. smart-area-v211-client.js: Worker-Adapter, legacy Farbe separat. editor-v2.11-beta.js und viewer-v2.11-beta.html: isolierte UI, bestehender Sichtschutz unverändert.
+
+## V2.11.2 Beta
+Smart-Commit trennt geometrische Face-ID-Auswahl von Kameraokklusion. Nur `visibilityScope()` erzwingt `captureVisible()`; `limitVisible` schützt weiterhin Schnitt, ausgeblendete Flächen und explizite Farb-/Flächenlocks. Dieselbe Maske gilt für lokale Restflächenbereinigung. UI zeigt den Geltungsbereich.
