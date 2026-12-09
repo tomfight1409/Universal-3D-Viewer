@@ -52,3 +52,6 @@ section-gizmo.js: begrenzte Drag-Winkel, feste Griffanordnung und lokalisierte D
 
 ## V2.9.8
 Versionierter stroke-brush-v298.js mit begrenzter sichtbarer Ersatz-Seed-Suche, editor.js mit explizitem Direkt-Malmodus, Markierung→Farbcommit und sichtbarer Nulländerungs-Diagnose.
+
+## V2.9.9
+visible-readback.js: ID-Auswertung in Zeilenblöcken; strokeCommit übernimmt die ID-Maske der unveränderten Strichansicht.

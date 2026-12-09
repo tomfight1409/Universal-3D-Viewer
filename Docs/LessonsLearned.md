@@ -52,3 +52,6 @@ Zahlenlänge und Vorzeichen dürfen das Layout nicht bestimmen. Feste Wertspalte
 
 ## V2.9.8
 Ein gesperrtes Stempelzentrum darf nicht alle erlaubten Nachbarpixel verhindern. Markierungs- und Malmodus unterscheidbar machen; Erfolg durch tatsächliche Farbarrays prüfen und Nulländerung erklären.
+
+## V2.9.9
+Displayauflösung darf eine notwendige Sicherheitsprüfung nicht komplett blockieren. Speicher durch Zeilenblöcke begrenzen; bereits belegte Sichtbarkeit nur bei unverändertem Zustand wiederverwenden.

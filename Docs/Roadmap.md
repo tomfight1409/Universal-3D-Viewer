@@ -53,3 +53,6 @@ Direkte Winkelgriffe, getrennte Resets und stabile Zahlenfelder implementiert. N
 
 ## V2.9.8
 Farbauftrag und Rückmeldung verbessert. Benutzerabnahme von direktem Pinsel, markierter Farbübernahme und Schnittschutz vor weiteren Erweiterungen.
+
+## V2.9.9
+Schnitt-Farbauftrag bei großen Framebuffern korrigiert. Geräteabnahme; als nächstes MeshSplitter-inspirierte automatische Hover-Auswahl.

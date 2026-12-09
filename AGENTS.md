@@ -13,3 +13,6 @@ Numerische Werte und Statusmeldungen dürfen durch wechselnde Zeichenanzahl, Dez
 
 ## Farbauftrag
 Markierung ist Vorschau, erfolgreiche Farbübernahme muss tatsächliche RGB-Daten und Grafikpuffer ändern. Bei null Änderungen begründen und Auswahl erhalten. Status im festen Viewerbereich sichtbar halten. Farb-/Schnittschutz niemals zur Fehlerumgehung abschalten.
+
+## Sichtbarkeitsprüfung auf Retina
+Kein starres Gesamtpixellimit für die verpflichtende Sichtprüfung. GPU-Readback blockweise mit fester Speichergrenze; keine Qualitätsreduktion oder Umgehung des Schnittschutzes.
