@@ -67,3 +67,6 @@ Persistenter Zustand allein genügt nicht, wenn Kandidaten auf den anfänglichen
 
 ## V2.10.3
 Auch ein zusätzlicher Farbkandidat oder RGB-Cachevergleich kann die geometrische Stufenauswahl beeinflussen. Farbinvarianz mit identischer Geometrie und unterschiedlichen Farben testen.
+
+## V2.11 Beta
+Übereinstimmende Dreieckszahlen allein reichen nicht; konkrete Face-ID-IoU messen. Tolerante Verschweißung kann ein geschlossenes Mesh verschlechtern. Startstufe nicht ohne brauchbaren Formvergleich auf ganze Schale setzen.

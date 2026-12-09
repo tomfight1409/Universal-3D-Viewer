@@ -67,3 +67,6 @@ smart-area-v2102.js behält optional verdeckte Kandidaten; Auswahl an Modell-Epo
 
 ## V2.10.3
 smart-area-v2103.js: RGB-freie geometrische Standardkandidaten; editor-v2.10.3.js: getrennte Auswahlbasis und Commit-Schutz.
+
+## V2.11 Beta
+mesh-shape-v211.js: speicherbewusste geometrische Analyse und Auswahl. mesh-shape-worker-v211.js: Worker/Cache. smart-area-v211-client.js: Worker-Adapter, legacy Farbe separat. editor-v2.11-beta.js und viewer-v2.11-beta.html: isolierte UI, bestehender Sichtschutz unverändert.

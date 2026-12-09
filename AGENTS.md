@@ -28,3 +28,6 @@ Auswahl darf nicht auf den ursprünglichen sichtbaren Kameraausschnitt reduziert
 
 ## Farbinvariante Formauswahl
 Standard-Smart-Auswahl ausschließlich geometrisch. RGB darf weder Kandidaten, Reihenfolge, Startstufe noch Hover-Wiederverwendung beeinflussen. Farbgrenzen nur in ausdrücklich gewähltem Farbmodus. Expliziten Farbschutz beim Farbcommit weiterhin erzwingen.
+
+## MeshSplitter-Auswahlkern
+Beta- und stabile Hauptversion getrennt halten, bis tatsächlicher Geräte-/Modelltest bestanden ist. Originalgeometrie und RGB-Freiheit der Standardformauswahl garantieren; keine tolerante Verschweißung ohne Topologiebeleg. Vergleich auf identischen Startdreiecken per Face-ID-IoU; keine privaten Meshes/Startkoordinaten veröffentlichen.

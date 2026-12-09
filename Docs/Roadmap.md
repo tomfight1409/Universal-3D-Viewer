@@ -68,3 +68,6 @@ Gesamte Formauswahl bei Kameradrehung erhalten, Touch-Commit getrennt. Nächste 
 
 ## V2.10.3
 Farbinvariante Formauswahl ergänzt. Nächste Priorität Geräteabnahme und Verbesserung geometrischer Grenzen am Trike.
+
+## V2.11 Beta
+Geometriekern und Worker umgesetzt; lokale Referenzvergleiche bestanden. Offene Abnahme: echte WebGL-Bedienung, Safari, Mac-Laufzeit/Speicher und iPhone-Testwürfel. Erst danach Hauptversion umstellen.
