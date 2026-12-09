@@ -25,3 +25,6 @@ symmetry.js: lokaler räumlicher Hash reflektierter Quellen, Normalen-/Flächenf
 
 ## V2.8
 stroke-brush.js: begrenzte Strichabtastung, sichtbarer Face-ID-Puffer, lokale verbundene Auswahl pro Abdruck. editor.js: Capture-Pointer-Ereignisse, SVG-Strichvorschau, explizite Navigation, gespeicherte Import-RGB-Kopie, Undo-Transaktionen mit optionalem After-Buffer für den Radierer, SymmetryColor für opt-in Spiegelung.
+
+## V2.9
+photo-projection.js: projektive/affine Kamera-Schätzung, Clip-Matrix, RGB-Klassifizierung und kompakte sichtbarkeitsbasierte Abstimmung. editor.js: lokale Foto-/Punktverwaltung, offscreen WebGL-FBO mit Depth und Face-ID, Konturüberlagerung, nichtdestruktive Vorschau und bestehende Undo-Transaktion.

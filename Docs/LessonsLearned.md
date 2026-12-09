@@ -25,3 +25,6 @@ KI-generierte linke und rechte Oberflächen können unterschiedlich trianguliert
 
 ## V2.8
 Touch-Rotation und Malen müssen klar getrennt sein. Ein GPU-Readback pro Strich statt pro Bewegung reduziert Synchronisationsaufwand. Radierer darf weder Geometrie entfernen noch pauschal grau färben; importierte Vertexfarben erhalten. Simulierte Tests ersetzen keinen Geräte-/WebGL-Test.
+
+## V2.9
+Referenzbildfarben dürfen nur nach bestätigter Kameraregistrierung übertragen werden; tiefe/verdeckt liegende Oberflächen bleiben ohne Bildbeleg unverändert. Reprojektionsfehler ist kein semantischer Qualitätsnachweis. Ein Einzelbild deckt nicht das ganze Modell ab.

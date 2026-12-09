@@ -26,3 +26,6 @@ Spiegelauswahl mit strenger und flächenorientierter Zuordnung implementiert. N�
 
 ## V2.8
 Kontinuierlicher Pinsel, Farbradierer und optionale strenge Spiegelung implementiert. Nächste Priorität: echte Geräteabnahme, große Trike-Datei mit Strich-/Undo-/Export-Tests; danach registrierte Mehrbildprojektion und Geometrieprüfung.
+
+## V2.9
+Kalibrierte Einzelbildprojektion implementiert; als nächste Phase zuerst reale Trike-/iPhone-Abnahme, Verbesserung der Referenzregistrierung und Mehrbildfusion, danach Geometrie- und Wandstärkenprüfung.
