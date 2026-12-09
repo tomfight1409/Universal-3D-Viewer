@@ -35,3 +35,6 @@ Exportformat, Bambu-Ganzdreieckszuweisung und expliziter iOS-Speicherschritt kor
 
 ## V2.9.2
 Dreiecksweises Ausblenden/Isolieren und sichtbar begrenzte Farbkorrektur umgesetzt. Nächste Priorität: praktische Abnahme an verdeckten Radläufen, Browser-/iPhone- und 3MF-Exporttest.
+
+## V2.9.3
+Kompakter Arbeitsbereich, direktes Ausblenden und ziehbare Schnittebene umgesetzt. Priorität: tatsächliche mobile Layout- und Bedienabnahme, ggf. lokal begrenzte Schnittbox, danach weitere Farbwerkzeuge.

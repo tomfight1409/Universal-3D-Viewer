@@ -34,3 +34,6 @@ Standardfarben und Bambu paint_color müssen bei jeder Änderung konsistent sein
 
 ## V2.9.2
 Ausblenden darf niemals geometrische Löschung sein. Sichtbarkeitsmasken müssen Rendering UND Picking beeinflussen, und Farbcommits müssen auch verdeckte, nicht nur ausgeblendete Dreiecke berücksichtigen. Ausblendauswahl darf Farbschutz nicht aufheben. Export unabhängig von Darstellung.
+
+## V2.9.3
+Werkzeugmenüs dürfen die Modellansicht nicht verdrängen. Interaktionen direkt in der Ansicht und getrennt scrollbare, einklappbare Werkzeuge bevorzugen. Ziehen einer Schnittebene ist eine Darstellungsoperation; versteckte Geometrie bleibt beim Export erhalten.

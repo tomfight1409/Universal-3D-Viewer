@@ -34,3 +34,6 @@ export-3mf.js: synchronisierte Material-/Ganzdreiecks-Palette, blockweiser ZIP-W
 
 ## V2.9.2
 visibility.js: unabhängige Sichtbarkeitsmasken, Vertexattribut-Erzeugung, Face-ID-Auswertung. index.html: GPU-Discard vor normalem Rendering und Picking. editor.js: Auswahl-/Sichtbarkeitshistorie, optionaler Sichtschutz, Depth-Readback vor manuellem Farbcommit, globale Werkzeuge gesperrt bei Sichtbegrenzung; Export bleibt vollständig.
+
+## V2.9.3
+clip-drag.js: projektive Achsenabbildung und Drag-Umrechnung. index.html: getrenntes Grid-Layout mit festem Viewer, scrollbarem Dock, kompakter Toolbar und Overlay-Griff. editor.js: Dock-Zustand, Schnellaktionen und bestehende Clipping-/Sichtbarkeitsanbindung.
