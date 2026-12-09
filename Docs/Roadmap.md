@@ -65,3 +65,6 @@ Auswahl bei Kameranavigation erhalten. Nächste Priorität iPhone-/Mac-Praxistes
 
 ## V2.10.2
 Gesamte Formauswahl bei Kameradrehung erhalten, Touch-Commit getrennt. Nächste Priorität Geräteabnahme mit realem Modell und aktivem Schnitt.
+
+## V2.10.3
+Farbinvariante Formauswahl ergänzt. Nächste Priorität Geräteabnahme und Verbesserung geometrischer Grenzen am Trike.

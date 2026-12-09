@@ -64,3 +64,6 @@ Smart-Controller: persistente Face-ID-Auswahl, separater Schnitt-/Filterzustand,
 
 ## V2.10.2
 smart-area-v2102.js behält optional verdeckte Kandidaten; Auswahl an Modell-Epoch gebunden. Versionierter Editor, zentraler Kamera-Gesten-Hook, Touch-Übernahmeleiste und frischer Sichtbeleg beim Commit.
+
+## V2.10.3
+smart-area-v2103.js: RGB-freie geometrische Standardkandidaten; editor-v2.10.3.js: getrennte Auswahlbasis und Commit-Schutz.

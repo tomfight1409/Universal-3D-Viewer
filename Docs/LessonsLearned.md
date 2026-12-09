@@ -64,3 +64,6 @@ Kamerazustand darf Sichtbarkeitsbelege invalidieren, aber nicht die Auswahlident
 
 ## V2.10.2
 Persistenter Zustand allein genügt nicht, wenn Kandidaten auf den anfänglichen sichtbaren Ausschnitt beschränkt sind. Geometrieauswahl und sichtbaren Farbcommit getrennt halten. Browsercache mit versionierten Scripts entschärfen.
+
+## V2.10.3
+Auch ein zusätzlicher Farbkandidat oder RGB-Cachevergleich kann die geometrische Stufenauswahl beeinflussen. Farbinvarianz mit identischer Geometrie und unterschiedlichen Farben testen.

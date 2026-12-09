@@ -25,3 +25,6 @@ Kamerabewegung darf eine bestehende automatische Auswahl nicht löschen. Auswahl
 
 ## Geometriegebundene Auswahl
 Auswahl darf nicht auf den ursprünglichen sichtbaren Kameraausschnitt reduziert werden. Vollständigen erkannten Formbereich erhalten, Sichtbarkeit erst beim Commit als harte Farbänderungsgrenze prüfen. Touch-Navigation und Farbcommit ausdrücklich trennen.
+
+## Farbinvariante Formauswahl
+Standard-Smart-Auswahl ausschließlich geometrisch. RGB darf weder Kandidaten, Reihenfolge, Startstufe noch Hover-Wiederverwendung beeinflussen. Farbgrenzen nur in ausdrücklich gewähltem Farbmodus. Expliziten Farbschutz beim Farbcommit weiterhin erzwingen.
