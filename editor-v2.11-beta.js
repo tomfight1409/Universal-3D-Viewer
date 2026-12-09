@@ -4,6 +4,7 @@
 const C=window.PaintCore;
 if(!C){say('Farbeditor konnte nicht geladen werden. Webseite neu laden.',true);return;}
 let enabled=false,busy=false,edited=false,sample=false,chunks=null,groups=null,history=[],redo=[],historyBytes=0,epoch=0,tap=null,sourceWarnings=[];
+let residualGraphCache=null;
 const budget=48*1024*1024, next=()=>new Promise(r=>setTimeout(r,0));
 
 const A=window.AutoColor;
@@ -271,8 +272,8 @@ function smartCancelPending(){if(smartTimer!==null){clearTimeout(smartTimer);sma
 function smartKeep(){smartCancelPending();if(smartResult){smartLocked=true;dirty=true;smartUI();}}
 function cameraMoved(){if(smartMode()&&(smartResult||smartRunning||smartTimer!==null)){if(!smartLocked||smartRunning||smartTimer!==null)smartKeep();}if(smartMode()&&tap)tap.valid=false;}
 function smartClearGPU(){if(gl&&!gl.isContextLost())for(let m of smartMeshes){gl.bindVertexArray(m.vao);gl.disableVertexAttribArray(loc.smart);gl.vertexAttrib1f(loc.smart,0);gl.bindVertexArray(null);}smartMeshes.clear();dirty=true;}
-function smartClear(reset=false){if(smartTimer!==null){clearTimeout(smartTimer);smartTimer=null;}smartSerial++;smartWanted=null;smartResult=null;smartLocked=false;smartClearGPU();if(reset){smartGraphCache=null;SA?.dispose?.();}}
-function smartUI(){let active=smartActive(),r=smartResult,c=r?.list[r.index];$('smartPanel').hidden=!smartMode()||geoEnabled;let off=!active||busy;for(let id of ['smartLevel','smartPrev','smartNext','smartSame'])$(id).disabled=off||id!=='smartSame'&&!c;$('smartLevel').max=String(Math.max(0,(r?.list.length||1)-1));$('smartLevel').value=String(r?.index||0);$('smartLevelRead').textContent=c?(r.index+1)+' / '+r.list.length:'–';$('smartPrev').disabled=off||!c||r.index===0;$('smartNext').disabled=off||!c||r.index===r.list.length-1;$('smartLock').disabled=off||!c;$('smartLock').setAttribute('aria-pressed',String(smartLocked));$('smartLock').textContent=smartLocked?'Auswahl fixiert':'Auswahl fixieren';$('smartApply').disabled=off||!c||!smartHighlight();$('smartNew').disabled=off||!c;let count=c?c.ids.length.toLocaleString('de-DE')+' markiert':'Keine Auswahl';$('smartPersistentCount').textContent=count;$('smartTouchCount').textContent=count;$('smartTouchBar').hidden=!active||!c;$('smartTouchApply').disabled=off||!c;$('smartTouchNew').disabled=off||!c;if(!smartMode()&&smartResult)smartClear();if(!smartMode()){smartGraphCache=null;SA?.dispose?.();}if(smartMode()){$('paintRadius').disabled=true;$('paintProtect').disabled=true;}}
+function smartClear(reset=false){if(smartTimer!==null){clearTimeout(smartTimer);smartTimer=null;}smartSerial++;smartWanted=null;smartResult=null;smartLocked=false;smartClearGPU();if(reset){smartGraphCache=null;residualGraphCache=null;SA?.dispose?.();}}
+function smartUI(){let active=smartActive(),r=smartResult,c=r?.list[r.index];$('smartPanel').hidden=!smartMode()||geoEnabled;let off=!active||busy;$('smartResidual').disabled=off;for(let id of ['smartLevel','smartPrev','smartNext','smartSame'])$(id).disabled=off||id!=='smartSame'&&!c;$('smartLevel').max=String(Math.max(0,(r?.list.length||1)-1));$('smartLevel').value=String(r?.index||0);$('smartLevelRead').textContent=c?(r.index+1)+' / '+r.list.length:'–';$('smartPrev').disabled=off||!c||r.index===0;$('smartNext').disabled=off||!c||r.index===r.list.length-1;$('smartLock').disabled=off||!c;$('smartLock').setAttribute('aria-pressed',String(smartLocked));$('smartLock').textContent=smartLocked?'Auswahl fixiert':'Auswahl fixieren';$('smartApply').disabled=off||!c||!smartHighlight();$('smartNew').disabled=off||!c;let count=c?c.ids.length.toLocaleString('de-DE')+' markiert':'Keine Auswahl';$('smartPersistentCount').textContent=count;$('smartTouchCount').textContent=count;$('smartTouchBar').hidden=!active||!c;$('smartTouchApply').disabled=off||!c;$('smartTouchNew').disabled=off||!c;if(!smartMode()&&smartResult)smartClear();if(!smartMode()){smartGraphCache=null;SA?.dispose?.();}if(smartMode()){$('paintRadius').disabled=true;$('paintProtect').disabled=true;}}
 function smartShow(){smartClearGPU();let r=smartResult,c=r?.list[r.index];if(!c||!smartHighlight()){smartUI();return;}try{let by=new Map();for(let t of c.ids){let h=strokeChunk(r.g,t);if(!h)continue;if(!by.has(h.c))by.set(h.c,new Uint8Array(h.c.n*3));by.get(h.c).fill(1,h.i*3,h.i*3+3);}for(let [c,arr] of by){let m=c.m;gl.bindVertexArray(m.vao);if(!m.smart)m.smart=gl.createBuffer();if(!m.smart)throw Error('Kein GPU-Speicher für Vorschau.');gl.bindBuffer(gl.ARRAY_BUFFER,m.smart);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(loc.smart);gl.vertexAttribPointer(loc.smart,1,gl.UNSIGNED_BYTE,false,0,0);gl.bindVertexArray(null);smartMeshes.add(m);}if(gl.getError()!==gl.NO_ERROR)throw Error('Vorschau konnte nicht geladen werden.');smartStatus(c.label+' · '+c.ids.length.toLocaleString('de-DE')+' markierte Dreiecke · Klick = einfärben');dirty=true;smartUI();}catch(e){smartClear();smartStatus(e.message);smartUI();}}
 function smartStep(step,absolute=false){if(!smartHighlight()||busy)return;let r=smartResult;r.index=Math.max(0,Math.min(r.list.length-1,absolute?Math.round(step):r.index+step));smartShow();}
 async function smartPrepare(x,y,explicit=false){if(!smartActive()||busy||smartRunning||smartLocked&&!explicit)return;smartRunning=true;busy=true;let serial=++smartSerial,e=epoch;ui();try{await readback();isAlive(e);if(!smartActive()||serial!==smartSerial)return;let hit=pickFace(x,y);if(!hit){if(smartResult)smartKeep();smartStatus('Hintergrund · Auswahl bleibt erhalten. Ziehen dreht, Mausrad zoomt.');return;}let key=smartView(),scope=smartScope(),old=smartResult;
@@ -287,8 +288,46 @@ async function smartPrepare(x,y,explicit=false){if(!smartActive()||busy||smartRu
  smartResult={...result,g,source:smartColorMode()?color(hit.local):null,key,scope,epoch:e,x,y};smartLocked=explicit;smartShow();
  }catch(err){if(!smartResult)smartClear();smartStatus('Automatische Auswahl: '+err.message);}finally{smartRunning=false;busy=false;ui();if(smartWanted&&smartActive()){let p=smartWanted;smartWanted=null;smartSchedule(p.x,p.y);}}}
 function smartSchedule(x,y){if(!smartActive()||smartLocked)return;if(smartTimer!==null)clearTimeout(smartTimer);if(smartRunning||busy){smartWanted={x,y};return;}smartTimer=setTimeout(()=>{smartTimer=null;smartPrepare(x,y);},110);}
-function smartCommitCurrent(){if(!smartActive()||busy||!smartHighlight())return 0;let r=smartResult,c=r.list[r.index];smartCancelPending();busy=true;ui();try{dirty=true;render();if(!smartHighlight())return 0;let vis=captureVisible(),by=new Map();for(let t of c.ids){let h=strokeChunk(r.g,t);if(!h)continue;if(!by.has(h.c))by.set(h.c,[]);by.get(h.c).push(h.i);}let changed=applySelection([...by],parseInt($('paintColor').value.slice(1),16),vis);if(changed){smartClear();smartStatus(changed.toLocaleString('de-DE')+' Dreiecke eingefärbt. Nächste Oberfläche anfahren.');}else{smartLocked=true;smartStatus($('paintStatus').textContent+' Auswahl bleibt erhalten.');}return changed;}catch(e){smartStatus('Übernahme fehlgeschlagen: '+e.message);return 0;}finally{busy=false;ui();}}
-async function smartClick(x,y,touch=false){if(!smartActive()||busy)return;let r=smartResult;dirty=true;render();if(!smartHighlight()){await smartPrepare(x,y,true);return;}let hit=pickFace(x,y),c=r.list[r.index];if(!hit){smartKeep();return;}if(hit.group!==r.g||!SA.contains(c.ids,hit.local)||!smartHighlight()){await smartPrepare(x,y,true);return;}if(touch){smartKeep();smartStatus('Auswahl fixiert · über Einfärben übernehmen.');return;}smartCommitCurrent();}
+async function smartCommitCurrent(){
+ if(!smartActive()||busy||!smartHighlight())return 0;
+ let r=smartResult,c=r.list[r.index],e=epoch,view=smartView(),k=parseInt($('paintColor').value.slice(1),16),level=Number($('smartResidual').value),graph=null,note='';
+ smartCancelPending();busy=true;ui();
+ try{
+  if(level&&window.SmartResidual){
+   try{
+    if(residualGraphCache?.g!==r.g){
+     residualGraphCache=null;geoGraphCache=null;strokeGraphCache=null;smartGraphCache=null;
+     const top=await topology(r.g);
+     const graph=await A.graph(top,45,C,x=>smartStatus('Restflächen: Kantennetz · '+Math.round(x*100)+' %'),next);
+     isAlive(e);residualGraphCache={g:r.g,graph};
+    }
+    graph=residualGraphCache.graph;
+   }catch(err){note=' Restflächenbereinigung nicht verfügbar: '+err.message;}
+  }else if(level){note=' Restflächenmodul fehlt. Webseite neu laden.';}
+  isAlive(e);dirty=true;render();
+  if(view!==smartView()||!smartHighlight()||smartResult!==r)throw Error('Ansicht oder Auswahl geändert. Bitte erneut einfärben.');
+  const vis=captureVisible(),by=new Map();
+  for(let t of c.ids){let h=strokeChunk(r.g,t);if(!h)continue;if(!by.has(h.c))by.set(h.c,[]);by.get(h.c).push(h.i);}
+  let extra=0;
+  if(graph){
+   try{
+    const approved=limitVisible([...by],vis).entries, changed=[],mask=new Uint8Array(r.g.count),blocked=geoBlock(r.g);
+    for(const [ch,ids] of approved)for(const i of ids)if(!C.sameFlat(ch.c,i*9,k)){let t=ch.local+i;mask[t]=1;changed.push(t);}
+    const color=t=>{let h=strokeChunk(r.g,t);if(!h)return 0xffffffff;let col=C.faceKey(h.c.c,h.i);return C.sameFlat(h.c.c,h.i*9,col)?col:0xffffffff;};
+    const allowed=t=>{let h=strokeChunk(r.g,t);return !!h&&!blocked(t)&&editFaceAllowed(h.c,h.i,vis);};
+    const span=Math.max(...lastDims),factors=[0,0.000004,0.000016,0.000064];
+    const ids=window.SmartResidual.find(graph,changed,t=>!!mask[t],color,allowed,k,{faces:[0,32,128,512][level],area:Math.min(graph.total*0.0001*level,span*span*factors[level]),total:4096});
+    for(const t of ids){const h=strokeChunk(r.g,t);if(!by.has(h.c))by.set(h.c,[]);by.get(h.c).push(h.i);extra++;}
+   }catch(err){note=' Restflächenbereinigung ausgelassen: '+err.message;}
+  }
+  const changed=applySelection([...by],k,vis);
+  if(changed){smartClear();smartStatus(changed.toLocaleString('de-DE')+' Dreiecke eingefärbt.'+(level?' Davon '+extra.toLocaleString('de-DE')+' Restflächen-Dreiecke.':'')+note+' Nächste Oberfläche anfahren.');}
+  else{smartLocked=true;smartStatus($('paintStatus').textContent+note+' Auswahl bleibt erhalten.');}
+  return changed;
+ }catch(err){smartStatus('Übernahme fehlgeschlagen: '+err.message);return 0;}
+ finally{busy=false;ui();}
+}
+async function smartClick(x,y,touch=false){if(!smartActive()||busy)return;let r=smartResult;dirty=true;render();if(!smartHighlight()){await smartPrepare(x,y,true);return;}let hit=pickFace(x,y),c=r.list[r.index];if(!hit){smartKeep();return;}if(hit.group!==r.g||!SA.contains(c.ids,hit.local)||!smartHighlight()){await smartPrepare(x,y,true);return;}if(touch){smartKeep();smartStatus('Auswahl fixiert · über Einfärben übernehmen.');return;}await smartCommitCurrent();}
 $('smartPrev').onclick=()=>smartStep(-1);$('smartNext').onclick=()=>smartStep(1);$('smartLevel').oninput=e=>smartStep(Number(e.target.value),true);$('smartSame').onchange=()=>{smartClear(true);smartStatus((smartColorMode()?'Geometrie + Ausgangsfarbe':'Nur Geometrie · vorhandene Farben werden ignoriert')+' aktiv. Oberfläche neu auswählen.');ui();};$('smartLock').onclick=()=>{if(!smartHighlight()||busy)return;if(smartLocked){smartLocked=false;smartStatus('Automatische Hover-Auswahl wieder aktiv.');ui();}else smartKeep();};$('smartApply').onclick=smartCommitCurrent;$('smartTouchApply').onclick=smartCommitCurrent;$('smartTouchNew').onclick=()=>{$('smartNew').onclick();};for(let b of document.querySelectorAll('[data-view],#fit,#ortho,#dockToggle,#dockClose'))b.addEventListener('click',()=>{if(smartActive())smartKeep();},{capture:true});$('smartNew').onclick=()=>{smartClear();smartStatus('Neue Oberfläche antippen oder mit der Maus anfahren.');ui();};
 canvas.addEventListener('pointerdown',e=>{if(smartActive()&&(pts.size>1||e.button!==0||e.shiftKey)){smartKeep();if(tap)tap.valid=false;}});
 canvas.addEventListener('pointermove',e=>{if(!smartActive())return;if(e.buttons||pts.size){if(smartResult&&!smartLocked||smartRunning||smartTimer!==null)smartKeep();if(tap&&(pts.size>1||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>3))tap.valid=false;return;}if(e.pointerType!=='touch'&&!smartLocked)smartSchedule(e.clientX,e.clientY);});
