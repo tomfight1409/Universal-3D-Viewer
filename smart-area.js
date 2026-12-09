@@ -7,7 +7,7 @@ function similar(a,b){if(Math.abs(a.length-b.length)>.02*Math.max(a.length,b.len
 async function candidates(g,graph,seed,G,opt={},progress=()=>{},yieldFn=pause){
  const n=g.idx.length/3,nb=graph.nb,max=Math.min(n,opt.limit||250000),span=opt.span||1,blocked=opt.blocked||(()=>false),visible=opt.visible||(()=>true),color=opt.color||(()=>0),same=!!opt.same,source=color(seed),out=[],cache=new Map();
  if(seed<0||seed>=n||blocked(seed)||!visible(seed))return {list:[],index:0};
- function face(t){let f=cache.get(t);if(!f){f=G.face(g,t);cache.set(t,f);}return f;}
+ function face(t){let f=cache.get(t);if(!f){f=G.face(g,t);if(cache.size<max*1.1)cache.set(t,f);}return f;}
  let f0=face(seed);if(!f0.area)return {list:[],index:0};
  const visited=new Uint8Array(n),q=new Uint32Array(max);
  function add(ids,label,kind){let a=Uint32Array.from(ids);a.sort();if(!a.length||out.some(x=>similar(x.ids,a)))return;out.push({ids:a,label,kind});}
@@ -27,10 +27,13 @@ async function candidates(g,graph,seed,G,opt={},progress=()=>{},yieldFn=pause){
  await grow('Glatte Form · Winkel','shape',(t,u)=>dot(face(t).n,face(u).n)>=Math.cos(40*Math.PI/180));progress(.85);
  await grow('Schale · verbunden','shell',()=>true);
  out.sort((a,b)=>a.ids.length-b.ids.length);
+ // Add bounded, connected intermediate steps for large jumps, within the larger candidate only.
+ const natural=out.slice();let extra=0;for(let i=1;i<natural.length&&extra<10;i++){let a=natural[i-1].ids,b=natural[i].ids,ratio=b.length/a.length;if(ratio<=3||!a.every(t=>contains(b,t)))continue;let steps=Math.min(3,Math.ceil(Math.log(ratio)/Math.log(3))-1),targets=Array.from({length:steps},(_,j)=>Math.round(a.length*Math.pow(ratio,(j+1)/(steps+1))));visited.fill(0);let head=0,end=0,ti=0;for(let t of a){visited[t]=1;q[end++]=t;}while(head<end&&ti<targets.length&&extra<10){let t=q[head++];for(let e=0;e<3;e++){let u=nb[t*3+e];if(u<0||visited[u]||!contains(b,u)||end>=max)continue;visited[u]=1;q[end++]=u;if(ti<targets.length&&end>=targets[ti]){let old=out.length;add(q.subarray(0,end),'Form · Zwischenstufe','transition');if(out.length>old)extra++;ti++;}}if(head%8192===0)await yieldFn();}}out.sort((a,b)=>a.ids.length-b.ids.length);
  // Prefer a small meaningful shape, not an entire shell. All levels remain selectable.
  let index=out.findIndex(x=>x.kind==='shape'&&x.ids.length>=8&&x.ids.length<=Math.max(32,max*.6));
  if(index<0)index=out.findIndex(x=>x.kind==='plane'&&x.ids.length>1);
  if(index<0)index=out.findIndex(x=>x.kind==='color-patch'&&x.ids.length>1);
+ if(index<0)index=out.findIndex(x=>x.kind==='shape'&&x.ids.length>1&&x.ids.length<=50000);
  if(index<0)index=0;progress(1);return {list:out,index};
 }
 root.SmartArea={candidates,contains,similar};
