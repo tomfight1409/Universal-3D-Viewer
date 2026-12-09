@@ -22,3 +22,6 @@ part-boundary.js: iterativer lokaler Zylinderfit mit Achsen-, Radius- und Kontin
 
 ## V2.7
 symmetry.js: lokaler räumlicher Hash reflektierter Quellen, Normalen-/Flächenfilter, gegenseitig beste Paare oder Mehrfachziele, Schutz und Rechenlimits. editor.js: ursprüngliche und gespiegelte Masken, Vorschau, Entfernen und vorhandene Undo-Transaktion.
+
+## V2.8
+stroke-brush.js: begrenzte Strichabtastung, sichtbarer Face-ID-Puffer, lokale verbundene Auswahl pro Abdruck. editor.js: Capture-Pointer-Ereignisse, SVG-Strichvorschau, explizite Navigation, gespeicherte Import-RGB-Kopie, Undo-Transaktionen mit optionalem After-Buffer für den Radierer, SymmetryColor für opt-in Spiegelung.

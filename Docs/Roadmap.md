@@ -23,3 +23,6 @@ Experimentelle gebogene Rohrverfolgung und lokale Formwechsel-Bremse implementie
 
 ## V2.7
 Spiegelauswahl mit strenger und flächenorientierter Zuordnung implementiert. Nächste Phasen: Geräteabnahme, kontinuierlicher Pinsel mit sauberer Touch-Navigation und Undo-Transaktionen, robustere Symmetrie bei abweichenden Netzen, registrierte Referenzbildprojektion; danach Geometrieprüfung.
+
+## V2.8
+Kontinuierlicher Pinsel, Farbradierer und optionale strenge Spiegelung implementiert. Nächste Priorität: echte Geräteabnahme, große Trike-Datei mit Strich-/Undo-/Export-Tests; danach registrierte Mehrbildprojektion und Geometrieprüfung.

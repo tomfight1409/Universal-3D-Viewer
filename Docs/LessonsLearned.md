@@ -22,3 +22,6 @@ Ein synthetischer Rohrbogen kann vollständig erkannt werden, während echte KI-
 
 ## V2.7
 KI-generierte linke und rechte Oberflächen können unterschiedlich trianguliert und asymmetrisch sein. Strenge Paarung ergibt viele Lücken; Mehrfachziele sind nur Vorschläge. Toleranz nicht blind erhöhen. Beide Seiten optisch kontrollieren.
+
+## V2.8
+Touch-Rotation und Malen müssen klar getrennt sein. Ein GPU-Readback pro Strich statt pro Bewegung reduziert Synchronisationsaufwand. Radierer darf weder Geometrie entfernen noch pauschal grau färben; importierte Vertexfarben erhalten. Simulierte Tests ersetzen keinen Geräte-/WebGL-Test.
