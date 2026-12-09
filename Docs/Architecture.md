@@ -58,3 +58,6 @@ visible-readback.js: ID-Auswertung in Zeilenblöcken; strokeCommit übernimmt di
 
 ## V2.10
 smart-area.js: begrenzte geometrische Kandidaten, Formwachstum, Farbfleck, Schale und Zwischenstufen. editor.js: Hover-/Stufen-/Klick-Controller und Sichtbarkeitsnachweis; separater GPU-Highlight-Kanal.
+
+## V2.10.1
+Smart-Controller: persistente Face-ID-Auswahl, separater Schnitt-/Filterzustand, automatische Fixierung bei Navigation, frische Sichtbarkeitsprüfung beim Commit.

@@ -59,3 +59,6 @@ Schnitt-Farbauftrag bei großen Framebuffern korrigiert. Geräteabnahme; als nä
 
 ## V2.10
 MeshSplitter-inspirierte automatische Hover-Farbübernahme umgesetzt. Priorität: praktische Abnahme auf dem Mac mit aktivem Schnitt und Trike, danach Leistungsoptimierung und glattere Bauteilgrenzen.
+
+## V2.10.1
+Auswahl bei Kameranavigation erhalten. Nächste Priorität iPhone-/Mac-Praxistest und Schnitt-Farbauftrag.

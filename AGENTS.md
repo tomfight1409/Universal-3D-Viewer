@@ -19,3 +19,6 @@ Kein starres Gesamtpixellimit für die verpflichtende Sichtprüfung. GPU-Readbac
 
 ## Automatisches Färben
 Hover-Vorschau strikt von echten Modellfarben trennen. Mausrad-Stufen müssen nachvollziehbar sein, Klick nur aktuelle sichtbare und freigegebene Vorschau übernehmen; Kamera- oder Schnittwechsel invalidiert veraltete Vorschau.
+
+## Auswahl und Kameranavigation
+Kamerabewegung darf eine bestehende automatische Auswahl nicht löschen. Auswahlidentität von Sichtbarkeitsnachweis trennen; vor Farbcommit aktuelle Sichtbarkeit und Schnittschutz neu prüfen. Navigation darf nicht als Farb-Tap gewertet werden.

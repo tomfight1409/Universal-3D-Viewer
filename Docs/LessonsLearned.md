@@ -58,3 +58,6 @@ Displayauflösung darf eine notwendige Sicherheitsprüfung nicht komplett blocki
 
 ## V2.10
 Mehrere diskrete Formkandidaten sind bei komplexen Meshes nützlicher als ein einziger Sensitivitätswert. Die markierte Vorschau muss unabhängig von Materialfarben sein und darf keine Sichtbarkeitsprüfung beeinflussen.
+
+## V2.10.1
+Kamerazustand darf Sichtbarkeitsbelege invalidieren, aber nicht die Auswahlidentität. Vor Übernahme neuen Beleg erfassen; Navigationstaps ausschließen.
