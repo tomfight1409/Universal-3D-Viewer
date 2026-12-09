@@ -162,7 +162,7 @@ function drawClip(){let svg=$('clipGuideOverlay'),handle=$('clipHandle');svg.rep
  handle.hidden=false;handle.disabled=!canAdjustClip()&&!clipDragState;}
 function clipDragSet(v){$('clipSlide').value=String(Math.max(0,Math.min(1000,v)));updateClip();}
 function endClipDrag(e){if(!clipDragState||clipDragState.id!==e.pointerId)return;clipDragState=null;dirty=true;ui();}
-$('clipHandle').addEventListener('pointerdown',e=>{if(!canAdjustClip()||clipDragState||e.button!==0)return;e.preventDefault();e.stopPropagation();clipDragState={id:e.pointerId,x:e.clientX,y:e.clientY,start:Number($('clipSlide').value)/1000,info:clipDragInfo,h:canvas.clientHeight,axis:clipAxis};$('clipHandle').setPointerCapture(e.pointerId);});
+$('clipHandle').addEventListener('pointerdown',e=>{if(!canAdjustClip()||clipDragState||e.button!==0)return;e.preventDefault();e.stopPropagation();clipDragState={id:e.pointerId,x:e.clientX,y:e.clientY,start:Number($('clipSlide').value)/1000,info:clipDragInfo,h:canvas.clientHeight,axis:clipAxis};try{$('clipHandle').setPointerCapture(e.pointerId);}catch(_){};});
 $('clipHandle').addEventListener('pointermove',e=>{let s=clipDragState;if(!s||s.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();if(s.axis!==clipAxis||!canAdjustClip()){endClipDrag(e);return;}clipDragSet(CD.drag(s.info,s.start,e.clientX-s.x,e.clientY-s.y,s.h)*1000);});
 for(let ev of ['pointerup','pointercancel','lostpointercapture'])$('clipHandle').addEventListener(ev,endClipDrag);
 $('clipGuide').onchange=()=>{dirty=true;drawClip();};
@@ -299,5 +299,5 @@ canvas.addEventListener('pointermove',e=>{if(tap&&tap.id===e.pointerId&&Math.hyp
 canvas.addEventListener('pointerup',e=>{if(!tap||tap.id!==e.pointerId)return;let t=tap;tap=null;if(t.valid&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<=7)paint(e.clientX,e.clientY);});
 canvas.addEventListener('pointercancel',()=>tap=null);
 window.addEventListener('beforeunload',e=>{if(edited||busy||stroke||autoProposal||photoProposal||geoPending()){e.preventDefault();e.returnValue='';}});
-window.PaintEditor={loaded,cleared,canLeave,drawSeeds,photoDrawPoints,visibilityChanged,drawClip};seedInfo();magInfo();updateMode();ui();
+window.PaintEditor={loaded,cleared,canLeave,drawSeeds,photoDrawPoints,visibilityChanged,drawClip,canAdjustClip};seedInfo();magInfo();updateMode();ui();
 })();

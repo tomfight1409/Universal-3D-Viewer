@@ -141,7 +141,7 @@ $('compare2').onclick=()=>showPanel('comparePanel',$('comparePanel').hidden||!$(
 $('parts2').onclick=()=>showPanel('partsPanel',$('partsPanel').hidden||!$('partsPanel').open);
 $('measure2').onclick=()=>{measureMode=!measureMode;$('measure2').setAttribute('aria-pressed',String(measureMode));showPanel('measurePanel',measureMode);if(!measureMode)resetMeasure();};
 $('measureReset').onclick=resetMeasure;
-$('section2').onclick=()=>{if(clipAxis>=0){stopClip();showPanel('sectionPanel',false);}else{showPanel('sectionPanel',true);updateClip();}};
+$('section2').onclick=()=>{if(window.PaintEditor?.canAdjustClip&&!window.PaintEditor.canAdjustClip())return;if(clipAxis>=0){stopClip();showPanel('sectionPanel',false);}else{$('clipSlide').value=clipFlip?'0':'1000';showPanel('sectionPanel',true);updateClip();}};
 $('clipAxis2').onchange=updateClip;$('clipSlide').oninput=updateClip;$('clipFlip').onclick=()=>{clipFlip=!clipFlip;updateClip();};$('clipReset').onclick=stopClip;
 $('colorChoice').onchange=updateColor;$('colorMode').onchange=updateColor;
 $('partsAll').onclick=()=>{hiddenParts.clear();$('partList').querySelectorAll('input').forEach(x=>x.checked=true);resetMeasure();dirty=true;if(window.PaintEditor?.visibilityChanged)window.PaintEditor.visibilityChanged();};
