@@ -17,3 +17,6 @@ Geometriebasierte Flächenauswahl, gerader Rohr-Fit, sichtbares Lasso und Refere
 
 ## V2.5
 Magnetische Zweifarbgrenzen und lokale Begrenzung umgesetzt. Nächste Phasen: echte Geräteabnahme, bessere segmentbezogene Bauteilgrenzen, robuste gebogene Rohrverfolgung, Symmetrie, kontinuierlicher Pinsel und registrierte Referenzbildprojektion; geometrische Prüfung erst nach stabiler Farbkorrektur.
+
+## V2.6
+Experimentelle gebogene Rohrverfolgung und lokale Formwechsel-Bremse implementiert und an synthetischen Modellen sowie Trike erprobt. Priorität: praktische iPhone-Abnahme, bessere Abdeckung der Rohrquerschnitte und Formgrenzen an glatten Übergängen; danach Symmetrie, kontinuierlicher Pinsel und registrierte Mehrbildprojektion.

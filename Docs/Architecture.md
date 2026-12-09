@@ -16,3 +16,6 @@ geometry-select.js: kantenbasierte Flood-Auswahl, planare Filter, Normalenkovari
 
 ## V2.5
 magnetic.js: geodätisch begrenztes Band, binärer Maxflow/Min-Cut mit geometrischen Kosten, Schutz und optionalem räumlichem Radius. editor.js: Magnetmodus, Modellfarbpipette, Bereichspunkte, selektive Vorschau und Undo über bestehenden Auto-Review.
+
+## V2.6
+part-boundary.js: iterativer lokaler Zylinderfit mit Achsen-, Radius- und Kontinuitätsprüfung, begrenzte Traversierung; zweiring-geglättete lokale Krümmungssignatur mit seed-relativen Schranken und geodätischer Reichweite. editor.js routet neue Werkzeuge in bestehende Geometrieauswahl, Schutz und Undo.

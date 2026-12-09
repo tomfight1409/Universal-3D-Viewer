@@ -16,3 +16,6 @@ Farbunabhängige Geometrieauswahl behebt am Trike größere Farbflecken gezielt.
 
 ## V2.5
 Eine kürzere Farbkante ist kein Nachweis richtiger Bauteilfarbe. Globale Min-Cut-Vorschau kann gewollte Details ummalen; lokale Begrenzung, Schutz und explizite Übernahme bleiben notwendig.
+
+## V2.6
+Ein synthetischer Rohrbogen kann vollständig erkannt werden, während echte KI-Meshes lokale Lücken behalten. Strengere Formgrenzen verhindern im Test Übergriffe, begrenzen aber auch legitime Flächen; daher als optionales Werkzeug mit Vorschau statt automatischer Komplettsegmentierung.
