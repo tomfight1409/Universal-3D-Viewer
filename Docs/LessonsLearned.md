@@ -28,3 +28,6 @@ Touch-Rotation und Malen müssen klar getrennt sein. Ein GPU-Readback pro Strich
 
 ## V2.9
 Referenzbildfarben dürfen nur nach bestätigter Kameraregistrierung übertragen werden; tiefe/verdeckt liegende Oberflächen bleiben ohne Bildbeleg unverändert. Reprojektionsfehler ist kein semantischer Qualitätsnachweis. Ein Einzelbild deckt nicht das ganze Modell ab.
+
+## V2.9.1
+Standardfarben und Bambu paint_color müssen bei jeder Änderung konsistent sein. Asynchrone Dateierzeugung und direkte Nutzeraktion zum Speichern trennen. Dateiintegrität und Farbzuordnung mit großem Modell unabhängig prüfen; keine Garantie für Slicer-Profile oder iOS-Speicherverhalten.

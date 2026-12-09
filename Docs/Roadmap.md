@@ -29,3 +29,6 @@ Kontinuierlicher Pinsel, Farbradierer und optionale strenge Spiegelung implement
 
 ## V2.9
 Kalibrierte Einzelbildprojektion implementiert; als nächste Phase zuerst reale Trike-/iPhone-Abnahme, Verbesserung der Referenzregistrierung und Mehrbildfusion, danach Geometrie- und Wandstärkenprüfung.
+
+## V2.9.1
+Exportformat, Bambu-Ganzdreieckszuweisung und expliziter iOS-Speicherschritt korrigiert; nächste Priorität tatsächliche Safari- und Bambu-Abnahme, bevor weitere große Funktionen ergänzt werden.

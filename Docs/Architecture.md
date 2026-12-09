@@ -28,3 +28,6 @@ stroke-brush.js: begrenzte Strichabtastung, sichtbarer Face-ID-Puffer, lokale ve
 
 ## V2.9
 photo-projection.js: projektive/affine Kamera-Schätzung, Clip-Matrix, RGB-Klassifizierung und kompakte sichtbarkeitsbasierte Abstimmung. editor.js: lokale Foto-/Punktverwaltung, offscreen WebGL-FBO mit Depth und Face-ID, Konturüberlagerung, nichtdestruktive Vorschau und bestehende Undo-Transaktion.
+
+## V2.9.1
+export-3mf.js: synchronisierte Material-/Ganzdreiecks-Palette, blockweiser ZIP-Writer mit raw/zlib/STORE-Fallback. editor.js: Blob-Link mit Lebenszyklus und optionalem Web Share, vorbereitete Datei wird bei Änderungen invalidiert.
