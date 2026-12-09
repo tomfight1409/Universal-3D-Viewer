@@ -37,3 +37,6 @@ visibility.js: unabhängige Sichtbarkeitsmasken, Vertexattribut-Erzeugung, Face-
 
 ## V2.9.3
 clip-drag.js: projektive Achsenabbildung und Drag-Umrechnung. index.html: getrenntes Grid-Layout mit festem Viewer, scrollbarem Dock, kompakter Toolbar und Overlay-Griff. editor.js: Dock-Zustand, Schnellaktionen und bestehende Clipping-/Sichtbarkeitsanbindung.
+
+## V2.9.4
+surface-section.js: lokale Normalenglättung über eindeutige Kanten, Ebenenanker und Offset, projizierte Ziehachse und Ebenenpolygon. index.html: beliebige GPU-Clipping-Normale mit optionalem Objektgruppen-Scope. editor.js: Flächenauswahl, Offset/Griff, Sitzungs-Wiederverwendung und bestehende Sichtschutz-Anbindung.

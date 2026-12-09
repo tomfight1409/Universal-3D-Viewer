@@ -38,3 +38,6 @@ Dreiecksweises Ausblenden/Isolieren und sichtbar begrenzte Farbkorrektur umgeset
 
 ## V2.9.3
 Kompakter Arbeitsbereich, direktes Ausblenden und ziehbare Schnittebene umgesetzt. Priorität: tatsächliche mobile Layout- und Bedienabnahme, ggf. lokal begrenzte Schnittbox, danach weitere Farbwerkzeuge.
+
+## V2.9.4
+Flächenbasierte Schnittanalyse und freiorientierter Normalen-Ziehgriff ergänzt. Priorität bleibt praktische Abnahme am Trike sowie Safari-/iPhone-/Exporttest.

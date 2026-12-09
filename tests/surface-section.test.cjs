@@ -1,0 +1,20 @@
+// Run: node tests/surface-section.test.cjs
+const assert=require('node:assert/strict');
+require('../surface-section.js');
+require('../clip-drag.js');
+const S=globalThis.SurfaceSection,D=globalThis.ClipDrag;
+const p=S.make([.2,.1,.3],[1,1,0],[.5,.4,.3]),q=S.at(p,.12);
+assert.ok(Math.abs(S.signed(p,p.anchor,0))<1e-12);
+assert.ok(Math.abs(S.signed(p,q,.12))<1e-12);
+assert.ok(S.polygon(p,.12,[.5,.4,.3]).every(x=>Math.abs(S.signed(p,x,.12))<1e-10));
+assert.ok(Math.abs(S.offset(p,S.ratio(p,.12))-.12)<1e-12);
+assert.deepEqual(S.orient([0,0,-1],[0,0,1]).map(x=>x||0),[0,0,1]);
+const g={idx:new Uint32Array([0,1,2,1,0,3,1,2,4]),offsets:new Uint32Array([0,2,5,7,8,9]),inc:new Uint32Array([0,1,0,1,2,0,2,1,2])};
+const faces=[{area:1,n:[0,0,1]},{area:2,n:[0,.1,Math.sqrt(.99)]},{area:10,n:[1,0,0]}];
+const n=S.localNormal(g,0,{face:(g,t)=>faces[t]});
+assert.ok(n[1]>.05&&n[1]<.1);assert.ok(Math.abs(n[0])<1e-10);
+const m=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+const a=S.screenAxis(p,m,400,300,D);assert.ok(a&&a.len>=55);
+const t=S.ratio(p,0),moved=D.drag(a,t,a.dx*.1,a.dy*.1,300);
+assert.ok(moved>t);
+console.log('Surface section tests passed.');

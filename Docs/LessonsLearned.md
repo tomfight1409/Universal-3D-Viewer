@@ -37,3 +37,6 @@ Ausblenden darf niemals geometrische Löschung sein. Sichtbarkeitsmasken müssen
 
 ## V2.9.3
 Werkzeugmenüs dürfen die Modellansicht nicht verdrängen. Interaktionen direkt in der Ansicht und getrennt scrollbare, einklappbare Werkzeuge bevorzugen. Ziehen einer Schnittebene ist eine Darstellungsoperation; versteckte Geometrie bleibt beim Export erhalten.
+
+## V2.9.4
+Eine frei orientierbare Schnittebene muss am gewählten Oberflächenpunkt verankert sein. Mesh-Normalen lokal glätten, nicht über scharfe Kanten mitteln. Schnitt und Gizmo getrennt schalten, damit freigelegte Flächen ohne störenden Griff bearbeitet werden können.
