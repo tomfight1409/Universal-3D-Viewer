@@ -19,3 +19,6 @@ Eine kürzere Farbkante ist kein Nachweis richtiger Bauteilfarbe. Globale Min-Cu
 
 ## V2.6
 Ein synthetischer Rohrbogen kann vollständig erkannt werden, während echte KI-Meshes lokale Lücken behalten. Strengere Formgrenzen verhindern im Test Übergriffe, begrenzen aber auch legitime Flächen; daher als optionales Werkzeug mit Vorschau statt automatischer Komplettsegmentierung.
+
+## V2.7
+KI-generierte linke und rechte Oberflächen können unterschiedlich trianguliert und asymmetrisch sein. Strenge Paarung ergibt viele Lücken; Mehrfachziele sind nur Vorschläge. Toleranz nicht blind erhöhen. Beide Seiten optisch kontrollieren.

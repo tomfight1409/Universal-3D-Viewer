@@ -20,3 +20,6 @@ Magnetische Zweifarbgrenzen und lokale Begrenzung umgesetzt. Nächste Phasen: ec
 
 ## V2.6
 Experimentelle gebogene Rohrverfolgung und lokale Formwechsel-Bremse implementiert und an synthetischen Modellen sowie Trike erprobt. Priorität: praktische iPhone-Abnahme, bessere Abdeckung der Rohrquerschnitte und Formgrenzen an glatten Übergängen; danach Symmetrie, kontinuierlicher Pinsel und registrierte Mehrbildprojektion.
+
+## V2.7
+Spiegelauswahl mit strenger und flächenorientierter Zuordnung implementiert. Nächste Phasen: Geräteabnahme, kontinuierlicher Pinsel mit sauberer Touch-Navigation und Undo-Transaktionen, robustere Symmetrie bei abweichenden Netzen, registrierte Referenzbildprojektion; danach Geometrieprüfung.

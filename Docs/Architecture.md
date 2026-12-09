@@ -19,3 +19,6 @@ magnetic.js: geodätisch begrenztes Band, binärer Maxflow/Min-Cut mit geometris
 
 ## V2.6
 part-boundary.js: iterativer lokaler Zylinderfit mit Achsen-, Radius- und Kontinuitätsprüfung, begrenzte Traversierung; zweiring-geglättete lokale Krümmungssignatur mit seed-relativen Schranken und geodätischer Reichweite. editor.js routet neue Werkzeuge in bestehende Geometrieauswahl, Schutz und Undo.
+
+## V2.7
+symmetry.js: lokaler räumlicher Hash reflektierter Quellen, Normalen-/Flächenfilter, gegenseitig beste Paare oder Mehrfachziele, Schutz und Rechenlimits. editor.js: ursprüngliche und gespiegelte Masken, Vorschau, Entfernen und vorhandene Undo-Transaktion.
