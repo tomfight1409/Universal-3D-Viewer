@@ -10,3 +10,6 @@ auto-color.js: typed-array edge graph pro Importgruppe, konservative Flächen-/G
 
 ## V2.3
 color-advanced.js: flächenbasierte Inselprüfung, iterative lokale Kanten-Glättung, begrenzte Dijkstra-Mehrquellen-Ausbreitung, zusammenhängende Fehlergruppen mit Flächen-/Bounds-Auswertung. editor.js: Referenzpunkte, selektive Vorschau und explizite Übernahme.
+
+## V2.4
+geometry-select.js: kantenbasierte Flood-Auswahl, planare Filter, Normalenkovarianz/Jacobi-Eigenvektor und Kreis-Fit für gerade Zylinder, Auswahlmorphologie, Scanline-Lasso. editor.js: Auswahlmasken pro Objekt, GPU-Picking, Vorschau/Schutz, Foto-Pipette, Konfliktwachen mit Auto-Korrektur.

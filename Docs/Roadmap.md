@@ -11,3 +11,6 @@ Automatische Farbkorrektur mit Vorschau und Schutz implementiert. Nächste Phase
 
 ## V2.3
 Intensiv, Referenzpunkte, vier Zielfarben und Fehlerliste implementiert. Nächste Phase: praktische iPhone-Abnahme, geschützte Details und Korrekturqualität bei Trike weiter prüfen; erst dann kontinuierlicher Pinsel und Geometrie-/Wandstärkenanalyse.
+
+## V2.4
+Geometriebasierte Flächenauswahl, gerader Rohr-Fit, sichtbares Lasso und Referenzfoto-Pipette implementiert. Nächste Phasen: echte iPhone-Abnahme, robustere Bauteilgrenzen und Mehrfach-Fits für gebogene Rohre, optionale registrierte Mehrbild-Farbprojektion, kontinuierlicher Pinsel, Geometrie- und Wandstärkenprüfung, STEP/Bambu-Kompatibilität.

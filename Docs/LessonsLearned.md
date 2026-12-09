@@ -10,3 +10,6 @@ Farbfehler sind heuristisch: kleine gewollte Details können ähnlich aussehen. 
 
 ## V2.3
 Echter Trike-Test zeigt: mehr Korrekturen bedeuten nicht automatisch höhere Qualität. Große Farbfehler werden sichtbar; gleichzeitig können echte Blinker und Kennzeichen verschwinden. Daher standardmäßig keine Auswahl, gezielte Prüfung und explizite Übernahme.
+
+## V2.4
+Farbunabhängige Geometrieauswahl behebt am Trike größere Farbflecken gezielt. Rohr-Fit muss bei Mehrdeutigkeit ablehnen; Radius-/Winkelgrenzen und Vorschau sind unverzichtbar. Foto-Pipette ist keine registrierte Texturprojektion.
