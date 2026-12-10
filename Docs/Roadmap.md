@@ -106,3 +106,7 @@ Experimentellen richtungsbasierten Dickenkandidaten als opt-in Expertenmodus int
 
 ## V2.12.9 – lokale Dreiecksunterteilung am Auswahlrand
 Explizite Aktion Randnetz verfeinern im automatischen Farbwerkzeug, kantenkonforme Teilung mit exakten Mittelpunkten und RGB-Erhalt, direkte Weiterarbeit im Detailpinsel, Vorher-/Nachher-Sicherung und Rückkehr implementiert. Synthetischer geschlossener Würfel 12 → 38 → 56 Faces, geschlossene orientierte Kanten nach beiden Schritten. Nächste Priorität echte Trike-/Safari-/iPhone-Abnahme; bei Bedarf lokal feinere Teilung während des Pinselstrichs bzw. entlang definierter Farbkonturen, separate Rissreparatur und lokale geometrische Oberflächenglättung. Vollständige SDF, ROI Scissor und generelle Verbesserung komplexer Formübergänge weiterhin offen.
+
+
+## V2.13.0 – erste automatische Spaltenreparatur
+Kleine, schmale, nahezu ebene vierkantige Randschleifen optional mit zwei Dreiecken schließen, gleiche Umgebungsfarben übernehmen, Reparaturstellen anzeigen und direkt in gesicherten Modellstand übernehmen. Synthetischer Schlitzkörper 58 → 60 Faces, offene Kanten 4 → 0. Unregelmäßige, mehrkantige oder verzweigte Risse sowie getrennte oder versetzte Rissufer weiterhin offen. Nächste Phase: begrenzte geometrische Oberflächenglättung, anschließend reale Geräte-/Modellabnahme; keine Vermischung mit Farbmaskenglättung.
