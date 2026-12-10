@@ -122,3 +122,7 @@ Optionale Polygonlochreparatur für 4–24 Randkanten (auch konkav) mit Original
 
 ## V2.13.3 – Stabilisierung großer Modelle, Phase 1
 Kantendiagnose reduziert redundante Inzidenzbesuche, ohne zusätzliche globale Kanten-Map. Vergleich synthetisches Netz mit 1.008.200 Faces: 18.122.050 → 13.578.777 Inzidenzbesuche bei identischem Befund. Neun Vergleichsprüfungen einschließlich degenerierter, offener, nichtmannigfaltiger und falsch orientierter Netze. Nächste Priorität UI-Reaktionsfähigkeit, Speicherprofil und echte Mac-/Safari-/iPhone-/Trike-Abnahme; tatsächliche Laufzeitverbesserung noch nicht gemessen.
+
+
+## V2.13.4 – Stabilisierung, erste Performancephase
+Adaptive Vereinigung großer Mehrfachauswahlen, lineare Chunk-Zuordnung für GPU-Vorschau/Farbauftrag, unnötige Vorschau-Uploads vermieden und Fehlerpfad verbessert. Synthetische Tests mit 2,26 Mio. Face-IDs; keine geometrische Modellreduktion. Nächste Priorität reale Browserabnahme (Trike/Mac/iPhone), danach Import-, GPU-, Sicherungs- und Export-Speicherprofil. Keine weitere breite Feature-Erweiterung vor praktischer Abnahme.
