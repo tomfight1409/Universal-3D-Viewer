@@ -359,7 +359,14 @@ function hideAll(){if(busy||!tri||autoProposal||photoProposal||stroke)return;if(
 function hideOpen(){if(busy||!tri||autoProposal||photoProposal||stroke)return;if(!enabled)toggle();if(photoMode()){$('paintMode').value='brush';$('paintMode').onchange();}if(!geoEnabled)geoActivate();if(!geoEnabled)return;hideOnly=true;showPanel('paintPanel',true);$('geoPanel').open=true;$('hidePanel').open=true;ui();dockOpen('geoPanel');}
 $('hidePick').onclick=()=>{if(busy||!geoEnabled)return;if(hideOnly&&geoPending()&&!confirm('Aktuelle Ausblendauswahl verwerfen?'))return;if(hideOnly&&geoPending())geoClear();hideOnly=!hideOnly;ui();};$('hideOpen').onclick=hideOpen;$('hideAll').onclick=hideAll;$('hideSelected').onclick=()=>hideSelection('hide');$('hideIsolate').onclick=()=>hideSelection('isolate');$('hideUndo').onclick=hideUndo;$('hideStrict').onchange=()=>{ui();};
 function captureVisible(){if(!window.VisibleReadback||!gl||gl.isContextLost())throw Error('Sichtbarkeitsprüfung nicht verfügbar. Webseite neu laden.');dirty=true;render();let w=canvas.width,h=canvas.height,dither=gl.isEnabled(gl.DITHER),scissor=gl.isEnabled(gl.SCISSOR_TEST),blend=gl.isEnabled(gl.BLEND);try{gl.disable(gl.DITHER);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.clearColor(0,0,0,1);pickAxis=3;dirty=true;render();return window.VisibleReadback.readVisible(w,h,tri,(x,y,ww,hh,data)=>{gl.readPixels(x,y,ww,hh,gl.RGBA,gl.UNSIGNED_BYTE,data);if(gl.getError()!==gl.NO_ERROR)throw Error('Sichtbare Dreiecke konnten nicht geprüft werden (Grafik-Readback).');},Math.max(w*4,4*1024*1024)).mask;}finally{pickAxis=-1;gl.disable(gl.SCISSOR_TEST);if(dither)gl.enable(gl.DITHER);if(blend)gl.enable(gl.BLEND);gl.clearColor(.075,.105,.14,1);dirty=true;render();if(scissor)gl.enable(gl.SCISSOR_TEST);}}
-function limitVisible(entries,visible){let out=[],skipped=0,cut=0,protectedCount=0;for(let [c,ids] of entries){let selected=[],mask=autoProtection.get(c.group);for(let i of ids){if(mask?.[c.local+i]||autoLocked.has(C.faceKey(c.c,i))){protectedCount++;skipped++;continue;}if(!sectionFaceAllowed(c,i)){cut++;skipped++;continue;}if(!editFaceAllowed(c,i,visible)){skipped++;continue;}selected.push(i);}if(selected.length)out.push([c,selected]);}return {entries:out,skipped,cut,protectedCount};}
+// Shared final edit guard: 0=allowed, 1=protected, 2=cut, 3=not visible.
+function colorFaceGate(c,i,visible,mask){
+ if(mask?.[c.local+i]||(autoLocked.size&&autoLocked.has(C.faceKey(c.c,i))))return 1;
+ if(!sectionFaceAllowed(c,i))return 2;
+ if(hiddenFace(c.group,c.local+i)||(visible&&!visible[c.base+i]))return 3;
+ return 0;
+}
+function limitVisible(entries,visible){let out=[],skipped=0,cut=0,protectedCount=0;for(let [c,ids] of entries){let selected=[],mask=autoProtection.get(c.group);for(let i of ids){const gate=colorFaceGate(c,i,visible,mask);if(gate){skipped++;if(gate===1)protectedCount++;if(gate===2)cut++;continue;}selected.push(i);}if(selected.length)out.push([c,selected]);}return {entries:out,skipped,cut,protectedCount};}
 
 
 const CD=window.ClipDrag;
@@ -901,7 +908,38 @@ function findFace(t){let l=0,h=chunks.length-1;while(l<=h){let k=(l+h)>>1,c=chun
 function pickFace(x,y){if(!gl||!tri||gl.isContextLost())return null;dirty=true;render();let r=canvas.getBoundingClientRect(),px=Math.floor((x-r.left)/r.width*canvas.width),py=canvas.height-1-Math.floor((y-r.top)/r.height*canvas.height);if(px<0||py<0||px>=canvas.width||py>=canvas.height)return null;let data=new Uint8Array(4),dither=gl.isEnabled(gl.DITHER);try{gl.disable(gl.DITHER);gl.enable(gl.SCISSOR_TEST);gl.scissor(px,py,1,1);gl.clearColor(0,0,0,1);pickAxis=3;dirty=true;render();gl.readPixels(px,py,1,1,gl.RGBA,gl.UNSIGNED_BYTE,data);let id=data[0]*65536+data[1]*256+data[2];return id?findFace(id-1):null;}finally{pickAxis=-1;gl.disable(gl.SCISSOR_TEST);if(dither)gl.enable(gl.DITHER);gl.clearColor(.075,.105,.14,1);dirty=true;render();}}
 function upload(c){if(!gl||gl.isContextLost())throw Error('Grafik nicht verfügbar.');let m=c.m;try{gl.bindVertexArray(m.vao);if(!m.c){m.c=gl.createBuffer();if(!m.c)throw Error('Kein GPU-Farbspeicher.');gl.bindBuffer(gl.ARRAY_BUFFER,m.c);gl.bufferData(gl.ARRAY_BUFFER,c.c,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(loc.col);gl.vertexAttribPointer(loc.col,3,gl.UNSIGNED_BYTE,true,0,0);}else{gl.bindBuffer(gl.ARRAY_BUFFER,m.c);gl.bufferSubData(gl.ARRAY_BUFFER,0,c.c);}}finally{gl.bindVertexArray(null);}if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('GPU-Farben konnten nicht aktualisiert werden.');}
 function refreshPalette(){const p=WF.palette(chunks);modelCurrentColors=p.keys;modelPaletteLimited||=p.limited;let pal=new Set(p.keys),limited=p.limited;lastPalette=[...pal].map(k=>C.rgb(k).join(','));$('mat').textContent=(limited?'1024+':pal.size)+' Farbwerte';$('swatches').replaceChildren();let sel=$('colorChoice'),old=sel.value;sel.replaceChildren(new Option('Keine Farbe gewählt',''));for(let k of [...pal].slice(0,128)){let hx='#'+C.hex(k),v=C.rgb(k).join(',');let sw=document.createElement('span');sw.className='swatch';sw.style.background=hx;sw.title=hx;$('swatches').append(sw);sel.add(new Option(hx,v));}sel.disabled=false;sel.value=old;if(!sel.value){filterMode=0;$('colorMode').value='0';}modelPaletteUI();dirty=true;}
-function applySelection(entries,k,visibleProof=null){let restricted=visibilityScope(),scope=limitVisible(entries,visibleProof||(restricted?captureVisible():null));entries=scope.entries;let edits=[],total=0;for(let [c,ids] of entries){let count=0;for(let i of ids)if(!C.sameFlat(c.c,i*9,k))count++;if(!count)continue;let ix=new Uint32Array(count),old=new Uint8Array(count*9),n=0;for(let i of ids){let j=i*9;if(C.sameFlat(c.c,j,k))continue;ix[n]=i;old.set(c.c.subarray(j,j+9),n*9);n++;}edits.push({c,ix,old});total+=count;}if(!total){status3(scope.skipped?'Keine Farbe geändert: '+scope.cut+' angeschnitten · '+scope.protectedCount+' geschützt · '+(scope.skipped-scope.cut-scope.protectedCount)+' nicht sichtbar. '+(scope.cut?'Schnitt etwas verschieben.':''):'Keine Änderung: Zielfarbe bereits vorhanden.');return 0;}let bytes=total*13;if(bytes>budget)throw Error('Auswahl überschreitet das Rückgängig-Speicherlimit. Kleinere Auswahl verwenden.');let op={edits,k,bytes,total};commitColor(op);status3(total.toLocaleString('de-DE')+' Dreiecke eingefärbt.'+(scope.skipped?' '+scope.skipped.toLocaleString('de-DE')+' verdeckte Dreiecke ausgelassen.':''));return total;}
+// Two synchronous passes: count exact changes and check Undo budget before allocation.
+// No intermediate boxed array of all permitted face IDs; only final Undo arrays.
+function prepareColorSelection(entries,k,visible,byteBudget){
+ let plans=[],edits=[],total=0,skipped=0,cut=0,protectedCount=0;
+ for(const [c,ids] of entries){
+  const mask=autoProtection.get(c.group);let count=0;
+  for(const i of ids){
+   const gate=colorFaceGate(c,i,visible,mask);
+   if(gate){skipped++;if(gate===1)protectedCount++;if(gate===2)cut++;continue;}
+   if(!C.sameFlat(c.c,i*9,k))count++;
+  }
+  if(count){total+=count;if(total*13>byteBudget)throw Error('Auswahl überschreitet das Rückgängig-Speicherlimit. Kleinere Auswahl verwenden.');plans.push({c,ids,mask,count});}
+ }
+ for(const {c,ids,mask,count} of plans){
+  const ix=new Uint32Array(count),old=new Uint8Array(count*9);let n=0;
+  for(const i of ids){
+   if(colorFaceGate(c,i,visible,mask)||C.sameFlat(c.c,i*9,k))continue;
+   if(n>=count)throw Error('Auswahl hat sich während der Vorbereitung geändert.');
+   const j=i*9;ix[n]=i;
+   for(let v=0;v<9;v++)old[n*9+v]=c.c[j+v];
+   n++;
+  }
+  if(n!==count)throw Error('Auswahl hat sich während der Vorbereitung geändert.');
+  edits.push({c,ix,old});
+ }
+ return {edits,total,bytes:total*13,skipped,cut,protectedCount};
+}
+function applySelection(entries,k,visibleProof=null){
+ const restricted=visibilityScope(),scope=prepareColorSelection(entries,k,visibleProof||(restricted?captureVisible():null),budget),{edits,total,bytes}=scope;
+ if(!total){status3(scope.skipped?'Keine Farbe geändert: '+scope.cut+' angeschnitten · '+scope.protectedCount+' geschützt · '+(scope.skipped-scope.cut-scope.protectedCount)+' nicht sichtbar. '+(scope.cut?'Schnitt etwas verschieben.':''):'Keine Änderung: Zielfarbe bereits vorhanden.');return 0;}
+ commitColor({edits,k,bytes,total});status3(total.toLocaleString('de-DE')+' Dreiecke eingefärbt.'+(scope.skipped?' '+scope.skipped.toLocaleString('de-DE')+' verdeckte Dreiecke ausgelassen.':''));return total;
+}
 // Color transactions: validate the inverse before writing any CPU bytes.
 function colorOpBytes(op,undo,validate=false){
  for(const {c,ix,old,keys,after} of op.edits){
