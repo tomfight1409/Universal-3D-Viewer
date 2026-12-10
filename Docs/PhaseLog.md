@@ -131,3 +131,7 @@ Lokale, optionale Bereinigung nach Smart-Farbauftrag (Standard Fein). Nur gleich
 
 ## V2.11.2 Beta – Rückseiten-Farbauftrag
 Fehlerursache: vollständige Face-ID-Auswahl, aber Smart-Commit erzwang immer GPU-Sichtmaske. Ohne explizite Sichtbeschränkung wird nun die gesamte erkannte, freigegebene Auswahl inklusive Rückseite übernommen. Bei Schnitt/Ausblendung/Farbfilter/„nur sichtbare Flächen“ bleibt frischer GPU-Sichtnachweis zwingend. Restflächenbereinigung erhält dieselbe Maske; Farb-/Flächenschutz und Undo bleiben erhalten. UI weist den aktuellen Geltungsbereich aus. Keine Änderung des Worker-Auswahlkerns oder der stabilen Hauptseite. Isolierte Commit-/Schutztests und Syntaxprüfung; keine reale WebGL-/Trike-/iPhone-Abnahme oder unabhängiger Claude/Codex-Review.
+
+
+## V2.11.3 Beta – Touch-Navigation direkt auf Modell
+Pinsel/Radierer konsumierten den zweiten Pointer, ohne ihn an die Kamera weiterzureichen. Capture-Handler übergibt den ersten Touch mit aktuellen Koordinaten an die bestehende Kamera-Pointermap, verwirft den unbestätigten Strich und lässt den zweiten Touch regulär passieren. Zwei Finger zoomen/verschieben ohne Werkzeugwechsel; weitere Kontakte lösen keine Einfingerrotation aus. Erst nach vollständigem Loslassen neuer Strich. Pointercancel/lostpointercapture räumen Tap-Zustand auf. Simulierte Ereignisfolgen und JS-Syntax geprüft; keine physische iPhone-/Safari-/WebGL-Abnahme oder unabhängiger Claude/Codex-Review. Stabile Hauptseite bleibt unverändert.
