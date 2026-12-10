@@ -40,6 +40,8 @@ async function analyze(g,boundary,badVertex,skip,faceColors,excluded,limit,yield
  const p=g.xyz,ix=g.idx,n=ix.length/3,point=v=>Array.from(p.subarray(v*3,v*3+3));
  const outgoing=new Map(),incoming=new Map(),visited=new Set(),patches=[],reserved=new Set(excluded.flatMap(h=>h.vertices));let work=0;
  for(const e of boundary){outgoing.set(e.a,outgoing.has(e.a)?null:e);incoming.set(e.b,incoming.has(e.b)?null:e);}
+ const bounds=vertices=>{let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(const v of vertices){let q=point(v);for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],q[j]);hi[j]=Math.max(hi[j],q[j]);}}return {lo,hi};};
+ const patchBounds=excluded.map(h=>bounds(h.vertices));
  const hasEdge=(a,b)=>{for(let j=g.offsets[a];j<g.offsets[a+1];j++){const i=g.inc[j]*3;if(ix[i]===b||ix[i+1]===b||ix[i+2]===b)return true;}return false;};
  for(let k=0;k<boundary.length;k++){
   if(k%512===0)await yieldFn();
@@ -67,6 +69,7 @@ async function analyze(g,boundary,badVertex,skip,faceColors,excluded,limit,yield
   // Nonplanar triangles whose box can touch the patch are conservatively rejected unless
   // they lie on one side of the plane and touch only at existing boundary vertices.
   let lo=origin.slice(),hi=origin.slice();for(const a of pts)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],a[j]);hi[j]=Math.max(hi[j],a[j]);}
+  if(patchBounds.some(b=>[0,1,2].every(j=>hi[j]+tol>=b.lo[j]&&lo[j]-tol<=b.hi[j])))continue;
   let vertexSet=new Set(v),patch2=parts.map(f=>f.map(i=>points[i])),conflict=false;
   for(let t=0;t<n;t++){
    if(++work>MAX_WORK)return {patches,reason:'Polygonloch-Prüflimit erreicht; weitere Stellen nicht geprüft.'};
@@ -87,7 +90,7 @@ async function analyze(g,boundary,badVertex,skip,faceColors,excluded,limit,yield
   }
   if(conflict)continue;
   // Do not allow two proposed patches to reuse vertices.
-  for(const a of v)reserved.add(a);
+  for(const a of v)reserved.add(a);patchBounds.push({lo,hi});
   patches.push({vertices:v,faces,current:colors[0].current,original:colors[0].original,diameter:diam});
  }
  return {patches,reason:''};
