@@ -97,3 +97,7 @@ Kamera nutzt vollständige Fokus-Translation in X/Y/Z. `orbitSurfaceDepth` liest
 
 ## V2.11.8 Beta
 `applyWithResidual` vereinigt einfarbige Flächenübernahmen mit `SmartResidual.find`, begrenzt Ergänzungen über Gruppen, Kanten, Schutz, Sichtbeweis und ggf. Pinselradius. Der Farbcommit bleibt einmalig im bestehenden Undo-Modell. `captureStrokeAt` nutzt temporäre Pickauflösung unter `strokeSampleScale`-Grenzen, normaler Render wird in finally wiederhergestellt.
+
+
+## V2.11.9 Beta
+`export-repair-v2119.js` filtert wiederholte Indizes und zugehörige RGB-Tripel in einer Exportkopie. Unbetroffene Gruppen und gültige Farbsegmente bleiben unverändert; Export nutzt bestehendes Safe3MF. `export-recovery-v2119.js` ist ein isoliertes, nur manuell gestartetes Alt-Tab-Rettungsskript, kein normaler Anwendungsbestandteil.
