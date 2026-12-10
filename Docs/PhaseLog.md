@@ -194,3 +194,7 @@ Nutzerwunsch: mehrere Flächen anklicken und gemeinsam färben, originale RGB-Fa
 
 ## V2.12.3 Beta – Reparaturmarkierungen automatisch ausblenden
 Nach erfolgreicher Sicherung und Modellübernahme Entwicklerdetails schließen, SVG leeren; Positionsdaten für erneutes Einblenden über Stellen zeigen behalten. Bei Sicherungsfehler Markierungen sichtbar lassen, bei erfolgreicher GPU-Rückladung vorherige Markierungen wiederherstellen. Fünf isolierte Controller-/Integrationsprüfungen (Erfolg, Vorher-Sicherung, Nachher-Sicherung, GPU-Rückladung, erneutes Anzeigen) sowie JavaScript-Syntax bestanden. Keine echte iPhone-/WebGL-Abnahme. Geometrie-/Farb-/Speicherlogik sonst unverändert.
+
+
+## V2.12.4 Beta – Detailpinsel direkt erreichbar
+Detailpinsel als vierter Hauptbutton im einfachen Farbmenü. Zweispaltiges Raster, eindeutige aktive Werkzeuganzeige, normaler Pinsel kehrt ausdrücklich in stroke zurück. Vorhandener Detailalgorithmus, RGB-/Sicherungs-/Undo-Pfade und Expertenoptionen unverändert. Acht isolierte Controller-/DOM-Prüfungen und JS-Syntax bestanden. Reale mobile Layout-/WebGL-Abnahme offen.
