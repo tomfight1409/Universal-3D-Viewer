@@ -90,3 +90,7 @@ V2.12.3: Nach erfolgreich lokal gesichertem und geladenem repariertem Modell Ent
 
 ## Direkter Detailpinsel im einfachen Menü (V2.12.4)
 Vier direkt erreichbare Farbwerkzeuge: Pinsel, Detailpinsel, Radierer und Automatisch. Normaler Pinsel wählt stets stroke, Detailpinsel stets detail. Nur aktives Werkzeug markiert; bestehende Busy-/Auswahlsperren und Expertenoptionen bleiben erhalten. Zweispaltige Anordnung für mobile Bedienung.
+
+
+## Originaler MeshSplitter-Transfer (V2.12.5)
+Originalquelle 1d01328 aus Nutzer-ZIP vor Kompilierung gegen SHA-256-Manifest prüfen und Quellalgorithmus nicht stillschweigend ändern. `areaCandidates` ohne RGB-/Regionlabels aufrufen; exakte Face-ID-Rückabbildung bei Schalenlokalisierung, Originaldaten und Farbcommit unberührt. Originalanalyse nur innerhalb Ressourcenlimits (200k Touch / 400k Desktop + Vertexlimit); große Schalen und restriktive Sichtbedingungen über kompakte Variante mit aktualisierten Original-Startstufenregeln und 1,6er Übergängen. Kein ungeprüfter globaler Farbauftrag, keine neue Topologie. Maskierte Ergebnisse nicht mit unmaskierten Cache-Einträgen verwechseln. Worker-Ergebnisse kopieren, nicht Originalcache transferieren. Vorherigen Kern als Expertenschalter erhalten; tatsächlichen Pfad anzeigen. Abweichungen und Testgrenzen in Docs/MeshSplitterTransfer.md pflegen.
