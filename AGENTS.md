@@ -46,3 +46,7 @@ Beim Beginn einer Orbit-Geste nach Zoom/Verschieben den Fokus auf den sichtbaren
 
 ## Geometrische Randvervollständigung
 Vor dem Farbcommit darf der Geometrie-Worker konservative, zusammenhängende Randergänzungen als zusätzliche Vorschaukandidaten liefern. Originalkandidaten bleiben erhalten; nahe, aber nicht identische natürliche Formstufen nicht pauschal zusammenfassen. Kein RGB als Eingang, keine Geometrieänderung, nur eindeutige Originalkantennachbarschaft. Flächen-, Dreiecks-, Arbeits- und Randkontaktlimits; keine Teilübernahme unvollständig untersuchter Restkomponenten. Stärkere Erweiterung nur als auswählbare Vorschau. Schnitt-/Hidden-Masken und bestehender Commit-Schutz bleiben zwingend. Semantische Bauteilgrenzen bei nahtloser Geometrie nicht garantieren.
+
+
+## Kontinuierlicher Pinsel – lückenfreier Farbauftrag
+Die zusammenhängende Auswertung darf nur tatsächlich im Strich-Pixelbereich erfasste, je Abdruck farblich zulässige und kantenverbundene Dreiecke vereinigen. Optionale, standardmäßig aktivierte Kleinstfleckenbereinigung nur innerhalb derselben sichtbaren Strichfläche, mit vollständig durch Zielfarbe umschlossener kleiner Restkomponente, begrenzter Fläche/Dreieckszahl und maximal 45° Kantenschutz. Die separate Option erlaubt solche Kleinstflecken trotz Ausgangsfarbbegrenzung; explizite Farb-/Flächenlocks, Schnitt-/Sichtschutz und Undo bleiben zwingend. Keine pauschale Übermalung von nicht sichtbaren oder nicht rastererfassten Flächen. Radierer behält Importfarben-Logik.
