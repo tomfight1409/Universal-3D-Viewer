@@ -38,3 +38,7 @@ Zwei Touch-Kontakte auf dem Viewer haben Vorrang vor Pinsel und Radierer, unabh�
 
 ## Dateidialog und Touch-Trefflächen
 Datei-Eingabefelder sind vollständig aus Layout und Hit-Testing entfernt (`hidden`, `display:none`, `pointer-events:none`). Jede Dateiauswahl hat genau einen sichtbaren nativen Button; nur dessen synchroner Click ruft das zugehörige Input auf. Keine transparenten Datei-Inputs oder umschließenden Labels über Werkzeugen, keine globalen Touch-/Click-Weiterleitungen. Deaktivierungszustand sichtbar am Button spiegeln. Mobile Toolbar und Werkzeug-Dock müssen unabhängig scrollbar bleiben; prüfen, dass alle benachbarten Buttons ihren eigenen Trefferbereich behalten.
+
+
+## Lokaler Kameradrehpunkt
+Beim Beginn einer Orbit-Geste nach Zoom/Verschieben den Fokus auf den sichtbaren Bereich nahe der Bildschirmmitte setzen (Schnitt/Filter/ausgeblendete Dreiecke respektieren). Re-Ankern muss Kamera-Translation, Perspektivabbildung und orthografischen Maßstab vor der ersten Rotation erhalten. Bei leerem Bildzentrum auf der bisherigen Tiefenebene am Bildschirmzentrum drehen. Kein GPU-Readback pro Bewegungsereignis, nur einmal je Orbit-Geste. Einpassen setzt Fokus zurück. A/B-Kamera speichert auch Fokus und Orthomaßstab.
