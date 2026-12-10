@@ -114,3 +114,7 @@ Kleine, schmale, nahezu ebene vierkantige Randschleifen optional mit zwei Dreiec
 
 ## V2.13.1 – lokale Oberflächenglättung (Beta)
 Optionale Korrektur kleiner isolierter Beulen/Vertiefungen mit nahezu planarem Nachbarring, Farb- und Außenmaßschutz, Bewegungsgrenze und gelben Vorschaupunkten integriert. Geschlossener 320-Face-Testkörper: isolierte +/-0,04 Modelleinheiten auf lokale Ebene korrigiert, Dreiecksindizes und Außenmaße unverändert. Nächste Priorität reale Safari-/iPhone-/Mac-/Trike-Abnahme; erweiterte flächige Glättung, größere Gruppen, komplexe Risse und adaptive Teilung direkt beim Malen bleiben offen. Erst nach realer Abnahme eine stabile Freigabe erwägen.
+
+
+## V2.13.2 – mehrkantige ebene Öffnungen
+Optionale Polygonlochreparatur für 4–24 Randkanten (auch konkav) mit Originalvertices, Farbübernahme und begrenzter Konfliktprüfung. L-förmiger Testkörper 186 → 192 Dreiecke, 8 → 0 offene Kanten. Weiter offen: stark gekrümmte/verzweigte Risse, versetzte Rissufer, flächige Glättung. Priorität reale Modell- und Browserabnahme vor weiteren umfassenden Geometriefunktionen.
