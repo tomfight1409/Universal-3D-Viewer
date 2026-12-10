@@ -31,3 +31,6 @@ Standard-Smart-Auswahl ausschließlich geometrisch. RGB darf weder Kandidaten, R
 
 ## MeshSplitter-Auswahlkern
 Beta- und stabile Hauptversion getrennt halten, bis tatsächlicher Geräte-/Modelltest bestanden ist. Originalgeometrie und RGB-Freiheit der Standardformauswahl garantieren; keine tolerante Verschweißung ohne Topologiebeleg. Vergleich auf identischen Startdreiecken per Face-ID-IoU; keine privaten Meshes/Startkoordinaten veröffentlichen.
+
+## Mehrfinger-Navigation
+Zwei Touch-Kontakte auf dem Viewer haben Vorrang vor Pinsel und Radierer, unabhängig von Modelltreffern. Ein laufender Strich wird ohne Farbcommit verworfen; bereits erfasste Kontakte werden mit ihren aktuellen Koordinaten an die Kamerasteuerung übergeben. Bis alle Kontakte losgelassen sind, beginnt kein neuer Farbstrich. Hintergrundnavigation bleibt unverändert. Dritter Kontakt darf keine ungewollte Einfingerrotation auslösen. Pointercancel und lostpointercapture müssen Eingabezustände freigeben. Türkise Formauswahl bei Navigation erhalten.
