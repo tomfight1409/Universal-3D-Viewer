@@ -169,3 +169,7 @@ Separate UI und Editor-Controller mit CSS-Einfachmodus und explizitem Expertenzu
 
 ## V2.13.2 Beta
 `MeshPolygonHoles2132` erhält exakte Randkanten und Farbcallback aus der Reparaturanalyse; berechnet 2D-Projektion, Ear-Clipping und begrenzte lokale Konfliktprüfung. `MeshRepair2132` führt Polygonvorschläge separat, verwendet die bestehende Kopie und Lochmarkierung, liefert `polygonFilled`. Editor erfordert Opt-in und aktuellen Analysezustand, zählt Polygonlöcher als eine Stelle pro Patch; bestehende sichere Übernahme/Undo unverändert. Vorherige Reparaturmodule bleiben im Repository. Keine Änderung der Formauswahl, Farbwerkzeuge oder Projektdateispezifikation.
+
+
+## V2.13.3 Beta
+`ViewerWorkflow2133.union` wählt zwischen Sparse-Sortierung, Run-Bitset und Byte-Maske, gibt sortierte eindeutige Gruppen-IDs zurück. `forEachChunk` ordnet diese linear den vorhandenen Chunk-Intervallen zu; `forEachMask` erzeugt und übergibt je Chunk genau eine Vertexattributmaske. `smartShow` registriert aktive GPU-Attribute vor Upload für Fehlercleanup, `smartStep` und identische `smartPrepare`-Treffer überspringen unnötige Neubauten; `smartCommitCurrent` nutzt typisierte lokale IDs und den unveränderten `applyWithResidual`-Pfad. Keine Änderung der MeshSplitter-Analyse oder Projektgeometrie.
