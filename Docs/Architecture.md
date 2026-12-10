@@ -109,3 +109,7 @@ Kamera nutzt vollständige Fokus-Translation in X/Y/Z. `orbitSurfaceDepth` liest
 
 ## V2.11.11 Beta
 `ProjectBackup21111`: IndexedDB v1, Stores meta(id), geometry([id,i]), colors([id,i]); Revisionscheck und atomare Farbtransaktionen. Separates binäres Format U3DVPRJ1, JSON-Kopf plus Float32-Positions-/Original-RGB-/aktuellen RGB-Blöcken. Editor verwaltet je Sitzung dirty Blockindex-Set, eine laufende Transaktion und Folgesicherung. `applyOp` übernimmt CPU-RGB vor Sicherungsanstoß und GPU-Upload. `hydrateProject` rekonstruiert Editorgruppen/Chunks inklusive Originalfarben aus validierten Projektblöcken. `.u3dv` wird vor regulärem Import abgefangen. Lokale Sicherung und 3MF-Export unabhängig.
+
+
+## V2.11.12 Beta
+`project-backup-v21112.js` schreibt U3DVPRJ2: 16-Byte-Präfix (Magic, Headerlänge, Header-CRC32), JSON-Kopf mit Block-CRC32, anschließend unveränderte Positions-/Original-/aktuelle Farbbytes. Reader erkennt U3DVPRJ1 (12-Byte-Präfix, keine CRC) und V2. Prüfsumme vor Übergabe an Viewer. IndexedDB v1 und Editor-API `ProjectBackup21111` bleiben kompatibel.
