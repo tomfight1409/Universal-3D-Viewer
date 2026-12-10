@@ -173,3 +173,7 @@ Separate UI und Editor-Controller mit CSS-Einfachmodus und explizitem Expertenzu
 
 ## V2.13.3 Beta
 `MeshRepair2133.analyze` klassifiziert die Kante beim ersten gültigen Face. Über vorhandene Vertex-CSR-Inzidenzen wird die kürzere Liste durchsucht; Folgefaces mit früherem gültigem Nachbarface werden übersprungen. `scanVisits` dokumentiert die algorithmische Arbeit. Keine Änderung der Reparaturplanstruktur außer Zusatzfeld, keine Änderung der Topologie, Kopier-, Sicherungs- oder Farbfunktionen. Alte Version bleibt im Repository.
+
+
+## V2.13.4 Beta
+`ViewerWorkflow2134.union` wählt zwischen Sparse-Sortierung, Run-Bitset und Byte-Maske, gibt sortierte eindeutige Gruppen-IDs zurück. `forEachChunk` ordnet diese linear den vorhandenen Chunk-Intervallen zu; `forEachMask` erzeugt und übergibt je Chunk genau eine Vertexattributmaske. `smartShow` registriert aktive GPU-Attribute vor Upload für Fehlercleanup, `smartStep` und identische `smartPrepare`-Treffer überspringen unnötige Neubauten; `smartCommitCurrent` nutzt typisierte lokale IDs und den unveränderten `applyWithResidual`-Pfad. Keine Änderung der MeshSplitter-Analyse oder Projektgeometrie.
