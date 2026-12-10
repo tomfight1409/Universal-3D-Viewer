@@ -78,3 +78,7 @@ Geometriekern und Worker umgesetzt; lokale Referenzvergleiche bestanden. Offene 
 3. Reparaturkern: flächenlose Dreiecke entfernen und optionale kleine Dreieckslöcher als separate Projektkopie schließen: implementiert. Mehrkantige Löcher, Risse, Duplikate, robustes Matching und Geometrie-Undo in der Sitzung: offen.
 4. Lokale Oberflächenglättung und Vorher/Nachher-Vorschau: offen. Farberhalt und geometrische Maßgrenzen zuerst absichern.
 5. Farbgrenzen verbessern, anschließend Belastungs-/Regressionstests mit realen Modellen, iPhone, Mac und Bambu Studio: offen.
+
+
+## V2.12.1 – direkte Reparatur und Diagnoseansicht
+Direktes Übernehmen kleiner Reparaturen in derselben Sitzung mit lokaler Vorher-/Nachher-Sicherung und Rückkehrbutton implementiert. Entwicklerdetails mit räumlichen Reparaturmarkierungen und gruppierten Anzahlen implementiert; bisher nur flächenlose Dreiecke und kleine dreieckige Löcher. Risse, Glättung, größere Löcher, Reparaturbereich mit Pinsel und farbige Netzfehlerdiagnose für nicht reparierbare Stellen bleiben nächste Phasen. Praktische Browser-, IndexedDB-, iPhone-/Mac- und Trike-Abnahme ausstehend.
