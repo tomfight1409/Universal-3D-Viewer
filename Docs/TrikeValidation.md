@@ -1,0 +1,70 @@
+# Prüfung am Vierfarben-Trike
+
+Am 10.12.2026 wurde die vom Nutzer nachgereichte Vierfarben-Farbeditor-Datei im Originalmaßstab geprüft. Die 3MF enthält 2.268.770 Dreiecke und 1.127.590 Eckpunkte. Der tatsächliche Viewerimport ergab eine Gruppe, 70 Geometrieblöcke und vier RGB-Werte. Die exakte koordinatenbasierte Indexierung ergab dieselbe Eckpunktzahl. Die 3MF enthält keine separat gespeicherte Reparaturmaske. Die beiden unten beschriebenen Testflächen wurden am sichtbaren Lenker gewählt. Ob sie genau der ursprünglich gemeinten Markierung entsprechen, ist offen.
+
+Alle ungerichteten Kanten des originalen Indexstroms wurden gezählt. Null Kanten sind offen. Sechs Dreiecke wiederholen mindestens einen Vertexindex. Dadurch treten drei Kanten mit identischen Endpunkten und sechs mehr als doppelt belegte Kanten auf. Ohne diese sechs Dreiecke hat jede verbleibende Indexkante zwei Inzidenzen. Insgesamt haben 22 Dreiecke geometrisch Fläche null. Der lokale Test behält diese Bestandsfehler außerhalb der Arbeitszone bei.
+
+## Messverfahren
+
+- **Test A, Füllpinsel am Lenkerbogen.** Eine lokale Sichtmaske enthält 333 Originaldreiecke. Für jedes Querprofil wurde aus zwei unveränderten Schulterstreifen ein quadratischer Tiefenverlauf bestimmt. 10.407 Strahlen im inneren Streifen wurden vor und nach dem Eingriff mit identischer Projektion verglichen. Das zu prüfende Füllverfahren erhielt diese unabhängige Tiefenreferenz nicht. Weitere drei Ebenenschnitte prüfen Durchmesser und minimale Breite der Rohrkontur.
+- **Test B, gekrümmtes Rohr am gegenüberliegenden Lenker.** Zwischen zwei axialen Schnitten liegen 8.857 kantenverbundene Dreiecke, über den Umfang verteilt. Die untersuchte Mittellinienlänge beträgt etwa 8,99 mm. In 13 festen Stationsebenen wurden die tatsächlichen Dreiecke geschnitten. In jeder Ebene wurde der Radius auf 360 gleichmäßig verteilten Winkeln gemessen. Als Vergleichsform dient pro Station ein robuster Fourier-Fit zweiter Ordnung am ursprünglichen Umfang. Damit können Exzentrizität und eine elliptische Grundform im Referenzmaß berücksichtigt werden. Die Vergleichsform ist für beide Zustände identisch. Berichtet wird der positive radiale Rückstand. Gemessen wurden außerdem größter und kleinster Feret-Durchmesser sowie der Abstand zur nächstgelegenen getrennten Schnittkontur.
+- **Sichtkontrolle.** Kamera, Projektion, Bildausschnitt, Beleuchtung und Darstellungsfarbe sind für jedes Vorher-Nachher-Paar identisch. Der Detailausschnitt B zeigt dieselbe Stelle wie bei der beanstandeten frühen Berechnung. Ein zweites Paar zeigt die Nachbarstrebe. Es handelt sich um Renderings der tatsächlichen Dreiecke. Die Quelle und die resultierenden Prüfbilder verbleiben im privaten Projektprüfordner.
+- **Facetten.** Zusätzlich zur Kratertiefe wurden die Winkel zwischen Normalen benachbarter Dreiecke geprüft. Für den Vergleich werden dieselben Kanten mit mindestens einem verschobenen Nachbarface im Originalindex ausgewertet. Für neu erzeugte Faces werden die Orientierung zum Elterndreieck und die tatsächliche Zahl flächenloser Dreiecke getrennt geprüft.
+- **Abgrenzung.** Beide Tiefenreferenzen sind lokale Schätzungen. Ein maßhaltiger Sollkörper des ursprünglichen gesunden Lenkers liegt nicht vor. Die 13 Querschnitte liefern Stichproben des Rohrs und seines Abstands zur Nachbarstrebe. Diese Werte sind keine Toleranzvorgabe des Nutzers.
+
+## Diagnose des frühen Prototyps
+
+Der erste geprüfte Rohrvorschlag verbesserte die größte radiale Tiefe von 0,07034 auf 0,05911 mm. Im gleichen Ausschnitt wurden die Facetten deutlich steiler. An 2.278 Kanten mit geändertem Nachbarface stieg das 95. Perzentil des Diederwinkels von 51,15 auf 82,53 Grad. Die Zahl der Kanten über 60 Grad stieg von 58 auf 322. Am frühen Füllpinsel A stieg das entsprechende Perzentil von 50,60 auf 77,17 Grad. Vorher-Nachher-Detailbilder und Messwerte dieses verworfenen Zwischenstands wurden vor der Korrektur lokal gesichert.
+
+## Füllpinsel und formgeschützte Punktverschiebung
+
+| Messung | Vorher | Nachher |
+|---|---:|---:|
+| A · P95 Tiefenabweichung an den Schultern | 0,04113 mm | 0,03681 mm |
+| A · P99 / größter lokaler Rückstand | 0,04616 / 0,05321 mm | 0,04098 / 0,04661 mm |
+| A · P95 Diederwinkel an 286 betroffenen Nachbarkanten | 40,98° | 37,97° |
+| A · Zahl betroffener Kanten über 60° | 1 | 1 |
+| B · P95 / P99 radialer Rückstand bei Punktverschiebung | 0,01354 / 0,03641 mm | 0,01193 / 0,03569 mm |
+| B · größte radiale Tiefe bei Punktverschiebung | 0,07034 mm | 0,07017 mm |
+| B · P95 Diederwinkel an 4.969 betroffenen Nachbarkanten | 45,56° | 44,98° |
+| B · Zahl betroffener Kanten über 60° | 79 | 67 |
+
+Der Füllpinsel A verschob 62 Punkte um maximal 0,00802 mm. Das orientierte Volumen nahm um 0,000135 mm³ zu. Die größten Durchmesser in den drei Schnitten betrugen vor und nach dem Eingriff 0,95606, 0,93506 und 0,91609 mm. Auch die jeweiligen minimalen Breiten blieben gleich. Außerhalb der Auswahl blieben sämtliche Koordinaten bitgenau erhalten. Im bewegten Bereich traten keine neue Nullfläche und keine Inversion gegenüber der Ausgangsnormale auf.
+
+Die punktweise Rohrrekonstruktion B verschob 1.268 Punkte. An den gemessenen Schnitten änderte sich der größte Durchmesser um höchstens 0,00129 mm. Der kleinste gemessene Abstand zur Nachbarstrebe blieb bei 0,41021 mm. Die tiefste Vertiefung blieb nahezu bestehen. Die Bilder der getrennten Mantelrekonstruktion zeigen, wie sich das Ergebnis bei einem tatsächlichen Ersatz der lokalen Dreiecke unterscheidet.
+
+## Ersatz der Rohrwand im Test B
+
+Im gemessenen Rohrabschnitt ersetzt der Modus „Rohrmantel neu aufbauen“ 6.623 Dreiecke durch 9.421. Das vollständige Vergleichsprojekt enthält 2.271.568 Dreiecke, 1.128.989 Eckpunkte und alle vier Modellfarben. Das maximale Ausmaß der lokal rekonstruierten radialen Abweichung vom Ausgangsnetz betrug laut Rekonstruktionskern 0,06235 mm. Der Volumenunterschied über die Ersatzfläche betrug +0,00822 mm³.
+
+| Unabhängige Messung am vollständigen Modell | Vorher | Nachher |
+|---|---:|---:|
+| P95 radialer Rückstand | 0,01354 mm | 0,00843 mm |
+| P99 radialer Rückstand | 0,03641 mm | 0,01518 mm |
+| Größter gemessener radialer Rückstand | 0,07034 mm | 0,04034 mm |
+| Größter Durchmesser über alle 13 Schnitte, Wertebereich | 0,90513–1,03660 mm | 0,90297–1,03411 mm |
+| Kleinste Breite über alle 13 Schnitte, Wertebereich | 0,84673–0,89886 mm | 0,84656–0,89822 mm |
+| Kleinster gemessener Abstand zur Nachbarstrebe | 0,4102055 mm | 0,4102074 mm |
+| P95 Diederwinkel innerhalb der ersetzten Rohrwand | 40,53° | 10,19° |
+| Anzahl innerer Kanten über 60° | 128 von 9.881 | 1 von 14.078 |
+| P95 Diederwinkel an denselben 107 Nahtkanten | 21,501° | 21,505° |
+
+Der größte Durchmesser einer einzelnen Schnittstation änderte sich um höchstens 0,00724 mm, ihre kleinste Breite um höchstens 0,00299 mm. Ein früher Versuch mit elliptisch angepassten Querschnitten hatte den größten Durchmesser einer Station um 0,05795 mm verkleinert. Die Berücksichtigung der gemessenen äußeren Kontur begrenzte diesen Effekt im geprüften Bereich. In der Gesamtansicht wird die Längsfurche im ersetzten Abschnitt deutlich schwächer. Die Detailansicht zeigt die verbleibende Furche am Übergang zum festgehaltenen Rohrende.
+
+Die portable U3DV wurde mit dem regulären Projektformat erzeugt, erneut geöffnet und vollständig gegen die Ausgangsblöcke und die dokumentierten Farbeltern geprüft. Außerhalb der ersetzten Faces sind Koordinaten und beide RGB-Ströme bytegleich. Die vollständige Kanteninzidenz behielt 0 offene Kanten sowie die bereits vorhandenen degenerierten und mehrfach belegten Kanten. Die Zahl der Nullflächen blieb bei 22. Kein neues Dreieck war gegenüber der Normale seines Farb-Elternfaces invertiert. Die BVH-Prüfung aller betroffenen Faces gegen die Gesamtszene mit einer Objektgruppe ergab vor und nach dem Ersatz jeweils null geometrische Konfliktpaare für den verwendeten Dreieckstest.
+
+Ein durchgehender Strich mit 66 unterschiedlichen sichtbaren Treffern auf der realen Lenkerstrebe ergab im Auswahlkern 9.789 Flächen und zwei geschlossene Schnittgrenzen. Die Überlappung mit der separat eingegrenzten 8.857-Face-Referenz betrug 85,09 % nach Intersection-over-Union. Die für Messungen verwendete feste Auswahl und das mit dem Strich gewählte Gebiet haben leicht unterschiedliche Endpunkte.
+
+## Vollmodell und Wiederherstellung
+
+Der zusätzliche Node-Lauf mit Erkennung 50 % und Dickenhinweis 0,5 mm untersuchte alle 2.268.770 Faces strukturell. Er schloss 6.292 der aufwendigeren räumlichen Stichproben ab. Die Kriterien für Krater und Porosität erfassten bei diesen Einstellungen 418.248 beziehungsweise 242.510 Faces. Die Zahlen sind geometrische Hinweise auf einzelnen Faces. Sie bedürfen der lokalen Prüfung. Der Prozess auf Apple M4 mit 16 GiB erreichte 256,1 MiB Spitzen-RSS. Die Messung bezieht sich auf die Node-Analyse einschließlich Eingabe und Beschleunigungsstruktur. Weitere Laufbedingungen und synthetische Gegenproben stehen in der [Prüfübersicht](RepairValidation.md).
+
+Im getrennten Browserdurchlauf wurden Datei-Eingabefeld, echtes WebGL2-Picking per Lasso, Vorschau, Vergleichsschalter, Übernahme und Rückkehr über die Oberfläche bedient. Chrome 158 mit SwiftShader auf dem Mac speicherte das Modell in einer echten IndexedDB. SHA-256 aller rückgelesenen Positions- und Farbblöcke wurde gegen die jeweiligen GPU-Daten geprüft. Die Messung bewertet Datenintegrität. Für Hardwarebeschleunigung, Safari und das physische iPhone gelten die Grenzen der Prüfübersicht.
+
+Im abschließenden echten Browserlauf wurde der Rohrstreifen über Mausereignisse auf der sichtbaren Oberfläche neu gezogen. Die tatsächliche GPU-Face-ID diente zur Positionierung des Testzeigers auf denselben Referenzflächen. Der Strich ergab 9.789 Faces. Der Viewer ersetzte bei 0,2 mm Zielkantenlänge 7.031 Dreiecke durch 9.285. Nach der Übernahme enthielt der Viewer 2.271.024 Dreiecke und vier Modellfarben. Nach „Vor Reparatur zurück“ stimmten alle Positions- und RGB-Blöcke im Grafikpuffer bitgenau mit dem Ausgangszustand überein. Ein leicht anders verlaufender Strich mit 9.828 Faces wurde bei 0,6 mm Zielkante wegen einer unzureichenden Dreiecksqualität am Anschluss abgelehnt. Die Geometrie blieb bei diesem Versuch erhalten.
+
+Die Ersatzdreiecke des separat vermessenen 8.857-Face-Abschnitts aus dem Browser-Worker stimmten bytegleich mit den Eingaben für das portable Projekt überein. Die fertige Datei mit 2.271.568 Dreiecken und allen vier Farben ließ sich über das Datei-Eingabefeld wieder öffnen.
+
+Die zuerst bereitgestellte Bambu-Datei mit 2.244.821 Dreiecken diente ergänzend als Importregression für die separate Modellkomponente, zusammengesetzte Transformationen und vier Filamentfarben.
+
+Im installierten Safari 26.4 wurden am vollständigen Modell Import, vier Farben, WebGL2, Analysemarkierungen und IndexedDB-Rücklese aller 70 Blöcke geprüft. Der Rohrstrich mit Übernahme und Rückkehr wurde in Chrome ausgeführt. Eine Prüfung auf einem physischen iPhone steht aus.

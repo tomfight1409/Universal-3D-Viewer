@@ -1,0 +1,29 @@
+# Neuvernetzung und Lochfüllung
+
+V2.14 ersetzt ausschließlich ausgewählte lokale Dreiecke oder fügt einer ausdrücklich gewählten offenen Kontur neue Dreiecke hinzu. Die alten Face-IDs gelten bis zum Modellwechsel. Der GPU-Pick, die Auswahl, die Farb-Historie und die Topologie werden mit dem neuen Modell neu aufgebaut.
+
+## Geschlossene Oberflächen
+
+Die Rekonstruktion passt die vorhandenen Punkte zuerst an die geschätzte Form an. Auf dieser Fläche prüft der Worker innere Kantenpaare. Eine längere Kante kann in beiden inzidenten Dreiecken gleichzeitig geteilt werden. Der neue Mittelpunkt muss exakt in Float32 darstellbar sein. Ein lokaler Diagonalentausch ist bei einem koplanaren, konvexen Paar möglich, wenn sich die schlechtere der beiden Dreiecksqualitäten verbessert. Bestehende oder bereits vorgeschlagene Diagonalen und gesperrte Randbereiche sind ausgeschlossen. Die Betageschwindigkeit und die erreichbare Zielgröße hängen von der Anzahl zulässiger Kantenpaare ab.
+
+Ein Kinddreieck erbt seine flache aktuelle und seine flache ursprüngliche Facefarbe separat von der dokumentierten Elternfläche. Ein Flip über unterschiedliche Farbpaarungen ist gesperrt. Faces mit Vertexfarbverlauf können ohne Topologieänderung bestehen bleiben. Die Neuvernetzung lehnt sie für diese Farbübertragung ab. Quelle, Vorschau und Projektsicherung haben separate Datenstände.
+
+## Vollständiger Rohrmantel
+
+Ein markierter Streifen benötigt zwei einfache geschlossene Randkonturen und eine zusammenhängende Wand. Der Worker sucht zwei Querschnitte mit einem festen Kragen innerhalb der Auswahl. Er schneidet die bestehenden Randdreiecke an ihren gemeinsamen Kanten. Dazwischen verbindet er geschätzte, entlang der gemessenen Mittellinie orientierte Querschnitte und blendet den Übergang in die ursprüngliche Oberfläche ein. Jede neue Fläche erhält eine Quellfläche für aktuelle Farbe und Importfarbe. Das Werkzeug verlangt für jeden der beiden Farbstände eine einheitliche Farbe.
+
+Vor der Vorschau prüft der Worker unter anderem die gerichtete Kanteninzidenz am alten Rand, die Orientierung, abgeschnittene Randdreiecke, Abstände und mögliche Überschneidungen des neuen Netzes mit sich und dem Bestand. Die Schrittweite folgt dem Zielmaß innerhalb lokaler Arbeits- und Speichergrenzen. Ist die Auswahl mehrdeutig oder überschreitet die Prüfung das Budget, meldet der Viewer den Grund. Die tatsächliche Maßänderung am Referenzrohr ist im [Trike-Bericht](TrikeValidation.md) vermessen.
+
+## Offene Oberflächen
+
+Der Lochmodus verlangt genau einen geschlossenen, eindeutig gerichteten Loop mit 3 bis 256 Randkanten. Er prüft sämtliche Inzidenzen an jedem Eckpunkt sowie die beiden Farbstände. Eine einfache Projektion mit konsistenter Umgebungsausrichtung bildet die Parameterebene. Konkave Ränder werden durch Ohrabschneiden trianguliert. Bei größeren konvexen Rändern reduziert eine Folge innerer Ringe die Länge der radialen Kanten. Höhe und Krümmung der neuen Innenfläche werden aus Randpunkten und den benachbarten Normalen geschätzt. Die Vorschau prüft die Dreiecke auf Orientierung, Qualität, bestehende Diagonalen, Überlappungen und unbeabsichtigte Berührungen im Bestand. Die neuen Dreiecke werden vor dem Speichern in der Vorschau dargestellt.
+
+Getestet sind unter anderem eine gekrümmte 48-Kanten-Öffnung, ein konkaver Ausschnitt und eine schmale längere Spalte. Verzweigte Risse, mehrere konkurrierende Ränder, stark gefaltete Konturen und farblich mehrdeutige Kappen können eine Ablehnung ergeben. Eine gewollte Bohrung kann geometrisch genauso aussehen wie eine Fehlstelle. Der Nutzer bestimmt mit der Auswahl und der Übernahme, welche Öffnung geschlossen werden soll.
+
+## Verfahrens- und Lizenzentscheidung
+
+- CGAL bietet Werkzeuge für isotropes Remeshing und Lochreparatur. Ein nativer oder WebAssembly-Build benötigt eine Integration der konkreten Pakete mit ihrer Lizenz und ihren Datenstrukturen. Die Betaversion nutzt einen eigenen, begrenzten JavaScript-Kern. [CGAL Polygon Mesh Processing](https://doc.cgal.org/latest/Polygon_mesh_processing/index.html) · [Lizenzierung je Paket](https://www.cgal.org/license.html)
+- Earcut ist ein zweidimensionaler Polygontriangulator unter der ISC-Lizenz. Für räumliche Löcher blieben Formschätzung, Farbübertragung und Kontaktprüfung zusätzlich erforderlich. [Earcut](https://github.com/mapbox/earcut) · [Lizenz](https://github.com/mapbox/earcut/blob/main/LICENSE)
+- Meshoptimizer bietet Vereinfachungs- und Optimierungsverfahren unter der MIT-Lizenz. Ein Kantenkollaps erfordert hier zusätzliche Freigaben für Farbnähte, Identität und dünne Nachbargeometrie. [Meshoptimizer](https://github.com/zeux/meshoptimizer) · [Lizenz](https://github.com/zeux/meshoptimizer/blob/master/LICENSE.md)
+
+Constrained Delaunay, flächendeckendes isotropes Remeshing mit Kollaps und eine implizite Volumenrekonstruktion sind mögliche Erweiterungen. Insbesondere eine implizite Rekonstruktion müsste nahe Streben und gewollte Hohlräume anhand eigener Tests trennen. Die ausgelieferte Implementierung enthält keine Laufzeitbibliothek oder WASM-Datei dieser Projekte.

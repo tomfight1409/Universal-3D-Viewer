@@ -1,0 +1,26 @@
+# Unabhängige Prüfung zu V2.14
+
+## Claude Code am 10.12.2026
+
+Claude Code 2.1.317 war lokal vorhanden. Nach der vom Nutzer abgeschlossenen Anmeldung bestätigten Statusabfrage und technische Antwort die Verbindung. Die CLI arbeitete im Ausgabemodus ohne Werkzeuge, ohne Sitzungswiederaufnahme und ohne zusätzliche MCP-Server. Der Review erhielt ausgewählte JavaScript-Quellen. Private Modellgeometrie und Bilder blieben lokal.
+
+Die Einstiegsfrage betraf den unveränderlichen Rand einer ausgewählten Fläche. Claude benannte den gesamten Vertexfächer und die paarweise Teilung einer gemeinsamen Kante. Die Prüfungen vergleichen Koordinaten außerhalb der Auswahl, Kanteninzidenz und Orientierung. Indexnummern werden nach einem Topologiewechsel neu vergeben. Die Unverändertheit außerhalb der Zone bezieht sich auf Geometrie und Farben.
+
+Ein umfassenderer Review-Aufruf endete am gesetzten Kostenlimit ohne verwertbare Antwort. Eine zweite, auf Sicherung und Modellwechsel begrenzte Anfrage an Sonnet lieferte zwei Hinweise.
+
+| Hinweis | Entscheidung und Kontrolle |
+| --- | --- |
+| Nach erfolgreicher Vorher-Sicherung und anschließendem Fehler können dauerhaft gespeicherte Stände ohne erkennbaren Bezug zurückbleiben. | Vollständigen Vorher-Stand unter eigenem Namen sichern. Nach einem späteren Fehler die Liste der Sicherungen auffrischen und den Namen anzeigen. Die Kopie bleibt für den Nutzer erreichbar. Je eine fehlgeschlagene Vorher- und Nachher-Schreiboperation im Browser nachgestellt. |
+| Ein Fehler in der Anzeige nach dem Modellwechsel kann eine Rückladung erfordern. Auch die Rückladung kann fehlschlagen. | Bei fehlgeschlagener Anzeige den vollständig erfassten Vorher-Stand laden. Schlägt auch das fehl, die Arbeitsansicht leeren und auf die benannte Sicherung verweisen. Die vorgeschlagene konkrete Ursache „geworfener Fehler aus refreshBackupList“ trifft hier nicht zu, weil die Funktion ihre asynchronen Fehler selbst behandelt. Der doppelte GPU-Fehler bleibt ein eigener Fehlerpfad. |
+
+Für den später entwickelten Rohrmantel prüfte Claude die Naht- und Schnittvalidierung in einer eigenen Leserunde. Die Ausnahme für einen bereits im Bestand vorhandenen Schnitt war bei zwei abgeschnittenen Randdreiecken zu weit gefasst. Dieselbe oder eine rechtmäßig benachbarte Quellfläche darf keine neu entstandene Überlappung rechtfertigen. Die Korrektur erhält diese Abgrenzung. Den zweiten, bedingten Hinweis auf einen gerundeten Koordinatenschlüssel haben wir am vollständigen Code überprüft. Die Nahtidentität nutzt bereits die exakten ausgegebenen Float32-Koordinaten.
+
+## Unabhängiger Codex-Review
+
+Ein zweiter Entwickler prüfte die UI und Sicherung, ein weiterer die Neuvernetzung. Während der Worker-Rechnung waren Schutzparameter änderbar. Sie sind jetzt während der Berechnung gesperrt. Ein Werkzeugwechsel räumt die Reparaturvorschau auf. Die erste Markierung bereitet die Lesedaten vor und die Worker-Terminierung verwirft veraltete Antworten. Ein neu gespeicherter, vollständiger Vorher-Stand macht die Wiederherstellung unabhängig von einem möglicherweise in einem anderen Tab gelöschten früheren Datensatz.
+
+Beim Rohrmantel prüft ein weiterer Regressionstest eine getrennte Strebenspitze, die ein Ersatzdreieck mittig berührt. Das ursprüngliche Schnittprädikat ließ die punktförmige Berührung zu. Mit der gemeinsamen Kontaktprüfung wird der Vorschlag abgelehnt. Die neu berechneten Koordinaten, Farbeltern und ersetzten Dreiecke am geprüften Lenker blieben bitgleich.
+
+Zwei disjunkte Face-Paare konnten dieselbe neue Diagonale erzeugen. Das lieferte eine vierfach inzidente Kante. Die Neuvernetzung führt jetzt eine Menge vorgeschlagener Diagonalen. Außerdem wurde eine isolierte Spitze nachgestellt, die eine neue Lochkappe von unten berührt. Die Kontaktprüfung berücksichtigt solche Berührungen. Beide Fälle stehen im [Regressionstest](../tests/surface-remesh-v214.test.cjs).
+
+Ein separater Test prüfte nach dem Neuaufbau eines Rohrmantels die geometriegebundene Auswahl auf der sichtbaren und der verdeckten Seite. Ein anderer Prüfer wertete Querschnitte, Kanten am Anschluss und renderbare Projektstände am echten Modell aus. Die erste Tiefenverbesserung mit steileren Facetten wurde verworfen. Nach dem Wechsel zur Neuvernetzung fiel unabhängig eine Durchmesserabweichung bis 0,05795 mm auf. Der ergänzte Querschnittsschutz senkte diese auf höchstens 0,00724 mm in denselben 13 Messschnitten. [Trike-Prüfung](TrikeValidation.md)

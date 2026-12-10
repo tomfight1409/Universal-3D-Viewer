@@ -70,3 +70,12 @@ Auch ein zusätzlicher Farbkandidat oder RGB-Cachevergleich kann die geometrisch
 
 ## V2.11 Beta
 Übereinstimmende Dreieckszahlen allein reichen nicht; konkrete Face-ID-IoU messen. Tolerante Verschweißung kann ein geschlossenes Mesh verschlechtern. Startstufe nicht ohne brauchbaren Formvergleich auf ganze Schale setzen.
+
+## V2.14 · Bezugsfläche, Nachbarschaft und Sicherung
+
+Bei einem geschlossenen, innen porösen Netz sagt die Zahl offener Randkanten wenig über die erforderliche Formkorrektur. Füllwirkung gegen unveränderte Schulterflächen und in mehreren Querschnitten messen. Die tiefste Stelle und der Abstand zur Nachbarstrebe können sich anders entwickeln als der Mittelwert. Ein für die lokale Rohrmessung schräg liegender erster Schnitt kann oval sein. Für die endgültige Form erst den Tangentenverlauf aus mehreren Schnitten bestimmen und den Querschnitt daran erneut messen. [Realmodellprüfung](TrikeValidation.md)
+
+Im Codex- und Claude-Review zeigte sich, dass Bitgleichheit außerhalb der Auswahl, Kanteninzidenz und Wiederherstellung getrennte Prüfungen benötigen. Bei gleichzeitig geplanten Flips die vorgeschlagenen Diagonalen mitverfolgen. Vor dem Modellwechsel einen vollständigen benannten Stand dauerhaft sichern. Reproduzierbare Tests und Befunde stehen in [ClaudeReview.md](ClaudeReview.md) und [RepairValidation.md](RepairValidation.md).
+
+
+Die erste Rohrkorrektur verringerte am Lenker die maximale Kratertiefe, erzeugte zugleich zahlreiche neue harte Facetten. Paare tatsächlicher Renderings mit identischer Kamera und Beleuchtung machten das sichtbar. Zur Abnahme deshalb die Diederwinkel vor und nach der Korrektur auswerten, bei Rohrersatz auch die festen Anschlüsse. Hinzu kommen Quermaße, Abstand zur nächsten Strebe, Kratertiefe und die Verteilung der Dreiecksqualität. [Messverfahren und Zwischenstand](TrikeValidation.md)
