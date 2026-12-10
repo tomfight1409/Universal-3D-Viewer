@@ -171,6 +171,7 @@ async function main(){
       await startWatch();await tapButton('surfacePreview');
       await wait("$('surfaceStatus').dataset.state==='ready' && !$('surfaceApply').disabled",30000);
       assert(await ev('window.__started'));assert.equal(await ev("$('surfaceCount').textContent"),chosen);
+      assert(await ev("(()=>{const d=$('dockScroll').getBoundingClientRect();return $('surfaceStatus').getBoundingClientRect().top>=d.top-1 && $('surfaceApply').getBoundingClientRect().bottom<=d.bottom+1;})()"),'Vorschautext und Übernehmen sollen nach dem Tippen zusammen im Werkzeugdock sichtbar sein.');
       return {selected:n,rejection,preview:await ev("$('surfaceStatus').textContent")};
     }
     if(process.env.SURFACE_FEEDBACK_ONLY==='1'){

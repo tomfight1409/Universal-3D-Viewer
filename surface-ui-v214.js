@@ -14,6 +14,18 @@ function status(message,state=''){
   el('Status').dataset.state=state;
   el('Status').textContent=message;
   host.announce(message);
+  if(state==='ready'||state==='error')revealPreviewResult(state==='ready');
+}
+function revealPreviewResult(ready){
+  const dock=document.getElementById('dockScroll'),view=dock.getBoundingClientRect();
+  const button=el('Preview').getBoundingClientRect();
+  if(!view.height||button.bottom<=view.top||button.top>=view.bottom)return;
+  const note=el('Status').getBoundingClientRect();
+  const end=ready?el('Apply').getBoundingClientRect().bottom:note.bottom;
+  // Keep the result and its next action in the tool viewport. For a long
+  // multi-object report reveal its beginning and leave the rest scrollable.
+  const shift=Math.min(end-view.bottom+4,note.top-view.top);
+  if(shift>0)dock.scrollTop+=shift;
 }
 function dropWorker(){
   worker?.terminate();worker=null;workerGroup=null;
