@@ -90,3 +90,7 @@ Mehrfachauswahl beim automatischen Färben, gemeinsamer Farbauftrag und genaue a
 
 ## V2.12.5 – Original-MeshSplitter Auswahl
 Geometrischer Originalkern aus Transfer 1d01328 kompiliert, Hybridworker mit Original für kleine Netze/streng verbundene kleine Schalen, aktualisierte kompakte Auswahl bei großen/geschützten Netzen; Rückfall auf bisherigen Kern im Expertenmodus. 30 Referenz-Seeds und isolierte Integrationsprüfungen durchgeführt. Nächste Priorität reale Trike-/iPhone-/Mac-Abnahme und gezielte Vergleichsmessungen, insbesondere Startstufe und Restflächen. SDF, ROI Scissor, lokale Dreiecksunterteilung, Rissverschluss/Glättung weiterhin separate Entwicklungsphasen.
+
+
+## V2.12.6 – kantentreue Startauswahl
+Konservative Bewertung der Originalkanten bereits vorhandener Formkandidaten integriert. Neue Startstufe in 3/30 übergebenen Referenzpunkten besser, 27 gleich; ursprüngliche V2.12.5-Startlogik als Expertenschalter. Nächste Schritte: reale Trike-Prüfung, gezielte Formgrenzen bei weichen Übergängen und lokale Randvervollständigung; SDF/ROI und konforme lokale Dreiecksunterteilung bleiben separate Aufgaben.
