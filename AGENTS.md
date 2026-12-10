@@ -42,3 +42,7 @@ Datei-Eingabefelder sind vollständig aus Layout und Hit-Testing entfernt (`hidd
 
 ## Lokaler Kameradrehpunkt
 Beim Beginn einer Orbit-Geste nach Zoom/Verschieben den Fokus auf den sichtbaren Bereich nahe der Bildschirmmitte setzen (Schnitt/Filter/ausgeblendete Dreiecke respektieren). Re-Ankern muss Kamera-Translation, Perspektivabbildung und orthografischen Maßstab vor der ersten Rotation erhalten. Bei leerem Bildzentrum auf der bisherigen Tiefenebene am Bildschirmzentrum drehen. Kein GPU-Readback pro Bewegungsereignis, nur einmal je Orbit-Geste. Einpassen setzt Fokus zurück. A/B-Kamera speichert auch Fokus und Orthomaßstab.
+
+
+## Geometrische Randvervollständigung
+Vor dem Farbcommit darf der Geometrie-Worker konservative, zusammenhängende Randergänzungen als zusätzliche Vorschaukandidaten liefern. Originalkandidaten bleiben erhalten; nahe, aber nicht identische natürliche Formstufen nicht pauschal zusammenfassen. Kein RGB als Eingang, keine Geometrieänderung, nur eindeutige Originalkantennachbarschaft. Flächen-, Dreiecks-, Arbeits- und Randkontaktlimits; keine Teilübernahme unvollständig untersuchter Restkomponenten. Stärkere Erweiterung nur als auswählbare Vorschau. Schnitt-/Hidden-Masken und bestehender Commit-Schutz bleiben zwingend. Semantische Bauteilgrenzen bei nahtloser Geometrie nicht garantieren.
