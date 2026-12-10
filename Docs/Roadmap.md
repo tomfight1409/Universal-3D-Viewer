@@ -118,3 +118,7 @@ Optionale Korrektur kleiner isolierter Beulen/Vertiefungen mit nahezu planarem N
 
 ## V2.13.2 – mehrkantige ebene Öffnungen
 Optionale Polygonlochreparatur für 4–24 Randkanten (auch konkav) mit Originalvertices, Farbübernahme und begrenzter Konfliktprüfung. L-förmiger Testkörper 186 → 192 Dreiecke, 8 → 0 offene Kanten. Weiter offen: stark gekrümmte/verzweigte Risse, versetzte Rissufer, flächige Glättung. Priorität reale Modell- und Browserabnahme vor weiteren umfassenden Geometriefunktionen.
+
+
+## V2.13.3 – Stabilisierung, erste Performancephase
+Adaptive Vereinigung großer Mehrfachauswahlen, lineare Chunk-Zuordnung für GPU-Vorschau/Farbauftrag, unnötige Vorschau-Uploads vermieden und Fehlerpfad verbessert. Synthetische Tests mit 2,26 Mio. Face-IDs; keine geometrische Modellreduktion. Nächste Priorität reale Browserabnahme (Trike/Mac/iPhone), danach Import-, GPU-, Sicherungs- und Export-Speicherprofil. Keine weitere breite Feature-Erweiterung vor praktischer Abnahme.
