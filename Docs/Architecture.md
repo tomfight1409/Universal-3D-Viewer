@@ -133,3 +133,7 @@ Separate UI und Editor-Controller mit CSS-Einfachmodus und explizitem Expertenzu
 
 ## V2.12.3 Beta
 `repairPrepare` schließt die Entwicklerdetails und leert das SVG erst nach erfolgreicher Übernahme. `repairMarks` bleibt als Sitzungsdiagnose für `repairShowMarks` erhalten. Bei Fehler nach erfolgreichem Rollback werden vorherige Positionsdaten wieder eingesetzt.
+
+
+## V2.12.4 Beta
+`simpleDetailBrush` wählt den bestehenden `detail`-Modus direkt; `simpleBrush` wählt `stroke`. `simpleUI` synchronisiert vier exklusive Aktivzustände und vorhandene Sperren. Kein neuer Farbalgorithmus.
