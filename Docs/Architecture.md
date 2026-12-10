@@ -145,3 +145,7 @@ Separate UI und Editor-Controller mit CSS-Einfachmodus und explizitem Expertenzu
 
 ## V2.12.6 Beta
 `mesh-boundary-rank-v2126.js` bewertet ausschließlich die Startposition in vorhandenen Kandidatenlisten anhand längengewichteter konkaver Originalkanten und physischer Flächengröße; `meshsplitter-hybrid-v2126.js` ruft den Rangkorrektor auf unmaskierten Original-/kompakten Kandidaten auf, ohne Face-IDs zu ändern. Worker `mesh-shape-worker-v2126.js` trennt Cache nach `preferBoundary`, Client `smart-area-v2126-client.js` überträgt den Modus. Expertenauswahl `original` reproduziert V2.12.5 ohne neue Rangkorrektur, `legacy` erhält V2.11. Farbspeicherung, Geometrie und Reparatur bleiben unverändert.
+
+
+## V2.12.7 Beta
+`MeshBoundarySmooth2127.variant` ergänzt optional eine sortierte Vorschauvariante und die zugehörigen Basis-/Variantenindizes, ohne Kandidaten zu überschreiben. `MeshSplitterHybrid2127` führt die begrenzte Randbewertung nach bisheriger Startstufenwahl auf unmaskierten Original- bzw. Kompaktkandidaten aus; Schalen-IDs werden anschließend zurückabgebildet. Neuer Worker/Client, unveränderter Originalbundle. `smartSmooth` wechselt in der bestehenden Auswahlstufenlogik zwischen Originalrand und geglätteter Vorschau; bestehende Mehrfachauswahl/Commit/Undo/Autosicherung unverändert.
