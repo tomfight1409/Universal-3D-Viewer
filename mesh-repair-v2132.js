@@ -77,7 +77,7 @@ async function analyze(g,C,maxEdge,faceColors,report=()=>{},yieldFn=pause,crackL
  if(polygonLimit){
   if(overflow)polygonReason='Zu viele offene Kanten für Polygonlochsuche.';
   else if(!root.MeshPolygonHoles2132)polygonReason='Polygonloch-Modul fehlt.';
-  else {const r=await root.MeshPolygonHoles2132.analyze(g,boundary,badVertex,skip,faceColors,cracks,polygonLimit,yieldFn);polygons=r.patches;polygonReason=r.reason;}
+  else {const r=await root.MeshPolygonHoles2132.analyze(g,boundary,badVertex,skip,faceColors,[...holes,...cracks],polygonLimit,yieldFn);polygons=r.patches;polygonReason=r.reason;}
  }
  let smoothing=[],smoothReason='';
  if(smoothLimit){
