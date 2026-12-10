@@ -62,3 +62,7 @@ Bei exakt identischen Eckpunkten nach Indexierung standardmäßig unverändert m
 
 ## Projektsicherung vor weiteren Funktionen
 Abgeschlossene Farboperationen (einschließlich Undo/Redo) müssen zentral eine lokale Sicherung anstoßen. CPU-RGB-Zustand vor GPU-Upload vollständig übernehmen; Vorschauen nicht sichern. IndexedDB: pro Sitzung eigene ID, ursprüngliche Geometrie und Originalfarben einmalig, geänderte RGB-Blöcke und Metadaten in derselben atomaren Transaktion. Erfolg ausschließlich nach oncomplete; Fehler/Quota sichtbar, letzte erfolgreiche Sicherung nicht überschreiben oder fälschlich aktualisieren. Keine automatische Löschung fremder oder älterer Sicherungen. Wiederherstellung vor Modellwechsel auf Vollständigkeit prüfen. Separate portable .u3dv-Projektdatei unabhängig von 3MF und Geometrieprüfung, ohne Upload. Speicher kann durch Browser/iOS geräumt werden; externe Kopie empfehlen. Rückgängig-Historie, temporäre Vorschauen, Kamera und Schutzmasken nicht Bestandteil von Format v1. Stabile Version erst nach realer Geräteabnahme ersetzen.
+
+
+## Integrität portabler Projektdateien
+Neue U3DVPRJ2-Dateien enthalten CRC32 des JSON-Kopfs und je Geometrie-/Originalfarben-/RGB-Block. Prüfsummen und Längen vor Modellwechsel prüfen; bei Fehler alte Anzeige nicht ersetzen. U3DVPRJ1 weiterhin lesbar, jedoch ohne Prüfsummenschutz. IndexedDB-Schema bleibt unverändert. CRC32 erkennt versehentliche Datenkorruption, ist keine kryptografische Authentifizierung.
