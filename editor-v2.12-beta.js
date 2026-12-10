@@ -719,7 +719,7 @@ async function repairPrepare(){
  if($('repairPrepare').disabled)return;const p=repairPlan,opts=repairOptions();
  if(!p||p.epoch!==epoch||p.revision!==backup?.revision)return;
  if(opts.holes&&p.holes&&!confirm('Kleine dreieckige Öffnungen schließen? Auch absichtliche Öffnungen können betroffen sein. Der Vorher-Stand wird gesichert.'))return;
- busy=true;ui();let source=null,swapping=false,previousUndo=repairUndo;
+ busy=true;ui();let source=null,swapping=false,previousUndo=repairUndo,previousMarks=repairMarks,previousInfo=repairInfo;
  try{
   $('repairStatus').textContent='Vorher-Stand lokal sichern …';source=await ensureRepairBackup();isAlive(p.epoch);
   const result=MR.copyRows(p.items,opts,C);
@@ -734,9 +734,12 @@ async function repairPrepare(){
   repairUndo={id:source.id,name:source.data.projectMeta.name};repairMarks=marks;
   repairInfo='Tatsächlich repariert: '+result.removed+' flächenlose Dreiecke entfernt, '+result.filled+' Löcher geschlossen.\n'+repairReport(p)+' (Analyse vor Reparatur).';
   $('repairStatus').textContent='Repariert: '+(result.removed+result.filled)+' Stellen. Modell geladen und lokal gesichert. Du kannst direkt weiterarbeiten.';
+  $('repairDeveloper').open=false;$('repairOverlay').replaceChildren();dirty=true;
   status3('Reparatur übernommen · '+result.triangles.toLocaleString('de-DE')+' Dreiecke · gesichert.');
  }catch(err){
   let msg=swapping&&source?repairRollback(source,previousUndo,err):'Geöffnetes Modell unverändert.';
+  if(swapping&&source&&tri===source.data.projectMeta.triangles&&backup?.id===source.id){repairMarks=previousMarks;repairInfo=previousInfo;}
+  if(repairMarks?.total){$('repairDeveloper').open=true;dirty=true;}
   $('repairStatus').textContent='Reparatur nicht übernommen: '+err.message+'. '+msg;
  }finally{busy=false;dirty=true;ui();}
 }
