@@ -86,3 +86,7 @@ Direktes Übernehmen kleiner Reparaturen in derselben Sitzung mit lokaler Vorher
 
 ## V2.12.2 – Mehrfachauswahl, Modellpalette, Reparaturstellen
 Mehrfachauswahl beim automatischen Färben, gemeinsamer Farbauftrag und genaue aktuelle/originale RGB-Modellpalette implementiert. Reparaturstellen automatisch anzeigen, kontrastreiche Positionsmarker, Cluster und Einpassen-Aktion. Formerkennungsalgorithmus unverändert; aktuelle MeshSplitter-3D-Quellen für Vergleich noch ausstehend. Reale Geräteabnahme und Bambu-Importprüfung bleiben offen.
+
+
+## V2.12.5 – Original-MeshSplitter Auswahl
+Geometrischer Originalkern aus Transfer 1d01328 kompiliert, Hybridworker mit Original für kleine Netze/streng verbundene kleine Schalen, aktualisierte kompakte Auswahl bei großen/geschützten Netzen; Rückfall auf bisherigen Kern im Expertenmodus. 30 Referenz-Seeds und isolierte Integrationsprüfungen durchgeführt. Nächste Priorität reale Trike-/iPhone-/Mac-Abnahme und gezielte Vergleichsmessungen, insbesondere Startstufe und Restflächen. SDF, ROI Scissor, lokale Dreiecksunterteilung, Rissverschluss/Glättung weiterhin separate Entwicklungsphasen.
