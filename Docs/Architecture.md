@@ -149,3 +149,7 @@ Separate UI und Editor-Controller mit CSS-Einfachmodus und explizitem Expertenzu
 
 ## V2.12.7 Beta
 `MeshBoundarySmooth2127.variant` ergänzt optional eine sortierte Vorschauvariante und die zugehörigen Basis-/Variantenindizes, ohne Kandidaten zu überschreiben. `MeshSplitterHybrid2127` führt die begrenzte Randbewertung nach bisheriger Startstufenwahl auf unmaskierten Original- bzw. Kompaktkandidaten aus; Schalen-IDs werden anschließend zurückabgebildet. Neuer Worker/Client, unveränderter Originalbundle. `smartSmooth` wechselt in der bestehenden Auswahlstufenlogik zwischen Originalrand und geglätteter Vorschau; bestehende Mehrfachauswahl/Commit/Undo/Autosicherung unverändert.
+
+
+## V2.12.8 Beta
+`MeshThickness2128.prepare` prüft die exakte geschlossene, orientierte Einzelschale und erzeugt einen lokal begrenzten BVH; `sample` schätzt per fünf gerichteten Strahlen den lokalen Durchmesser, `select` wächst ausschließlich innerhalb des bisherigen Kandidaten, `variant` erzeugt eine optionale Teilmengenvorschau. `MeshSplitterHybrid2128` integriert dies nur auf ausdrückliche Anforderung im kleinen Originalpfad, passt bei zusätzlicher Stufe die Vorschauindizes der Randglättung an, bildet lokale Face-IDs zurück. Worker `mesh-shape-worker-v2128.js` cachet nach Dickenmodus; Client `smart-area-v2128-client.js` sendet Flag nur bei Engine `thickness`. `smartThickness` toggelt die Variante ohne Farb-/Geometrieänderung. Unveränderte Originalauswahl/Backup/Repair-Pfade.
