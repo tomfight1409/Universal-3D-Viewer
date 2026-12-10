@@ -110,3 +110,7 @@ Explizite Aktion Randnetz verfeinern im automatischen Farbwerkzeug, kantenkonfor
 
 ## V2.13.0 – erste automatische Spaltenreparatur
 Kleine, schmale, nahezu ebene vierkantige Randschleifen optional mit zwei Dreiecken schließen, gleiche Umgebungsfarben übernehmen, Reparaturstellen anzeigen und direkt in gesicherten Modellstand übernehmen. Synthetischer Schlitzkörper 58 → 60 Faces, offene Kanten 4 → 0. Unregelmäßige, mehrkantige oder verzweigte Risse sowie getrennte oder versetzte Rissufer weiterhin offen. Nächste Phase: begrenzte geometrische Oberflächenglättung, anschließend reale Geräte-/Modellabnahme; keine Vermischung mit Farbmaskenglättung.
+
+
+## V2.13.1 – lokale Oberflächenglättung (Beta)
+Optionale Korrektur kleiner isolierter Beulen/Vertiefungen mit nahezu planarem Nachbarring, Farb- und Außenmaßschutz, Bewegungsgrenze und gelben Vorschaupunkten integriert. Geschlossener 320-Face-Testkörper: isolierte +/-0,04 Modelleinheiten auf lokale Ebene korrigiert, Dreiecksindizes und Außenmaße unverändert. Nächste Priorität reale Safari-/iPhone-/Mac-/Trike-Abnahme; erweiterte flächige Glättung, größere Gruppen, komplexe Risse und adaptive Teilung direkt beim Malen bleiben offen. Erst nach realer Abnahme eine stabile Freigabe erwägen.
