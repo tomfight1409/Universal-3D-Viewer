@@ -25,9 +25,9 @@ function budget(){return typeof matchMedia==='function'&&matchMedia('(pointer: c
 async function candidates(g,graph,seed,G,opt={},progress=()=>{},yieldFn=()=>new Promise(r=>setTimeout(r,0))){
  if(opt.same||opt.engine==='legacy'){dispose();let r=await prior.candidates(g,graph,seed,G,opt,progress,yieldFn);return {...r,engine:opt.same?'color':'legacy',reason:'Bisheriger Auswahlkern'};}
  if(!Number.isInteger(seed)||seed<0||seed>=g.idx.length/3||opt.blocked?.(seed)||opt.visible&&!opt.visible(seed))return {list:[],index:0};
- const limit=budget();if(mesh!==g||!worker||activeLimit!==limit){dispose();start();mesh=g;activeLimit=limit;let xyz=g.xyz.slice(),idx=g.idx.slice();ready=request('init',{xyz,idx,limit},[xyz.buffer,idx.buffer],progress);}
- let token=generation,w=worker;
+ const limit=budget();let token=generation,w=worker;
  try{
+  if(mesh!==g||!worker||activeLimit!==limit){dispose();token=generation;start();mesh=g;activeLimit=limit;let xyz=g.xyz.slice(),idx=g.idx.slice();ready=request('init',{xyz,idx,limit},[xyz.buffer,idx.buffer],progress);w=worker;}
   await ready;if(generation!==token||worker!==w)throw Error('Modell geändert');
   let blocked=null;if(!opt.unrestricted){let a=new Uint8Array(g.idx.length/3);if(opt.blocked)for(let t=0;t<a.length;t++){if(opt.blocked(t))a[t]=1;if(t&&t%65536===0)await yieldFn();}blocked=a;}
   if(generation!==token||worker!==w)throw Error('Modell geändert');
