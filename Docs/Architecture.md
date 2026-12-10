@@ -113,3 +113,7 @@ Kamera nutzt vollständige Fokus-Translation in X/Y/Z. `orbitSurfaceDepth` liest
 
 ## V2.11.12 Beta
 `project-backup-v21112.js` schreibt U3DVPRJ2: 16-Byte-Präfix (Magic, Headerlänge, Header-CRC32), JSON-Kopf mit Block-CRC32, anschließend unveränderte Positions-/Original-/aktuelle Farbbytes. Reader erkennt U3DVPRJ1 (12-Byte-Präfix, keine CRC) und V2. Prüfsumme vor Übergabe an Viewer. IndexedDB v1 und Editor-API `ProjectBackup21111` bleiben kompatibel.
+
+
+## V2.11.13 Beta
+`stroke-brush-v21113.js` ergänzt `collectDetail`: begrenzte Kapsel-Rasterisierung der originalen Strichsegmente, direkte Face-ID-Sammlung ohne Graph-Wachstum. Editor wählt diese Variante ausdrücklich im Detailmodus; dieselbe Stroke-Transaktion, Sichtschutz und Sicherung. `paintGapCorners` erlaubt Winkel 180° ausschließlich beim bestehenden lokal begrenzten Restflächenabschluss, nicht beim normalen Farbauftrag.
