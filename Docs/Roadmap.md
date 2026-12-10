@@ -102,3 +102,7 @@ Optionale, begrenzte Randkorrektur als zusätzliche Vorschauvariante integriert.
 
 ## V2.12.8 – lokale Dickenanalyse (Beta)
 Experimentellen richtungsbasierten Dickenkandidaten als opt-in Expertenmodus integriert. Künstlicher geschlossener Stufenkörper (1/4 Modell-Längeneinheiten) liefert korrekte lokale Dickenwerte und vollständige dünne Zone in einer vorgegebenen Testauswahl. Default unverändert. Vollständige SDF, weiche Formübergänge realer Modelle, große Netze, dünne Wände und unabhängige Referenzprüfung weiterhin offen. Nächste Phasen: echte Modellabnahme und lokale konforme Dreiecksunterteilung; Risse/Oberflächenglättung separat.
+
+
+## V2.12.9 – lokale Dreiecksunterteilung am Auswahlrand
+Explizite Aktion Randnetz verfeinern im automatischen Farbwerkzeug, kantenkonforme Teilung mit exakten Mittelpunkten und RGB-Erhalt, direkte Weiterarbeit im Detailpinsel, Vorher-/Nachher-Sicherung und Rückkehr implementiert. Synthetischer geschlossener Würfel 12 → 38 → 56 Faces, geschlossene orientierte Kanten nach beiden Schritten. Nächste Priorität echte Trike-/Safari-/iPhone-Abnahme; bei Bedarf lokal feinere Teilung während des Pinselstrichs bzw. entlang definierter Farbkonturen, separate Rissreparatur und lokale geometrische Oberflächenglättung. Vollständige SDF, ROI Scissor und generelle Verbesserung komplexer Formübergänge weiterhin offen.
