@@ -117,3 +117,7 @@ Kamera nutzt vollständige Fokus-Translation in X/Y/Z. `orbitSurfaceDepth` liest
 
 ## V2.11.13 Beta
 `stroke-brush-v21113.js` ergänzt `collectDetail`: begrenzte Kapsel-Rasterisierung der originalen Strichsegmente, direkte Face-ID-Sammlung ohne Graph-Wachstum. Editor wählt diese Variante ausdrücklich im Detailmodus; dieselbe Stroke-Transaktion, Sichtschutz und Sicherung. `paintGapCorners` erlaubt Winkel 180° ausschließlich beim bestehenden lokal begrenzten Restflächenabschluss, nicht beim normalen Farbauftrag.
+
+
+## V2.12.0 Beta
+Separate UI und Editor-Controller mit CSS-Einfachmodus und explizitem Expertenzustand; vorhandene Farb-/Schnitt-/Export-/Backup-Module gemeinsam genutzt. MeshRepair212.analyze arbeitet mit unveränderten indizierten Originalkoordinaten, Vertex-Inzidenz und orientierten Kanten, begrenzter Grenzkantenliste und kleinen Dreiecks-Lochkandidaten. copyRows filtert Geometrie und beide Farbströme gemeinsam und fügt ausschließlich freigegebene Lochflächen hinzu. ProjectBackup21111.pack (U3DVPRJ2) schreibt eine neue Kopie; keine Änderung an GPU, Farb-Undo oder lokalem Quellstand. Plan an Modell-Epoch und Farbversion gebunden, nach Farboperationen verworfen.
