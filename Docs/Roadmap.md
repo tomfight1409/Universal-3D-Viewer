@@ -71,3 +71,10 @@ Farbinvariante Formauswahl ergänzt. Nächste Priorität Geräteabnahme und Verb
 
 ## V2.11 Beta
 Geometriekern und Worker umgesetzt; lokale Referenzvergleiche bestanden. Offene Abnahme: echte WebGL-Bedienung, Safari, Mac-Laufzeit/Speicher und iPhone-Testwürfel. Erst danach Hauptversion umstellen.
+
+## V2.12 – einfacher Viewer und Geometriereparatur
+1. Kompakte Bedienung mit drei Hauptfarbwerkzeugen, Pinseloptionen/Expertenmodus, Speichern und Reparatur als Hauptaktionen: erste Beta implementiert.
+2. Netzdiagnose: flächenlose Dreiecke, offene/mehrfach belegte Kanten, Orientierungsfehler, kleine schließbare Dreieckslöcher: implementiert als Zahlenbericht. Markierte Fehlerpositionen, getrennte Körper, Wandstärken: offen.
+3. Reparaturkern: flächenlose Dreiecke entfernen und optionale kleine Dreieckslöcher als separate Projektkopie schließen: implementiert. Mehrkantige Löcher, Risse, Duplikate, robustes Matching und Geometrie-Undo in der Sitzung: offen.
+4. Lokale Oberflächenglättung und Vorher/Nachher-Vorschau: offen. Farberhalt und geometrische Maßgrenzen zuerst absichern.
+5. Farbgrenzen verbessern, anschließend Belastungs-/Regressionstests mit realen Modellen, iPhone, Mac und Bambu Studio: offen.
