@@ -177,3 +177,10 @@ Separate UI und Editor-Controller mit CSS-Einfachmodus und explizitem Expertenzu
 
 ## V2.13.4 Beta
 `ViewerWorkflow2134.union` wählt zwischen Sparse-Sortierung, Run-Bitset und Byte-Maske, gibt sortierte eindeutige Gruppen-IDs zurück. `forEachChunk` ordnet diese linear den vorhandenen Chunk-Intervallen zu; `forEachMask` erzeugt und übergibt je Chunk genau eine Vertexattributmaske. `smartShow` registriert aktive GPU-Attribute vor Upload für Fehlercleanup, `smartStep` und identische `smartPrepare`-Treffer überspringen unnötige Neubauten; `smartCommitCurrent` nutzt typisierte lokale IDs und den unveränderten `applyWithResidual`-Pfad. Keine Änderung der MeshSplitter-Analyse oder Projektgeometrie.
+
+
+## V2.14 · Lokale Reparatur
+
+Die neue HTML-Seite bindet `editor-v214.js` auf Basis des transaktionalen V2.13.5-Editors ein. Der Importer liest bei 3MF auch paketinterne Komponentenreferenzen und überträgt Modellfarben. Neue Worker- und UI-Module arbeiten pro Importgruppe. Der Worker indexiert bei Bedarf Positionsblöcke, ermittelt orientierte Kantennachbarn, baut für räumliche Abfragen einen Morton-sortierten Bounding-Volume-Baum auf und führt Klassifikation, Oberflächenanpassung und lokale Neuvernetzung aus. Eine Worker-Instanz hält jeweils eine Gruppe. Abbruch beendet die Instanz.
+
+Die UI zeigt temporäre VAOs für betroffene Grafikblöcke. CPU-Quellgeometrie, GPU-Picking und Farbsicherung beziehen sich während der Vorschau auf den ursprünglichen Modellstand. Nur markierte und geprüfte Dreiecke liefern Ersatzflächen. Beide gesicherten Farbströme und die Geometrie gehen durch das bestehende IndexedDB-Projektformat. Der bestehende Modellwechsel verwirft veraltete Masken und Face-IDs. [Oberflächenanpassung](LocalSurfaceRepair.md) · [Neuvernetzung](Remeshing.md)

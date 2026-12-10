@@ -126,3 +126,8 @@ Kantendiagnose reduziert redundante Inzidenzbesuche, ohne zusätzliche globale K
 
 ## V2.13.4 – Stabilisierung, erste Performancephase
 Adaptive Vereinigung großer Mehrfachauswahlen, lineare Chunk-Zuordnung für GPU-Vorschau/Farbauftrag, unnötige Vorschau-Uploads vermieden und Fehlerpfad verbessert. Synthetische Tests mit 2,26 Mio. Face-IDs; keine geometrische Modellreduktion. Nächste Priorität reale Browserabnahme (Trike/Mac/iPhone), danach Import-, GPU-, Sicherungs- und Export-Speicherprofil. Keine weitere breite Feature-Erweiterung vor praktischer Abnahme.
+
+
+## V2.14 Beta
+
+Manuelle lokale Reparatur und rücknehmbare Geometrieübernahme sind als separate Beta verfügbar. Für die nächste Freigabe offen bleiben der Praxistest auf physischem iPhone und der vollständige manuelle Safari-Bedienablauf, die Bewertung der verbliebenen tiefen Stellen am Lenker sowie zusätzliche unabhängige Referenzmodelle. Bei großflächigen Rissen mit Verzweigungen und unvollständigen Rohrquerschnitten die Formevidenz vor einer weiteren Rekonstruktionsstufe untersuchen. [Prüfstand](RepairValidation.md)

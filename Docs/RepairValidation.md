@@ -1,0 +1,47 @@
+# Digitaler Prüfstand der V2.14 Beta
+
+Getestet am 10.12.2026 auf einem Mac mini M4 mit 16 GB. Die Großnetzprüfung lief mit Node v24.15.0. Der Browserlauf verwendete Chrome 158.0.8127.108, einen echten WebGL2-Kontext mit SwiftShader und eine echte IndexedDB. Der Smartphone-Test nutzte einen emulierten Viewport mit 390 × 844 CSS-Pixeln. Zusätzlich öffnete die System-WKWebView ein 512-Dreieck-OBJ per Drag-and-drop. WebGL2, Reparaturworker, sichtbare Markierungen und die IndexedDB-Rücklese beider Farbstände funktionierten. Im installierten Safari 26.4 bestanden sowohl der 512-Face-Test als auch die Vollmodellprüfung. Das echte Trike wurde über die lokale Dateiübergabe mit 2.268.770 Dreiecken und allen vier Farben geladen. Analyse, sichtbare Markierungen und die IndexedDB-Rücklese aller 70 Blöcke mit beiden Farbdaten wurden geprüft. Ein erster Hintergrundlauf lieferte innerhalb des Zeitlimits kein Ergebnis. Safari-WebDriver meldete deaktivierte Remote-Automation. Die vollständige manuelle Bedienung in Safari und der Test auf einem physischen iPhone bleiben offen.
+
+## Reproduzieren
+
+Im Repository genügen Node und für den Browsertest eine vorhandene Chrome-Installation. Die synthetischen Testnetze werden mit festen Parametern in den Tests erzeugt.
+
+```sh
+node --test tests/*.test.cjs
+node tests/surface-large-v214.cjs
+node tests/surface-browser-v214.cjs
+```
+
+Auf macOS prüft `python3 tests/surface-safari-v214.py` den installierten Safari. Mit `--trike "/Pfad/zur/Vierfarben-Datei.3mf"` öffnet der Prüfer die Referenzdatei über einen ausschließlich an Loopback gebundenen Testserver. Safari während des Prüflaufs im Vordergrund lassen.
+
+Der Chrome-Browserlauf nimmt bei Bedarf den Chrome-Programmpfad als erstes Argument. Er erzeugt ein eigenes temporäres Profil und prüft den Viewer auf Loopback. Für die Vollmodell-Diagnose kann ein privater Dateipfad über die Umgebungsvariable `SURFACE_MODEL` übergeben werden.
+
+| Modell oder Ablauf | Geprüfte Eigenschaft |
+| --- | --- |
+| Zylinder mit mehreren Vertiefungen | Vorzeichen des Füllens, Annäherung an den bekannten Sollradius, feste Außenflächen |
+| Gebogenes Rohr mit Kratern und variablem Radius | Querschnittsanpassung, Verlauf, begrenzte Verschiebung und Ablehnung unzureichender Evidenz |
+| Eng benachbarte Rohre | Kantengebundene Auswahl und Abstand der anderen Schale |
+| Kugel mit Beulen und Vertiefungen | Geschlossene Kanten, Orientierungen, Formfehler und orientiertes Volumen |
+| Ebene mit großer, konkaver oder gekrümmter Öffnung und schmaler Spalte | Randinzidenzen, Anschluss, Farbe, Nullflächen und unbeabsichtigter Kontakt |
+| Konstruktive Öffnung | Regelmäßiger Rand als möglicher Designhinweis, keine lokale Kappe ohne markierten geschlossenen Rand |
+| Dünne Wände | Begrenzung der Bewegung in Richtung eines nahen Gegenlagers |
+| Mehrfarbige Dreiecke | Getrennte aktuelle und ursprüngliche Farben, geschützte Nähte, unveränderte Quellblöcke |
+| 2.097.152 synthetische Dreiecke | Aufbau in Originalauflösung, lokale und globale Analyse, Prozess-Spitzenspeicher |
+| 2.268.770 echte Dreiecke | Import von vier Farben, Vollmodell-Diagnose, lokale Messung am Lenker und Wiederherstellung |
+
+Im abschließenden Lauf von `node --test tests/*.test.cjs` bestanden alle 54 Testeinträge. Der separate Chrome-Browsertest und die Großnetzprüfung liefen zusätzlich.
+
+## Messergebnisse
+
+- Die geschlossene Kugelprobe mit 5.616 Faces hatte vor der Korrektur ein Volumen von 266,799696, danach 267,329760 bei einem Referenzvolumen von 267,329761 in kubischen Modelleinheiten. Die Mindestqualität betrug in beiden Ständen 0,149147. Der Test prüft auch Öffnungen, Orientierungswechsel und unveränderte Faces außerhalb des Eingriffs.
+- Beim echten Browserlauf mit synthetischer farbiger Kraterfläche erfasste das Lasso 530 von 2.048 Dreiecken. 45 verschobene Punkte reduzierten die maximale Tiefe von 0,60 auf 0,09 Modelleinheiten. Die Prüfflächen außerhalb des Bereichs und beide RGB-Ströme blieben gleich. Undo stellte die ursprüngliche Tiefe wieder her. Eine lokale Rekonstruktion erzeugte 2.320 Faces und verwarf die alten Auswahl-IDs. Ein neuer Farbauftrag an einem angeklickten Dreieck, Farb-Undo und Redo wurden direkt am GPU-Farbpuffer nachgezählt. Anschließend stellte die Geometriewiederherstellung die 2.048 Ausgangsfaces wieder her.
+- Je ein absichtlich ausgelöster IndexedDB-Schreibfehler vor und nach der Vorher-Sicherung ließ Modell und Übernahmevorschlag im Browser nutzbar. Die anschließende Übernahme sowie Wiederherstellung gelangen. Bei einem zweiten GPU-Fehler während der Rückladung bleibt die Wiederherstellung aus der benannten Vorher-Sicherung erforderlich.
+- Beim synthetischen Großmodell umfasste ein lokaler Diagnoselauf 328 von 328 räumlich geprüften Faces. Ein gemessener Node-Prozess erreichte rund 235 bis 239 MiB Spitzen-RSS in zwei Läufen. Das ist der Wert dieses Prozesses einschließlich Testnetz und Baum. Der gesamte Browser mit GPU und IndexedDB hat einen anderen Speicherbedarf.
+- Beim Vollscan der korrigierten Trike-Datei wurden alle 2.268.770 Faces strukturell untersucht. Für die aufwendigeren räumlichen Fragen wurden 4.249 Stichproben abgeschlossen. Die Diagnose ist deshalb kein vollständiger Nachweis der Schnittfreiheit. Im ursprünglichen indexierten Netz wurden null offene Randkanten nachgezählt. [Prüfung am Referenzmodell](TrikeValidation.md)
+- In der Smartphone-Ansicht blieb das 372 px breite Werkzeugdock horizontal innerhalb des Viewports. Seine längeren Inhalte ließen sich vertikal scrollen. Die bestehenden Import-, Auswahl-, Farb-, Export- und Undo-Tests liefen zusätzlich. Beide Beta-Seiten wurden aus dem Service-Worker-Cache aufgerufen.
+
+Der Vollumfangstest im Browser zog einen einzigen Mausstrich längs über ein gekrümmtes, ovales OBJ-Rohr mit 5.664 Faces. GPU-Farbproben belegten die Markierung auf Vorder- und Rückseite sowie eine unmarkierte Kontrollfläche. Von 3.792 ausgewählten Faces wurden 3.360 durch 4.352 ersetzt. Nach Rückkehr stimmten die Positions- und Farbprüfsummen des Ausgangsmodells wieder. Beide Stände ließen sich aus IndexedDB lesen. Der Test lässt sich mit `SURFACE_TUBE_ONLY=1 node tests/surface-browser-v214.cjs` einzeln ausführen.
+
+## Prüfumfang
+
+Alle Ergebnisse betreffen digitale Modelle. Die unabhängige Referenz zur Tiefe am realen Lenker ist eine lokale Schätzung aus den unveränderten Schulterflächen. Eine Soll-CAD-Geometrie des intakten Lenkers liegt nicht vor. Die automatische Schadensklassifizierung ist eine Heuristik. Für die Trike-Befunde, die Modellzuordnung und die Grenzen der geprüften Bereiche siehe [TrikeValidation.md](TrikeValidation.md).

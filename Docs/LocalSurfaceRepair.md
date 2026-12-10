@@ -1,0 +1,37 @@
+# Lokale Oberflächenreparatur in V2.14 Beta
+
+Die [Beta](../viewer-v214-beta.html) arbeitet in der importierten Auflösung. Der Reparaturbereich enthält die bisherige automatische Reparatur und daneben manuelle Werkzeuge für beschädigte Oberflächen.
+
+## Einen Krater bearbeiten
+
+1. Datei öffnen oder auf die Ansicht ziehen. **Modell reparieren → Auffüllen → Bereich markieren** wählen. Über die Vertiefung malen und etwas unbeschädigte Oberfläche am Rand einbeziehen.
+2. Weitere Striche ergänzen die Auswahl. **Bereich abziehen** schaltet auf Subtraktion um. Der Detailpinsel verwendet die feinere Pixelabtastung des Farbeditor-Pinsels. Beim Lasso auf der gewünschten Oberfläche beginnen. Die intelligente Auswahl verfolgt zusammenhängende Flächen ab dem Startdreieck, begrenzt durch geodätischen Abstand und Normalenwinkel.
+3. **Navigieren** erlaubt Drehen, Zoomen und Verschieben. Türkis markiert den inneren Arbeitsbereich, Blau den Übergang und Gelb den fixierten Rand. Die Markierung gehört zu den Dreiecken der aktuellen Modellrevision. Gegenüberliegende Flächen und weitere Streben jeweils ausdrücklich auswählen.
+4. **Vorschau** zeigt die neue Geometrie in den Modellfarben. **Vorher anzeigen** schaltet bei gleicher Kamera und Beleuchtung um. **Übernehmen** schreibt vollständige Vorher- und Nachherstände in die lokale Projektsicherung. **Vor Reparatur zurück** lädt die vorherige Geometrie mit beiden Farbständen. Der Browser benötigt Speicherplatz für die beiden Stände. Unter **Speichern** lässt sich ein Stand als Projektdatei ausgeben.
+5. Meldet die Anpassung unzureichende Evidenz, eine kleinere, geometrisch zusammengehörige Schadstelle mit erkennbarem gesundem Umfeld markieren. Ein vollständig zerstörter Querschnitt kann mehrere plausible Sollformen haben.
+
+Der bestehende geometrische MeshSplitter-Auswahlkern ist ebenfalls angebunden. Unter **Färben → Automatisch** eine Formstufe wählen und **Für Reparatur markieren** antippen. Der Reparaturbereich übernimmt die ausgewählten Face-IDs der aktuellen Modellrevision. Gerade bei Rohren kann so auch ein verdeckter Teil des Umfangs erfasst werden.
+
+## Werkzeuge und Maße
+
+| Werkzeug | Vorgesehene Änderung |
+| --- | --- |
+| Glättung | Kleine positive und negative Abweichungen zur lokalen Referenzfläche gedämpft korrigieren. |
+| Auffüllen | Punkte unterhalb der geschätzten Sollfläche nach außen anheben. |
+| Abtragen | Herausragende Punkte zur Sollfläche zurücknehmen. Richtungsbasierte Abstandsprüfung begrenzt den Abtrag. |
+| Rekonstruktion | Innenfläche anhand gesunder Nachbargeometrie projizieren und geeignete innere Kanten neu vernetzen. |
+| Gebogenes Rohr | Verlauf und wechselnde Radien aus gemessenen Querschnitten ableiten. Unzureichende Umfangsabdeckung, unstetige Abschnitte oder uneindeutige Form können die Vorschau verhindern. |
+| Rohrmantel neu aufbauen (Vollumfang) | Mit **Rohrstreifen** längs über die sichtbare Rohrwand ziehen. Zwei Schnitte begrenzen den Bereich rund um das Rohr. Die Vorschau lässt die äußeren Kragen fest und baut dazwischen eine neue Wand aus gemessenen Querschnitten auf. Beide Farbstände müssen im Abschnitt jeweils einheitlich sein. |
+| Ausgewählten Lochrand schließen | Eine einzige vollständig markierte, gerichtete Randkontur untersuchen und eine Ersatzfläche mit festem Anschluss vorschlagen. |
+
+Im Expertenmodus liegen Radius in CSS-Bildpunkten, Stärke in Prozent sowie maximale Verschiebung, Zielkantenlänge und Dünnwand-Schwelle in Modelleinheiten. Bei STL und OBJ hängt die physische Einheit vom Import ab. Die Verschiebungsgrenze gilt pro bearbeitetem Bestandspunkt. Die Zielgröße steuert eine begrenzte lokale Verfeinerung. Kleine oder scharfe Merkmale und konservativ abgelehnte Kanten können andere Größen behalten.
+
+## Geometrische Evidenz
+
+Der Worker indiziert exakte Float32-Positionen innerhalb einer Importgruppe. Vertex-Inzidenzen und orientierte Kantennachbarn begrenzen die Auswahl. Ein räumlicher Baum über vollständige Dreiecksboxen beschleunigt Schnitt- und Abstandsfragen. Analyse und Auswahl lesen keine Farbwerte. Bei der Reparatur werden die aktuellen und die importierten Farben separat geprüft.
+
+**Schäden untersuchen** analysiert die Auswahl oder, bei leerer Auswahl, die Modellgruppen. Es gibt getrennte Hinweise für offene oder regelmäßige Ränder, Rissspalten, positive und negative Krümmungsabweichungen, poröse Oberflächen, schlechte Dreiecksformen, ungleichmäßige Größen, nichtmannigfaltige Inzidenzen, Orientierung, Kreuzungen und nahe gegenüberliegende Flächen. Pro Klasse erscheinen Dreieckszahl, zusammenhängende Bereiche und Ausdehnung. Die globalen räumlichen Detailproben haben ein Arbeitsbudget. Der Bericht weist die tatsächlich geprüfte Anzahl aus. Eine geometrisch regelmäßige Öffnung kann konstruktiv gewollt sein. Die Hinweise sind keine automatische Genehmigung zum Lochverschluss.
+
+Robuste lokale Anpassungen vergleichen Umgebungspunkte und Flächennormalen. Ebenen, Krümmungsverläufe, Kugel-, Zylinder- und Kegelmodelle werden nur bei hinreichender Stützung verwendet. Scharfe Kanten, fester Außenring, Farbgrenzen, Abstandsproben und Orientierung der betroffenen Dreiecke begrenzen den Eingriff. Bei offenen oder invertierten Schalen hängt das Vorzeichen von der lokalen Orientierung ab. Richtungsproben ergeben keine vollständige Wandstärkenmessung. Für die geometrische und gerätespezifische Abnahme siehe [Prüfbericht](RepairValidation.md).
+
+Beim vollständigen Rohrmantel prüft der Formschutz das gemessene Querprofil jeder Station in mehreren Richtungen. Die Vorschau zeigt die größte dabei gemessene relative Änderung. Die Prüfgrenze von 2 % dient der Beta zur Ablehnung unsicherer Vorschläge. Eine konkrete Maßtoleranz für das eigene Modell muss separat bewertet werden.

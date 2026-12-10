@@ -130,3 +130,8 @@ Kantendiagnose exakt und ohne globale zusätzliche Kanten-Map. Jede ungerichtete
 
 ## Große Modelle – Auswahlperformance (V2.13.4)
 Mehrfachauswahl muss exakte, eindeutige, sortierte Face-IDs liefern; alle Eingabeindizes prüfen. Einzelne bereits sortierte Auswahl ohne Kopie, kleine Vereinigungen über sortierte Teilmengen statt vollständigen Netzscan, große zusammenhängende über Wort-/Bitmaske, stark verstreute große Auswahlen über Byte-Maske. Keine Vereinfachung oder Reduzierung des Modells. Vorschau/Commit linear über sortierte Chunks, temporäre Vorschau-Masken einzeln erzeugen; keine erneute Übertragung bei unveränderter Auswahlstufe oder erneutem Treffer derselben verfügbaren Vorschau. GPU-Fehler dürfen keinen teilweise übernehmbaren Zustand hinterlassen. Schutz-, Sicht-, Farb-, Undo- und Sicherungsregeln unverändert. Benchmarks nur mit genauer Testumgebung und Stichprobengröße angeben, keine Gerätegarantie aus isolierten ID-Tests.
+
+
+## Lokale Oberflächenreparatur V2.14 Beta
+
+Getrennte Einstiegsseite `viewer-v214-beta.html` und Editor `editor-v214.js`. Die frühere Beta ist unter `viewer-v2135-beta.html` verfügbar. Bei Geometrieänderungen vollständige Wiederherstellbarkeit und die Gültigkeit von Auswahl-IDs prüfen. Private Modellstände, Renderings und lokale Prüfdaten gehören ausschließlich in den ignorierten Ordner `.private-v214/`. Tests und Grenzen stehen in [RepairValidation.md](Docs/RepairValidation.md), der unabhängige Review in [ClaudeReview.md](Docs/ClaudeReview.md).
