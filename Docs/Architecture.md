@@ -73,3 +73,7 @@ mesh-shape-v211.js: speicherbewusste geometrische Analyse und Auswahl. mesh-shap
 
 ## V2.11.2 Beta
 Smart-Commit trennt geometrische Face-ID-Auswahl von Kameraokklusion. Nur `visibilityScope()` erzwingt `captureVisible()`; `limitVisible` schützt weiterhin Schnitt, ausgeblendete Flächen und explizite Farb-/Flächenlocks. Dieselbe Maske gilt für lokale Restflächenbereinigung. UI zeigt den Geltungsbereich.
+
+
+## V2.11.3 Beta
+Pinsel-Capture speichert aktuelle Pointerpositionen in Map. Bei zweitem Touch Übergabe an zentrale Kamera-Pointermap (`pts`), Strichabbruch ohne Commit; normaler Pointerdown des zweiten Kontakts vervollständigt Pinch. Kamera verwendet bei >=2 Kontakten das erste Paar und ignoriert zusätzliche Bewegungen für die Kamera. Kein paralleler Paint- und Navigationsbesitz.
