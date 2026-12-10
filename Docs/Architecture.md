@@ -105,3 +105,7 @@ Kamera nutzt vollständige Fokus-Translation in X/Y/Z. `orbitSurfaceDepth` liest
 
 ## V2.11.10 Beta
 `export-policy-v21110.js` trennt Geometriewarnung und Export: unverändert standardmäßig, optional flächenlose Dreiecke nur in Exportkopie entfernen, bei Reparaturfehler unverändert sichern. Der bestehende 3MF-Schreiber bleibt unverändert. Erzwungener Bambu-Modus fällt ausschließlich bei Format-Inkompatibilität auf Standard-3MF zurück. Andere technische Fehler werden ehrlich gemeldet; keine falsche Erfolgsmeldung. Importhinweise nicht blockierend. Persistente Sicherung bleibt eine eigene noch offene Phase.
+
+
+## V2.11.11 Beta
+`ProjectBackup21111`: IndexedDB v1, Stores meta(id), geometry([id,i]), colors([id,i]); Revisionscheck und atomare Farbtransaktionen. Separates binäres Format U3DVPRJ1, JSON-Kopf plus Float32-Positions-/Original-RGB-/aktuellen RGB-Blöcken. Editor verwaltet je Sitzung dirty Blockindex-Set, eine laufende Transaktion und Folgesicherung. `applyOp` übernimmt CPU-RGB vor Sicherungsanstoß und GPU-Upload. `hydrateProject` rekonstruiert Editorgruppen/Chunks inklusive Originalfarben aus validierten Projektblöcken. `.u3dv` wird vor regulärem Import abgefangen. Lokale Sicherung und 3MF-Export unabhängig.
