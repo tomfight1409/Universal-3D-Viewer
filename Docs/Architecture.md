@@ -161,3 +161,7 @@ Separate UI und Editor-Controller mit CSS-Einfachmodus und explizitem Expertenzu
 
 ## V2.13.0 Beta
 `MeshRepair2130` erweitert die vorherige Analyse um schmale gerichtete Vierkanten-Randschleifen, begrenzte geometrische Plausibilitäts-/Farbprüfung, zwei Face-Patches pro Kandidat. `copyRows` liefert `sealed` als Zahl reparierter Spalten neben `removed` und `filled`. `collectMarks`/`screenMarks` zählen `cracks` separat, SVG-Legende R/Violett. Editor `repairOptions`, `repairAnalyze` und `repairPrepare` integrieren opt-in, Grenzwerte, Bericht und konsistente Gesamtstellenzahl; unveränderte lokale Projekttransaktion und Modellübernahme. Keine Änderung der Geometrieauswahl/Netzverfeinerung oder Projektdatei-Spezifikation.
+
+
+## V2.13.1 Beta
+`MeshSmooth2131.analyze` plant lokal begrenzte, nicht benachbarte Vertex-Projektionen auf einen nahezu planaren geschlossenen Einring. `positions` erzeugt ausschließlich bei betroffenen Chunks neue Positionsarrays; beide Farbarrays werden beibehalten. `MeshRepair2131` erweitert den bisherigen Analyse-/Kopierpfad um `smoothing`, `smoothReason`, `smoothed` und `maxMove`; `collectMarks`/`screenMarks` zählen Glättungspunkte separat. Editor prüft Opt-in/Analysezustand, Bewegungsgrenzen, Markierungsanzahl und nutzt bestehende Vorher-/Nachher-Projekttransaktionen und Modellübernahme. Keine Änderung der Formauswahl, Farbwerkzeuge oder Projektdateispezifikation.
