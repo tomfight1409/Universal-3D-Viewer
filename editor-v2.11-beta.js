@@ -50,7 +50,7 @@ $('symRun').onclick=symRun;$('symRemove').onclick=symRemove;for(let id of symIds
 
 
 const SB=window.StrokeBrush;
-let stroke=null,strokePointers=new Set(),strokeGraphCache=null;
+let stroke=null,strokePointers=new Map(),strokeGraphCache=null;
 const strokeIds=['strokeAction','strokeRadius','strokeMirror','strokeAxis','strokeOffset','strokeTol'];
 function strokeStatus(s){$('strokeStatus').textContent=s;$('status').textContent=s;}
 function strokeMode(){return ['stroke','eraser'].includes($('paintMode').value);}
@@ -88,8 +88,22 @@ function guardHistory(op){if(!visibilityScope())return;let v=captureVisible();fo
 function strokeViewKey(){return JSON.stringify([az,el,dist,orth,pan,focusPoint23,focusScale23,canvas.width,canvas.height,clipAxis,clipNormal,clipValue,clipFlip,clipPart,filterMode,filterRGB,explodeAmount,hiddenFaceCount,[...hiddenParts].sort(),$('hideStrict').checked]);}
 
 function consume(e){e.preventDefault();e.stopImmediatePropagation();}
-canvas.addEventListener('pointerdown',e=>{if(strokePointers.size){consume(e);strokePointers.add(e.pointerId);try{canvas.setPointerCapture(e.pointerId);}catch(_){}strokeCancel('Zweiter Finger: Strich verworfen. Navigation zum Zoomen wählen.');return;}if(!strokeShouldPaint(e))return;consume(e);strokePointers.add(e.pointerId);try{canvas.setPointerCapture(e.pointerId);}catch(_){}if(explodeAmount!==0){strokeStatus('Explosion zuerst auf 0 % setzen.');return;}if(autoProtectionVisible)autoRestore();let r=canvas.getBoundingClientRect();stroke={id:e.pointerId,rect:{width:r.width,height:r.height},points:[strokePoint(e,r)],radius:Number($('strokeRadius').value),erase:$('paintMode').value==='eraser',k:parseInt($('paintColor').value.slice(1),16),angle:Number($('paintAngle').value),same:$('paintProtect').checked,mirror:$('strokeMirror').checked,axis:Number($('strokeAxis').value),offset:Number($('strokeOffset').value),tolerance:Number($('strokeTol').value)};strokeStatus('Strich zeichnen · loslassen zum Anwenden.');strokeDraw();ui();},{capture:true,passive:false});
-canvas.addEventListener('pointermove',e=>{if(!strokePointers.has(e.pointerId))return;consume(e);if(stroke?.id===e.pointerId)strokeAdd(e);},{capture:true,passive:false});
+function strokePointer(e){return {x:e.clientX,y:e.clientY,pan:false,type:e.pointerType};}
+canvas.addEventListener('pointerdown',e=>{
+ // The paint capture handler owns the first touch. On a second touch transfer its
+ // latest coordinates to the real camera map, then let this new down bubble normally.
+ if(strokePointers.size){
+  if(e.pointerType==='touch'&&[...strokePointers.values()].every(p=>p.type==='touch')){
+   for(const [id,p] of strokePointers)pts.set(id,{x:p.x,y:p.y,pan:false});
+   strokePointers.clear();tap=null;
+   strokeCancel('Zwei Finger: Farbstrich verworfen · zoomen und verschieben.');
+   return;
+  }
+  consume(e);strokePointers.set(e.pointerId,strokePointer(e));try{canvas.setPointerCapture(e.pointerId);}catch(_){}strokeCancel('Weitere Eingabe: Farbstrich verworfen.');return;
+ }
+ if(pts.size||!strokeShouldPaint(e))return;
+ consume(e);strokePointers.set(e.pointerId,strokePointer(e));try{canvas.setPointerCapture(e.pointerId);}catch(_){}if(explodeAmount!==0){strokeStatus('Explosion zuerst auf 0 % setzen.');return;}if(autoProtectionVisible)autoRestore();let r=canvas.getBoundingClientRect();stroke={id:e.pointerId,rect:{width:r.width,height:r.height},points:[strokePoint(e,r)],radius:Number($('strokeRadius').value),erase:$('paintMode').value==='eraser',k:parseInt($('paintColor').value.slice(1),16),angle:Number($('paintAngle').value),same:$('paintProtect').checked,mirror:$('strokeMirror').checked,axis:Number($('strokeAxis').value),offset:Number($('strokeOffset').value),tolerance:Number($('strokeTol').value)};strokeStatus('Strich zeichnen · loslassen zum Anwenden.');strokeDraw();ui();},{capture:true,passive:false});
+canvas.addEventListener('pointermove',e=>{if(!strokePointers.has(e.pointerId))return;consume(e);strokePointers.set(e.pointerId,strokePointer(e));if(stroke?.id===e.pointerId)strokeAdd(e);},{capture:true,passive:false});
 canvas.addEventListener('pointerup',e=>{if(!strokePointers.has(e.pointerId))return;consume(e);strokePointers.delete(e.pointerId);if(stroke?.id===e.pointerId){strokeAdd(e);let s=stroke;stroke=null;strokeDraw();if(s)strokeFinish(s);else ui();}},{capture:true,passive:false});
 for(let evt of ['pointercancel','lostpointercapture'])canvas.addEventListener(evt,e=>{if(!strokePointers.has(e.pointerId))return;e.stopImmediatePropagation();strokePointers.delete(e.pointerId);strokeCancel();},{capture:true});
 canvas.addEventListener('wheel',e=>{if(stroke){consume(e);strokeCancel('Zoom während Strich: verworfen.');}},{capture:true,passive:false});
@@ -457,7 +471,7 @@ $('paintSave').onclick=prepare3MF;$('exportPrepare').onclick=prepare3MF;
 canvas.addEventListener('pointerdown',e=>{if(geoPoly.length&&!geoDrawing){geoPoly=[];geoDrawOverlay();geoUI();}if((!enabled&&!sectionPicking)||busy)return;if(tap){tap.valid=false;return;}tap={id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch',valid:e.button===0&&!e.shiftKey&&pts.size<=1};});
 canvas.addEventListener('pointermove',e=>{if(tap&&tap.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>7)tap.valid=false;});
 canvas.addEventListener('pointerup',e=>{if(!tap||tap.id!==e.pointerId)return;let t=tap;tap=null;if(t.valid&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<=7){if(sectionPicking)sectionHit(e.clientX,e.clientY);else paint(e.clientX,e.clientY,t.touch);}});
-canvas.addEventListener('pointercancel',()=>tap=null);
+for(let evt of ['pointercancel','lostpointercapture'])canvas.addEventListener(evt,e=>{if(tap?.id===e.pointerId)tap=null;});
 window.addEventListener('beforeunload',e=>{if(edited||busy||stroke||autoProposal||photoProposal||geoPending()){e.preventDefault();e.returnValue='';}});
 window.PaintEditor={loaded,cleared,canLeave,drawSeeds,photoDrawPoints,visibilityChanged,drawClip,drawSectionHover,hoverPlane,smartHighlight,cameraMoved,canAdjustClip,openSection,sectionAxisChanged,updateSurfaceClip,refreshSurfaceClip,syncSection,sectionStopped};seedInfo();magInfo();updateMode();ui();
 })();
