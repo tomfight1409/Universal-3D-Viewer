@@ -82,3 +82,7 @@ Geometriekern und Worker umgesetzt; lokale Referenzvergleiche bestanden. Offene 
 
 ## V2.12.1 – direkte Reparatur und Diagnoseansicht
 Direktes Übernehmen kleiner Reparaturen in derselben Sitzung mit lokaler Vorher-/Nachher-Sicherung und Rückkehrbutton implementiert. Entwicklerdetails mit räumlichen Reparaturmarkierungen und gruppierten Anzahlen implementiert; bisher nur flächenlose Dreiecke und kleine dreieckige Löcher. Risse, Glättung, größere Löcher, Reparaturbereich mit Pinsel und farbige Netzfehlerdiagnose für nicht reparierbare Stellen bleiben nächste Phasen. Praktische Browser-, IndexedDB-, iPhone-/Mac- und Trike-Abnahme ausstehend.
+
+
+## V2.12.2 – Mehrfachauswahl, Modellpalette, Reparaturstellen
+Mehrfachauswahl beim automatischen Färben, gemeinsamer Farbauftrag und genaue aktuelle/originale RGB-Modellpalette implementiert. Reparaturstellen automatisch anzeigen, kontrastreiche Positionsmarker, Cluster und Einpassen-Aktion. Formerkennungsalgorithmus unverändert; aktuelle MeshSplitter-3D-Quellen für Vergleich noch ausstehend. Reale Geräteabnahme und Bambu-Importprüfung bleiben offen.
