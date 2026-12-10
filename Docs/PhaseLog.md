@@ -135,3 +135,7 @@ Fehlerursache: vollständige Face-ID-Auswahl, aber Smart-Commit erzwang immer GP
 
 ## V2.11.3 Beta – Touch-Navigation direkt auf Modell
 Pinsel/Radierer konsumierten den zweiten Pointer, ohne ihn an die Kamera weiterzureichen. Capture-Handler übergibt den ersten Touch mit aktuellen Koordinaten an die bestehende Kamera-Pointermap, verwirft den unbestätigten Strich und lässt den zweiten Touch regulär passieren. Zwei Finger zoomen/verschieben ohne Werkzeugwechsel; weitere Kontakte lösen keine Einfingerrotation aus. Erst nach vollständigem Loslassen neuer Strich. Pointercancel/lostpointercapture räumen Tap-Zustand auf. Simulierte Ereignisfolgen und JS-Syntax geprüft; keine physische iPhone-/Safari-/WebGL-Abnahme oder unabhängiger Claude/Codex-Review. Stabile Hauptseite bleibt unverändert.
+
+
+## V2.11.4 Beta – versehentliche Dateiauswahl
+Alle vier transparenten, absolut positionierten Datei-Inputs (Modell A/B, Projektionsfoto, Geometrie-Referenzfoto) durch vollständig ausgeblendete Inputs und separate native Buttons ersetzt. Nur synchroner Click des jeweiligen Buttons öffnet den Dialog. Disabled-Zustand der Inputs an Buttons gespiegelt. Scrollbereiche, Drag-and-drop und bestehende Change-Handler bleiben erhalten. Verdachtsursache: unsichtbare Input-/Label-Treffflächen bei mobiler Bedienung; tatsächliche Safari-Reproduktion nicht verfügbar. Syntax, DOM-Zuordnung und isolierte Handler-Prüfung; physische iPhone-/Safari-Abnahme und unabhängiger Claude/Codex-Review ausstehend. Stabile Hauptseite unverändert.
