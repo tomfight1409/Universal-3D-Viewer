@@ -165,3 +165,7 @@ Separate UI und Editor-Controller mit CSS-Einfachmodus und explizitem Expertenzu
 
 ## V2.13.1 Beta
 `MeshSmooth2131.analyze` plant lokal begrenzte, nicht benachbarte Vertex-Projektionen auf einen nahezu planaren geschlossenen Einring. `positions` erzeugt ausschließlich bei betroffenen Chunks neue Positionsarrays; beide Farbarrays werden beibehalten. `MeshRepair2131` erweitert den bisherigen Analyse-/Kopierpfad um `smoothing`, `smoothReason`, `smoothed` und `maxMove`; `collectMarks`/`screenMarks` zählen Glättungspunkte separat. Editor prüft Opt-in/Analysezustand, Bewegungsgrenzen, Markierungsanzahl und nutzt bestehende Vorher-/Nachher-Projekttransaktionen und Modellübernahme. Keine Änderung der Formauswahl, Farbwerkzeuge oder Projektdateispezifikation.
+
+
+## V2.13.2 Beta
+`MeshPolygonHoles2132` erhält exakte Randkanten und Farbcallback aus der Reparaturanalyse; berechnet 2D-Projektion, Ear-Clipping und begrenzte lokale Konfliktprüfung. `MeshRepair2132` führt Polygonvorschläge separat, verwendet die bestehende Kopie und Lochmarkierung, liefert `polygonFilled`. Editor erfordert Opt-in und aktuellen Analysezustand, zählt Polygonlöcher als eine Stelle pro Patch; bestehende sichere Übernahme/Undo unverändert. Vorherige Reparaturmodule bleiben im Repository. Keine Änderung der Formauswahl, Farbwerkzeuge oder Projektdateispezifikation.
