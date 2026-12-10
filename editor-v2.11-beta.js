@@ -5,6 +5,163 @@ const C=window.PaintCore;
 if(!C){say('Farbeditor konnte nicht geladen werden. Webseite neu laden.',true);return;}
 let enabled=false,busy=false,edited=false,sample=false,chunks=null,groups=null,history=[],redo=[],historyBytes=0,epoch=0,tap=null,sourceWarnings=[];
 let residualGraphCache=null;
+
+const PB=window.ProjectBackup21111;
+let backup=null,backupRows=[],backupListSerial=0,backupFile=null,backupTask=false,backupListError='';
+function backupNew(){
+ return {id:PB?.id()||'',revision:0,saved:-1,initialized:false,saving:false,dirty:new Set(),index:null,created:Date.now(),at:0,error:'',message:''};
+}
+function backupTime(t){return new Date(t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'medium'});}
+function backupUnsaved(){return edited&&(!backup||backup.saved!==backup.revision||backup.saving);}
+function backupUI(){
+ const s=backup,locked=busy||!!stroke||backupTask,sel=$('backupSelect'),has=!!sel.value;
+ $('backupNow').disabled=locked||!tri||!PB||!!s?.saving;
+ $('backupPrepareFile').disabled=locked||!tri||!PB;
+ $('backupRestore').disabled=locked||!!s?.saving||!has||!PB;
+ $('backupDelete').disabled=locked||!!s?.saving||!has||sel.value===s?.id||!PB;
+ $('backupRefresh').disabled=backupTask||!PB;
+ $('backupOpenFile').disabled=locked||!!s?.saving||!PB;
+ let message=!PB?'Sicherungsmodul fehlt. 3MF-Export weiterhin verfügbar.':!s||!tri?'Modell öffnen oder lokale Sicherung wiederherstellen.':s.saving?'Lokale Sicherung läuft …':s.error?'Sicherung fehlgeschlagen: '+s.error+'. Projektdatei erzeugen oder erneut versuchen.':s.at?(s.saved===s.revision?'Lokal gesichert / wiederhergestellt: ':'Letzte lokale Sicherung: ')+backupTime(s.at):s.message||'Noch nicht lokal gesichert. Erste Farbänderung startet die automatische Sicherung.';
+ if(s?.error&&s.at)message+=' Letzter erfolgreicher Stand: '+backupTime(s.at);
+ $('backupStatus').textContent=message;
+ $('backupIndicator').textContent=!PB||s?.error?'Sicherung: Fehler':s?.saving?'Sicherung läuft …':s?.at&&s.saved===s.revision?'Gesichert '+new Date(s.at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):tri?'Sicherung: offen':'Projektsicherung';
+ $('backupListStatus').textContent=backupListError||(!backupRows.length?'Keine lokale Sicherung vorhanden.':backupRows.length+' lokale Sicherung(en).');
+}
+function backupClearFile(){
+ if(backupFile)URL.revokeObjectURL(backupFile.url);backupFile=null;
+ $('backupFileReady').hidden=true;$('backupDownload').removeAttribute('href');$('backupShare').hidden=true;
+ $('backupFileStatus').textContent='Projektdatei erzeugen und anschließend in Dateien sichern.';
+}
+function backupClear(){
+ backup=null;backupClearFile();
+}
+function backupMeta(s){
+ return {version:1,id:s.id,name:$('name').textContent||'Modell',units:lastUnits,triangles:tri,count:chunks.length,revision:s.revision,created:s.created,updated:Date.now(),warn:[...sourceWarnings],originalPalette:[...exportOriginalPalette],paintUnit:$('paintUnit').value};
+}
+function backupRow(c,i,copy){
+ return {i,p:c.p,original:c.original,c:copy?c.c.slice():c.c,part:c.group.part,label:c.group.label};
+}
+async function refreshBackupList(prefer=''){
+ if(!PB)return;
+ const serial=++backupListSerial;
+ try{
+  let rows=await PB.list();if(serial!==backupListSerial)return;
+  backupRows=rows;backupListError='';let sel=$('backupSelect'),old=prefer||sel.value;
+  sel.replaceChildren(new Option(rows.length?'Sicherung auswählen':'Keine Sicherungen',''));
+  for(const m of rows)sel.add(new Option(m.name+' · '+backupTime(m.updated)+' · '+m.triangles.toLocaleString('de-DE')+' Dreiecke',m.id));
+  sel.value=rows.some(m=>m.id===old)?old:rows[0]?.id||'';
+ }catch(err){if(serial!==backupListSerial)return;backupListError='Lokale Sicherungen nicht lesbar: '+err.message;}
+ backupUI();
+}
+async function startBackup(){
+ const s=backup;if(!s||!chunks||s.saving)return;
+ if(!PB){s.error='Sicherungsmodul fehlt';backupUI();return;}
+ if(s.initialized&&s.saved===s.revision)return;
+ let first=!s.initialized,revision=s.revision,ids=first?chunks.map((_,i)=>i):[...s.dirty];
+ s.saving=true;s.error='';s.dirty.clear();backupUI();let success=false;
+ try{
+  const meta=backupMeta(s),rows=ids.map(i=>backupRow(chunks[i],i,true));
+  await PB.save(meta,rows,first);
+  s.initialized=true;s.saved=revision;s.at=meta.updated;success=true;
+ }catch(err){for(const i of ids)s.dirty.add(i);s.error=err.message||String(err);}
+ finally{
+  s.saving=false;
+  if(backup===s){
+   backupUI();
+   if(success){refreshBackupList(s.id);if(s.saved!==s.revision)startBackup();}
+  }
+ }
+}
+function noteBackup(op){
+ try{
+  if(!backup)backup=backupNew();
+  backupClearFile();
+  if(!backup.index)backup.index=new Map(chunks.map((c,i)=>[c,i]));
+  for(const {c} of op.edits){let i=backup.index.get(c);if(i===undefined)throw Error('Farbblock nicht zugeordnet');backup.dirty.add(i);}
+  backup.revision++;
+  startBackup();
+ }catch(err){if(backup){backup.revision++;backup.error=err.message;backupUI();}}
+}
+async function backupNow(){
+ if(busy||stroke||backupTask||!tri||!PB||backup?.saving)return;
+ busy=true;backupTask=true;ui();let e=epoch;
+ try{await readback();isAlive(e);if(!backup)backup=backupNew();startBackup();}
+ catch(err){if(backup)backup.error=err.message;else backupListError=err.message;}
+ finally{busy=false;backupTask=false;ui();}
+}
+async function backupPrepareFile(){
+ if(busy||stroke||backupTask||!tri||!PB)return;
+ busy=true;backupTask=true;ui();let e=epoch;
+ try{
+  await readback();isAlive(e);if(!backup)backup=backupNew();
+  backupClearFile();$('backupFileStatus').textContent='Projektdatei wird vorbereitet …';
+  const blob=PB.pack(backupMeta(backup),chunks.map((c,i)=>backupRow(c,i,false)));
+  const name=($('name').textContent.replace(/\.[^.]+$/,'')||'Modell')+'_Projekt.u3dv',url=URL.createObjectURL(blob);
+  backupFile={blob,url,name};let a=$('backupDownload');a.href=url;a.download=name;
+  $('backupFileReady').hidden=false;
+  let share=false;try{share=typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[new File([blob],name,{type:'application/octet-stream'})]});}catch(_){}
+  $('backupShare').hidden=!share;
+  $('backupFileStatus').textContent='Projektdatei bereit · '+(blob.size/1048576).toFixed(1)+' MiB. Jetzt herunterladen oder in Dateien sichern. Erst nach tatsächlichem Speichern liegt eine externe Kopie vor.';
+ }catch(err){$('backupFileStatus').textContent='Projektdatei fehlgeschlagen: '+err.message;}
+ finally{busy=false;backupTask=false;ui();}
+}
+function backupShare(){
+ const f=backupFile;if(!f)return;
+ try{navigator.share({files:[new File([f.blob],f.name,{type:'application/octet-stream'})],title:f.name}).then(()=>$('backupFileStatus').textContent='An Teilen-Menü übergeben. Bitte Speicherort prüfen.').catch(err=>{if(err.name!=='AbortError')$('backupFileStatus').textContent='Teilen fehlgeschlagen: '+err.message+' · Download weiterhin verfügbar.';});}catch(err){$('backupFileStatus').textContent='Teilen fehlgeschlagen: '+err.message;}
+}
+function hydrateProject(r){
+ if(r.chunks.length!==meshes.length)throw Error('Projekt-Grafikblöcke stimmen nicht überein.');
+ let arr=[],map=new Map();
+ for(let i=0;i<r.chunks.length;i++){
+  const rc=r.chunks[i],m=meshes[i];
+  if(m.n!==rc.p.length/3||m.part!==rc.part)throw Error('Projekt-Blockreihenfolge stimmt nicht.');
+  let g=map.get(m.part);if(!g){g={part:m.part,label:rc.label,chunks:[],count:0,top:null};map.set(m.part,g);}
+  let c={p:rc.p,c:rc.c,original:rc.original,m,base:m.faceBase,n:m.n/3,group:g,local:g.count};
+  g.count+=c.n;g.chunks.push(c);arr.push(c);
+ }
+ chunks=arr;groups=[...map.values()];
+ const meta=r.projectMeta;
+ if(Array.isArray(meta.originalPalette))exportOriginalPalette=meta.originalPalette.filter(k=>Number.isInteger(k)&&k>=0&&k<=0xffffff);
+ if(['millimeter','centimeter','meter','inch'].includes(meta.paintUnit))$('paintUnit').value=meta.paintUnit;
+ backup=backupNew();
+ if(r.restoredLocal){backup.at=Number(meta.updated)||0;backup.saved=0;backup.message='Lokaler Farbstand wiederhergestellt. Neue Änderungen werden in einer eigenen Sicherung gespeichert.';}
+ else backup.message='Projektdatei wiederhergestellt. Erste Änderung startet lokale Sicherung.';
+ enabled=true;edited=false;showPaintColors();showPanel('paintPanel',true);
+ status3('Projekt wiederhergestellt · '+tri.toLocaleString('de-DE')+' Dreiecke. Farbwerte und Originalfarben geladen.');
+}
+async function restoreBackup(loader,local){
+ if(!PB||backupTask||!canLeave())return;
+ if(!gl||!prog||gl.isContextLost()){backupListError='3D-Grafik nicht verfügbar.';backupUI();return;}
+ backupTask=true;busy=true;ui();
+ $('backupListStatus').textContent='Projekt wird geprüft und geöffnet …';
+ try{
+  const r=await loader();r.restoredLocal=local;
+  stopImport();requestedSlot=null;activeSlot='Project';compareCamera=null;compareFiles={A:null,B:null};compareMeta={A:null,B:null};
+  resetMeasure();hiddenParts.clear();partInfo.clear();filterMode=0;clipAxis=-1;explodeAmount=0;
+  $('name').textContent=r.projectMeta.name;$('size').textContent='Projektdatei / lokaler Stand';
+  receive(r);backupListError='';$('backupPanel').open=true;dockOpen('backupPanel');
+ }catch(err){backupListError='Wiederherstellung fehlgeschlagen: '+err.message;}
+ finally{backupTask=false;busy=false;ui();}
+}
+function openProjectFile(file){return restoreBackup(()=>PB.unpack(file),false);}
+async function deleteBackup(){
+ const id=$('backupSelect').value;
+ if(!id||id===backup?.id||backupTask||busy||backup?.saving||!PB)return;
+ if(!confirm('Diese lokale Sicherung dauerhaft löschen? Heruntergeladene Projektdateien bleiben erhalten.'))return;
+ backupTask=true;backupUI();
+ try{await PB.remove(id);await refreshBackupList();}
+ catch(err){backupListError='Löschen fehlgeschlagen: '+err.message;}
+ finally{backupTask=false;backupUI();}
+}
+$('backupOpen').onclick=()=>{$('backupPanel').open=true;dockOpen('backupPanel');refreshBackupList();};
+$('backupNow').onclick=backupNow;$('backupPrepareFile').onclick=backupPrepareFile;$('backupShare').onclick=backupShare;
+$('backupRestore').onclick=()=>{const id=$('backupSelect').value;if(id)restoreBackup(()=>PB.load(id),true);};
+$('backupDelete').onclick=deleteBackup;$('backupRefresh').onclick=()=>refreshBackupList();
+$('backupSelect').onchange=backupUI;
+$('backupOpenFile').onclick=()=>{if(!$('backupOpenFile').disabled)$('projectFile').click();};
+$('projectFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openProjectFile(f);};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&backupUnsaved()&&!backup?.saving)startBackup();});
+
 const budget=48*1024*1024, next=()=>new Promise(r=>setTimeout(r,0));
 
 const A=window.AutoColor;
@@ -464,10 +621,10 @@ $('autoShowProtect').onclick=async()=>{if(busy)return;busy=true;ui();try{await r
 $('autoProtectMode').onchange=e=>{magPick='';sample=false;$('autoSeedMode').checked=false;autoStatus(e.target.value==='off'?'Normaler Farbeditor aktiv.':'Zu schützende Fläche antippen. Erneut antippen entfernt Schutz.');ui();};
 
 function status3(s){$('paintStatus').textContent=s;$('status').textContent=s;}
-function ui(){let off=busy||!tri||!enabled||!!autoProposal;for(let id of ['paintColor','paintPreset','paintSample','paintMode','paintRadius','paintAngle','paintProtect','paintSave','paintUnit'])$(id).disabled=off;$('paintGapFill').disabled=off||(!geoEnabled&&!['brush','region'].includes($('paintMode').value));$('paintUndo').disabled=off||!history.length;$('paintRedo').disabled=off||!redo.length;$('paintSample').setAttribute('aria-pressed',String(sample));$('paint3').setAttribute('aria-pressed',String(enabled));if(geoEnabled){for(let id of ['paintSample','paintMode','paintRadius','paintAngle','paintProtect'])$(id).disabled=true;}if(geoPending()){for(let id of ['paintUndo','paintRedo','paintSave'])$(id).disabled=true;}autoUI();geoUI();strokeUI();photoUI();exportUI();hideUI();sectionControls();angleControls();smartUI();syncFilePickerButtons();}
-function cleared(){smartClear(true);hideReset();resetExport('Modell öffnen, dann 3MF erzeugen.');exportOriginalPalette=[];photoReset();strokeReset();epoch++;chunks=null;groups=null;history=[];redo=[];historyBytes=0;edited=false;sample=false;enabled=false;busy=false;sourceWarnings=[];geoReset();autoReset();showPanel('paintPanel',false);ui();}
-function loaded(r){exportOriginalPalette=(r.palette||[]).map(s=>C.key(...s.split(',').map(Number)));sourceWarnings=r.warn||[];$('paintUnitWrap').hidden=!/STL|OBJ/.test(lastUnits);ui();}
-function canLeave(){if(busy||stroke){status3('Bearbeitung oder Export läuft.');return false;}return !(edited||autoProposal||photoProposal||geoPending())||confirm('Nicht gespeicherte Farbänderungen oder Vorschläge gehen verloren. Modell wechseln?');}
+function ui(){let off=busy||!tri||!enabled||!!autoProposal;for(let id of ['paintColor','paintPreset','paintSample','paintMode','paintRadius','paintAngle','paintProtect','paintSave','paintUnit'])$(id).disabled=off;$('paintGapFill').disabled=off||(!geoEnabled&&!['brush','region'].includes($('paintMode').value));$('paintUndo').disabled=off||!history.length;$('paintRedo').disabled=off||!redo.length;$('paintSample').setAttribute('aria-pressed',String(sample));$('paint3').setAttribute('aria-pressed',String(enabled));if(geoEnabled){for(let id of ['paintSample','paintMode','paintRadius','paintAngle','paintProtect'])$(id).disabled=true;}if(geoPending()){for(let id of ['paintUndo','paintRedo','paintSave'])$(id).disabled=true;}autoUI();geoUI();strokeUI();photoUI();exportUI();hideUI();sectionControls();angleControls();smartUI();syncFilePickerButtons();backupUI();}
+function cleared(){backupClear();smartClear(true);hideReset();resetExport('Modell öffnen, dann 3MF erzeugen.');exportOriginalPalette=[];photoReset();strokeReset();epoch++;chunks=null;groups=null;history=[];redo=[];historyBytes=0;edited=false;sample=false;enabled=false;busy=false;sourceWarnings=[];geoReset();autoReset();showPanel('paintPanel',false);ui();}
+function loaded(r){exportOriginalPalette=(r.palette||[]).map(s=>C.key(...s.split(',').map(Number)));sourceWarnings=r.warn||[];$('paintUnitWrap').hidden=!/STL|OBJ/.test(lastUnits);backup=backupNew();if(r.projectMeta)hydrateProject(r);ui();}
+function canLeave(){if(busy||stroke||backupTask||backup?.saving){status3('Bearbeitung, Export oder lokale Sicherung läuft. Bitte erst abschließen.');return false;}return !(backupUnsaved()||autoProposal||photoProposal||geoPending())||confirm('Nicht gesicherte Farbänderungen oder Vorschläge gehen verloren. Modell wechseln?');}
 function isAlive(e){if(epoch!==e)throw Error('Modell wurde gewechselt.');}
 async function readback(){if(chunks)return;let e=epoch,arr=[],map=new Map();if(tri>=16777215)throw Error('Mehr als 16.777.214 Dreiecke: Face-Picking nicht verfügbar.');for(let m of meshes){isAlive(e);let p=new Float32Array(m.n*3),c=new Uint8Array(m.n*3);gl.bindBuffer(gl.ARRAY_BUFFER,m.p);gl.getBufferSubData(gl.ARRAY_BUFFER,0,p);if(m.c){gl.bindBuffer(gl.ARRAY_BUFFER,m.c);gl.getBufferSubData(gl.ARRAY_BUFFER,0,c);}else{for(let i=0;i<c.length;i+=3){c[i]=186;c[i+1]=194;c[i+2]=204;}}
  if(gl.getError()!==gl.NO_ERROR)throw Error('GPU-Daten konnten nicht gelesen werden.');
@@ -479,7 +636,7 @@ function pickFace(x,y){if(!gl||!tri||gl.isContextLost())return null;dirty=true;r
 function upload(c){let m=c.m;gl.bindVertexArray(m.vao);if(!m.c){m.c=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.c);gl.bufferData(gl.ARRAY_BUFFER,c.c,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(loc.col);gl.vertexAttribPointer(loc.col,3,gl.UNSIGNED_BYTE,true,0,0);}else{gl.bindBuffer(gl.ARRAY_BUFFER,m.c);gl.bufferSubData(gl.ARRAY_BUFFER,0,c.c);}gl.bindVertexArray(null);if(gl.getError()!==gl.NO_ERROR)throw Error('GPU-Farben konnten nicht aktualisiert werden.');}
 function refreshPalette(){let pal=new Set(),limited=false;outer:for(let c of chunks){for(let i=0;i<c.c.length;i+=3){pal.add(C.key(c.c[i],c.c[i+1],c.c[i+2]));if(pal.size>512){limited=true;break outer;}}}lastPalette=[...pal].map(k=>C.rgb(k).join(','));$('mat').textContent=(limited?'512+':pal.size)+' Farbwerte';$('swatches').replaceChildren();let sel=$('colorChoice'),old=sel.value;sel.replaceChildren(new Option('Keine Farbe gewählt',''));for(let k of [...pal].slice(0,128)){let hx='#'+C.hex(k),v=C.rgb(k).join(',');let sw=document.createElement('span');sw.className='swatch';sw.style.background=hx;sw.title=hx;$('swatches').append(sw);sel.add(new Option(hx,v));}sel.disabled=false;sel.value=old;if(!sel.value){filterMode=0;$('colorMode').value='0';}dirty=true;}
 function applySelection(entries,k,visibleProof=null){let restricted=visibilityScope(),scope=limitVisible(entries,visibleProof||(restricted?captureVisible():null));entries=scope.entries;let edits=[],total=0;for(let [c,ids] of entries){let count=0;for(let i of ids)if(!C.sameFlat(c.c,i*9,k))count++;if(!count)continue;let ix=new Uint32Array(count),old=new Uint8Array(count*9),n=0;for(let i of ids){let j=i*9;if(C.sameFlat(c.c,j,k))continue;ix[n]=i;old.set(c.c.subarray(j,j+9),n*9);n++;}edits.push({c,ix,old});total+=count;}if(!total){status3(scope.skipped?'Keine Farbe geändert: '+scope.cut+' angeschnitten · '+scope.protectedCount+' geschützt · '+(scope.skipped-scope.cut-scope.protectedCount)+' nicht sichtbar. '+(scope.cut?'Schnitt etwas verschieben.':''):'Keine Änderung: Zielfarbe bereits vorhanden.');return 0;}let bytes=total*13;if(bytes>budget)throw Error('Auswahl überschreitet das Rückgängig-Speicherlimit. Kleinere Auswahl verwenden.');let op={edits,k,bytes,total};redo=[];while(history.length&&historyBytes+bytes>budget){historyBytes-=history.shift().bytes;}history.push(op);historyBytes+=bytes;edited=true;applyOp(op,false);status3(total.toLocaleString('de-DE')+' Dreiecke eingefärbt.'+(scope.skipped?' '+scope.skipped.toLocaleString('de-DE')+' verdeckte Dreiecke ausgelassen.':''));return total;}
-function applyOp(op,undo){smartClear();showPaintColors();resetExport();for(let {c,ix,old,keys,after} of op.edits){for(let n=0;n<ix.length;n++){let j=ix[n]*9;if(undo)c.c.set(old.subarray(n*9,n*9+9),j);else if(after)c.c.set(after.subarray(n*9,n*9+9),j);else C.flatColor(c.c,j,keys?keys[n]:op.k);}upload(c);}refreshPalette();dirty=true;}
+function applyOp(op,undo){smartClear();showPaintColors();resetExport();for(let {c,ix,old,keys,after} of op.edits){for(let n=0;n<ix.length;n++){let j=ix[n]*9;if(undo)c.c.set(old.subarray(n*9,n*9+9),j);else if(after)c.c.set(after.subarray(n*9,n*9+9),j);else C.flatColor(c.c,j,keys?keys[n]:op.k);}}noteBackup(op);for(const {c} of op.edits)upload(c);refreshPalette();dirty=true;}
 async function paint(x,y,touch=false){if(busy||!enabled||!tri)return;if(smartActive()){await smartClick(x,y,touch);return;}if(smartMode()&&!geoEnabled&&!sample&&!magPick&&!$('autoSeedMode').checked&&$('autoProtectMode').value==='off'){smartStatus('Automatisches Färben derzeit nicht verfügbar. Schnitt-Auswahl beenden bzw. Explosion ausschalten.');return;}if(photoMode()){if(!photoProposal){if(explodeAmount!==0||visibilityScope()){photoStatus('Alle Teile/Farben einblenden, Schnitt und Explosion ausschalten.');return;}photoHit(x,y);}return;}if(strokeMode()&&!geoEnabled&&!sample&&!magPick&&!$('autoSeedMode').checked&&$('autoProtectMode').value==='off'){strokeStatus('Pinsel: Malen wählen und ziehen oder Navigation verwenden.');return;}if(autoProposal){autoStatus('Vorschau zuerst übernehmen oder verwerfen.');return;}if(explodeAmount!==0){status3('Explosion zuerst auf 0 % setzen.');return;}busy=true;ui();let e=epoch;try{await readback();isAlive(e);if(autoProtectionVisible)autoRestore();let hit=pickFace(x,y);if(!hit){if(geoEnabled)geoStatus('Keine sichtbare Fläche getroffen.');else status3('Keine sichtbare Fläche getroffen.');return;}if(geoEnabled){await geoAt(hit);return;}if($('autoMode').value==='magnetic'&&magPick&&M){magHit(hit);return;}if($('autoMode').value==='guided'&&$('autoSeedMode').checked&&D){pickSeed(hit);return;}if($('autoProtectMode').value!=='off'&&A){await autoProtectAt(hit,x,y);return;}if($('autoMode').value==='magnetic'&&$('autoPanel').open&&!sample){magInfo('Zum Antippen A/B aufnehmen oder Bereichspunkt setzen aktivieren. Für manuelles Färben automatische Farbkorrektur zuklappen.');return;}let from=C.faceKey(hit.chunk.c,hit.t);if(sample){$('paintColor').value='#'+C.hex(from);sample=false;status3('Farbe aufgenommen: #'+C.hex(from));return;}let k=parseInt($('paintColor').value.slice(1),16),mode=$('paintMode').value,entries=[],localRadius=null;
  if(mode==='face')entries=[[hit.chunk,[hit.t]]];
  else if(mode==='part'||mode==='replace'){if(!confirm(mode==='part'?'Gesamte importierte Objektgruppe einfärben?':'Alle Dreiecke mit dieser Ausgangsfarbe im gesamten Modell ersetzen?'))return;for(let c of mode==='part'?hit.group.chunks:chunks){let a=new Uint32Array(c.n),n=0;for(let i=0;i<c.n;i++)if(mode==='part'||C.faceKey(c.c,i)===from)a[n++]=i;if(n)entries.push([c,a.subarray(0,n)]);await next();}}
@@ -527,6 +684,6 @@ canvas.addEventListener('pointerdown',e=>{if(geoPoly.length&&!geoDrawing){geoPol
 canvas.addEventListener('pointermove',e=>{if(tap&&tap.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>7)tap.valid=false;});
 canvas.addEventListener('pointerup',e=>{if(!tap||tap.id!==e.pointerId)return;let t=tap;tap=null;if(t.valid&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<=7){if(sectionPicking)sectionHit(e.clientX,e.clientY);else paint(e.clientX,e.clientY,t.touch);}});
 for(let evt of ['pointercancel','lostpointercapture'])canvas.addEventListener(evt,e=>{if(tap?.id===e.pointerId)tap=null;});
-window.addEventListener('beforeunload',e=>{if(edited||busy||stroke||autoProposal||photoProposal||geoPending()){e.preventDefault();e.returnValue='';}});
-window.PaintEditor={loaded,cleared,canLeave,drawSeeds,photoDrawPoints,visibilityChanged,drawClip,drawSectionHover,hoverPlane,smartHighlight,cameraMoved,canAdjustClip,openSection,sectionAxisChanged,updateSurfaceClip,refreshSurfaceClip,syncSection,sectionStopped};seedInfo();magInfo();updateMode();ui();
+window.addEventListener('beforeunload',e=>{if(backupUnsaved()||backup?.saving||busy||stroke||autoProposal||photoProposal||geoPending()){e.preventDefault();e.returnValue='';}});
+window.PaintEditor={loaded,cleared,canLeave,openProjectFile,drawSeeds,photoDrawPoints,visibilityChanged,drawClip,drawSectionHover,hoverPlane,smartHighlight,cameraMoved,canAdjustClip,openSection,sectionAxisChanged,updateSurfaceClip,refreshSurfaceClip,syncSection,sectionStopped};seedInfo();magInfo();updateMode();ui();refreshBackupList();
 })();
