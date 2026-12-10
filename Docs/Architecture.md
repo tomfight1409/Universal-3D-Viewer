@@ -85,3 +85,7 @@ Native `button[data-file-picker]` öffnet nur sein verborgenes Input synchron im
 
 ## V2.11.5 Beta
 Kamera nutzt vollständige Fokus-Translation in X/Y/Z. `orbitSurfaceDepth` liest einen kleinen zentralen Pixelbereich (Pick-Modus 4, Tiefe entlang Kameraachse), `nearestOrbitDepth` wählt den nächsten sichtbaren Pixel. `orbitRebase` verlegt den Drehpunkt auf den Bildschirmmittelstrahl bei dieser Tiefe, ohne die vorherige View-Matrix zu ändern. Projektion verwendet für Near/Far weiterhin die Tiefe der ursprünglichen Modellmitte. Pro Orbit-Geste einmal; Fallback auf vorherige Tiefenebene. Orthomaßstab und A/B-Fokus bleiben erhalten.
+
+
+## V2.11.6 Beta
+`mesh-shape-v211.js` ergänzt geometrische Kandidaten im Worker über `refineBoundary` (bounded complement-component flood, exact manifold edge adjacency, signed angles, area/perimeter support). Originalkandidaten bleiben verfügbar; kleine Ergänzung kann Startvorschau werden; breite Ergänzung ist explizite Stufe. Existing worker cache and masked-selection isolation remain unchanged. No RGB or geometry mutation.
