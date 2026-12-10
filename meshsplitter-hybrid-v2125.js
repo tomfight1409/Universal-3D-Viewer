@@ -6,11 +6,13 @@
 'use strict';
 const maxFaces=400000,maxVertices=300000;
 function withinBudget(n,v,limit=maxFaces){return n>0&&n<=Math.min(maxFaces,limit)&&v<=maxVertices&&v<=Math.max(1,limit)*1.5;}
-function collectShell(nb,seed,limit){
+function collectShell(nb,seed,limit,oversized=null){
  const n=nb.length/3,seen=new Uint8Array(n),q=new Uint32Array(Math.min(n,limit+1));
  if(!Number.isInteger(seed)||seed<0||seed>=n)throw Error('Ungültiger Startindex.');
+ if(oversized?.[seed])return null;
  let head=0,end=1;q[0]=seed;seen[seed]=1;
- while(head<end){let t=q[head++];for(let j=0;j<3;j++){let v=nb[t*3+j];if(v<0||seen[v])continue;if(end===q.length)return null;seen[v]=1;q[end++]=v;if(end>limit)return null;}}
+ const tooLarge=()=>{if(oversized)for(let i=0;i<end;i++)oversized[q[i]]=1;return null;};
+ while(head<end){let t=q[head++];for(let j=0;j<3;j++){let v=nb[t*3+j];if(v<0||seen[v])continue;if(oversized?.[v]||end===q.length)return tooLarge();seen[v]=1;q[end++]=v;if(end>limit)return tooLarge();}}
  return q.slice(0,end).sort();
 }
 function compact(xyz,idx,faces,scale,limit=maxVertices){
@@ -34,14 +36,15 @@ function validate(xyz,idx){
 function indexOf(ids,t){let l=0,h=ids.length-1;while(l<=h){let m=(l+h)>>>1;if(ids[m]===t)return m;if(ids[m]<t)l=m+1;else h=m-1;}return -1;}
 function create(xyz,idx,progress=()=>{},limit=maxFaces){
  validate(xyz,idx);const n=idx.length/3,vertexCount=xyz.length/3;limit=Math.max(1,Math.min(maxFaces,Number.isFinite(limit)?Math.floor(limit):maxFaces));
- let nb=null,old=null,original=null,scaleKey=null;
+ let nb=null,old=null,original=null,scaleKey=null,oversized=null;
  function originalFor(seed,scale){
   if(original&&scaleKey===scale&&(!original.faces||indexOf(original.faces,seed)>=0))return original;
   original=null;scaleKey=scale;let faces=null,mesh;
   if(withinBudget(n,vertexCount,limit))mesh=full(xyz,idx,scale);
   else{
    if(!nb){progress('Zusammenhängende Bauteile',.05);nb=root.MeshShape2125.shellGraph(xyz,idx);}
-   faces=collectShell(nb,seed,limit);
+   if(!oversized)oversized=new Uint8Array(n);
+   faces=collectShell(nb,seed,limit,oversized);
    if(!faces)return null;
    mesh=compact(xyz,idx,faces,scale,Math.min(maxVertices,Math.floor(limit*1.5)));
    if(!mesh||!withinBudget(mesh.faceCount,mesh.positions.length/3,limit))return null;
