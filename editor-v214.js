@@ -1039,6 +1039,7 @@ localSurface=window.mountSurfaceRepair214({
  canvas, readback, pickFace, findFace, captureStroke, strokeViewKey, next, core:C, detail:SB, polygon:G,
  get groups(){return groups||[];}, get chunks(){return chunks||[];}, get epoch(){return epoch;},
  get revision(){return backup?.revision;}, get triangles(){return tri;},
+ formatDistance:value=>(value*sectionFactor()).toLocaleString('de-DE',{maximumSignificantDigits:4})+' '+sectionUnit(),
  get locked(){return busy||!!stroke||backupTask||backup?.saving;},
  restriction:()=>repairRestriction()||(colorGpuBroken?'Farbzustand neu laden.':''),
  pixelSize:()=>2*radius*(orth?(focusScale23??dist*.48):dist*Math.tan(Math.PI/8))/Math.max(1,canvas.clientHeight),

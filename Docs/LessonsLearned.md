@@ -79,3 +79,5 @@ Im Codex- und Claude-Review zeigte sich, dass Bitgleichheit außerhalb der Auswa
 
 
 Die erste Rohrkorrektur verringerte am Lenker die maximale Kratertiefe, erzeugte zugleich zahlreiche neue harte Facetten. Paare tatsächlicher Renderings mit identischer Kamera und Beleuchtung machten das sichtbar. Zur Abnahme deshalb die Diederwinkel vor und nach der Korrektur auswerten, bei Rohrersatz auch die festen Anschlüsse. Hinzu kommen Quermaße, Abstand zur nächsten Strebe, Kratertiefe und die Verteilung der Dreiecksqualität. [Messverfahren und Zwischenstand](TrikeValidation.md)
+
+Eine Vollumfangsauswahl am Rohr und ein Pinselstrich über seine sichtbare Seite sind unterschiedliche Abnahmetests. Im zweiten Fall können zwischen Kraterfacetten kleine Auswahlgrenzen liegen. Hier lagen am Modell zwei der tiefsten Messpunkte auf Dreiecken mit drei fixierten Ecken. Die Markierung deshalb aus tatsächlichen Pinselgesten gewinnen, Lage der Tiefenproben zu den fixierten Rändern prüfen und sowohl die Wirkung auf den ganzen Bereich als auch auf die tatsächlich beweglichen Krater berichten. [Reproduktion am vierfarbigen Trike](TrikeValidation.md)

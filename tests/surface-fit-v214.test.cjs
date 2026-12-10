@@ -91,7 +91,7 @@ test('small bump smooths, repair refuses an unsupported isolated triangle',()=>{
  const out=preview(mesh,mesh.roi,{tool:'smooth',strength:1,maxMove:1});
  assert.ok(Math.abs(validate(mesh,out)(7*15+7)[2]-.075)<1e-4);
  const empty=preview(mesh,new Uint32Array([0]),{tool:'fill'});
- assert.equal(empty.vertices.length,0);assert.ok(empty.reason);
+ assert.equal(empty.vertices.length,0);assert.match(empty.reason,/fixierten Rand.*geschützten Kanten/);
 });
 test('full bent tube, healed cross sections follow the curved axis and varying radius',()=>{
  const rows=49,cols=80,R=4;
@@ -217,4 +217,44 @@ test('oval bent tube keeps both section axes and the neighboring tube during cra
  const side=mesh.roi.filter(f=>{let j=Math.floor(f/2)%cols;return j>28&&j<50;});
  const refused=preview(mesh,side,{tool:'tube',maxMove:1,strength:1});
  assert.equal(refused.vertices.length,0);
+});
+
+test('large one-sided mixed brush selection fills supported craters and fixes its aperture, shoulder and reverse side',()=>{
+ const rows=94,cols=108,axisRadius=8,centerI=(rows-1)/2;
+ const pits=[[28,51,.27,3],[48,61,.19,2.7]];
+ function profile(i,j,damaged){
+  const a=2.35*(i-centerI)/(rows-1),theta=2*Math.PI*(j-54)/cols;
+  // The sharp raised mounting collar, aperture and bent portion deliberately
+  // make a single exterior-collar fit inappropriate for the whole brush mask.
+  const r=2.1+.08*Math.sin(i/15)+(i>=65?1.15:0)
+   -.45*taper(i,j,76,58,8.5)
+   -(damaged?pits.reduce((d,[x,y,h,r])=>d+h*taper(i,j,x,y,r),0):0);
+  return [axisRadius*(1-Math.cos(a))+r*Math.cos(theta)*Math.cos(a),r*Math.sin(theta),
+   axisRadius*Math.sin(a)-r*Math.cos(theta)*Math.sin(a)];
+ }
+ const options={wrap:true,select:(i,j)=>i>=6&&i<87&&j>=30&&j<78,
+  omit:(i,j)=>i>=36&&i<41&&j>=46&&j<52};
+ const mesh=grid(rows,cols,(i,j)=>profile(i,j,true),options);
+ assert.ok(mesh.roi.length>6000);
+ const locked=Uint32Array.from({length:rows},(_,i)=>i*cols+40);
+ const events=[],result=preview(mesh,mesh.roi,{tool:'fill',strength:1,maxMove:.27,lockedVertices:locked},
+  (fraction,stage)=>events.push({fraction,stage}));
+ assert.ok(result.stats.localChartsAccepted>0,result.shape+' '+JSON.stringify(result.stats));
+ assert.ok(result.stats.localFixedVertices>1000);
+ assert.ok(events.every((e,k)=>e.stage&&(!k||events[k-1].fraction<e.fraction)));
+ assert.equal(events.at(-1).fraction,1);
+ const after=validate(mesh,result),distance=(a,b)=>Math.hypot(...a.map((x,k)=>x-b[k]));
+ for(const [i,j,depth] of pits){
+  const finalDepth=distance(after(i*cols+j),profile(i,j,false));
+  assert.ok(finalDepth<.70*depth,JSON.stringify({i,j,depth,finalDepth}));
+ }
+ for(const v of result.vertices){
+  const i=Math.floor(v/cols),j=v%cols;
+  assert.ok(pits.some(([a,b,h,r])=>Math.hypot(i-a,j-b)<r),`moved healthy (${i}, ${j})`);
+ }
+ for(const v of locked)assert.deepEqual(after(v),point(mesh,v));
+ assert.ok(result.stats.angles.p95After<=result.stats.angles.p95Before+.5);
+ const clean=grid(rows,cols,(i,j)=>profile(i,j,false),options);
+ const unchanged=preview(clean,clean.roi,{tool:'fill',maxMove:.27});
+ assert.equal(unchanged.vertices.length,0,'smooth tube, collar and aperture have no fill deficit');
 });

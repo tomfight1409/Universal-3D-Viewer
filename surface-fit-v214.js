@@ -259,6 +259,183 @@ function fitSurface(ref,options) {
  return best;
 }
 
+// A mixed selection can have no single meaningful exterior collar. Look for an
+// enclosed local depression in the oriented mesh, with two disjoint sets of
+// shoulder samples. A local chart is evidence for its central disk only.
+function localFillCharts(mesh,patch,stats,options,report) {
+ const budget=options.budget,conflicts=new Set();
+ const normals=new Map(),seeds=[],protectedVertices=new Set(patch.locked),field=new Map();
+ for(const v of patch.boundary)protectedVertices.add(v);
+ const coords=v=>patch.points.get(v)||xyz(mesh,v);
+ function vn(v){
+  if(!normals.has(v)){
+   let n=[0,0,0];
+   for(let j=mesh.offsets[v];j<mesh.offsets[v+1];j++)n=add(n,normalAt(mesh,mesh.inc[j]));
+   normals.set(v,unit(n));
+  }
+  return normals.get(v);
+ }
+ for(const [v,p] of patch.points){
+  const n=vn(v);
+  if(protectedVertices.has(v)||patch.layers.get(v)===0)continue;
+  const neighbors=[...patch.neighbors.get(v)];
+  if(neighbors.length<4)continue;
+  const delta=neighbors.map(w=>sub(patch.points.get(w),p)),pitch=robustMedian(delta.map(length));
+  if(!(pitch>0))continue;
+  // Positive signed umbrella lifts nominate seeds only. Smooth inner cylinders
+  // can also give this signal, and require the separate shoulder/depth test.
+  const slope=delta.reduce((a,d)=>a+dot(d,n)/(length(d)||1),0)/neighbors.length;
+  if(slope>.008)seeds.push({v,pitch,slope});
+ }
+ seeds.sort((a,b)=>b.slope-a.slope || a.v-b.v);
+ const examined=new Set();
+ let checked=0;
+ function gather(seed,radius){
+  // Follow reciprocal, similarly oriented indexed faces, including healthy
+  // faces just outside the selection. Only selected core vertices are moved.
+  const origin=coords(seed),n=vn(seed),queue=[],visited=new Set(),verts=new Set();
+  for(let j=mesh.offsets[seed];j<mesh.offsets[seed+1];j++){
+   const f=mesh.inc[j];queue.push(f);visited.add(f);
+  }
+  const cosine=Math.cos((options.edgeAngle??65)*Math.PI/180);
+  for(let i=0;i<queue.length;i++){
+   if(queue.length>1400 || --budget.charts<0)return null;
+   const f=queue[i],ids=triangle(mesh,f),fn=unit(normalAt(mesh,f));
+   if(dot(fn,n)<.12)continue;
+   for(const v of ids)verts.add(v);
+   for(let k=0;k<3;k++){
+    const a=ids[k],b=ids[(k+1)%3],g=otherFace(mesh,f,k);
+    if(g<0||visited.has(g)||options.locked.has(a)&&options.locked.has(b))continue;
+    if(dot(fn,unit(normalAt(mesh,g)))<cosine)continue;
+    if(length(sub(coords(a),origin))>radius*1.14&&length(sub(coords(b),origin))>radius*1.14)continue;
+    visited.add(g);queue.push(g);
+   }
+  }
+  return [...verts];
+ }
+ function record(proposals){
+  stats.localChartsAccepted++;
+  for(const item of proposals){
+   if(conflicts.has(item.v))continue;
+   const old=field.get(item.v);
+   // Compare the unattenuated target before applying either chart's spatial
+   // taper. Agreement near the rim of a second chart must not erase a sound
+   // central estimate. Conflicting directions or heights leave the point fixed.
+   if(old && (dot(old.dir,item.dir)<.90 || Math.abs(old.height-item.height)>
+     Math.max(old.noise+item.noise,.32*Math.max(old.height,item.height)))){
+    conflicts.add(item.v);field.delete(item.v);continue;
+   }
+   if(!old){field.set(item.v,item);continue;}
+   old.lower=Math.min(old.lower,item.lower);old.blend=Math.max(old.blend,item.blend);
+   old.d=old.lower*old.blend;
+  }
+ }
+ for(const seed of seeds){
+  if(examined.has(seed.v))continue;
+  if(budget.charts<0){stats.localBudgetLimited=true;break;}
+  if(!(checked++%24))report(checked/Math.max(1,seeds.length));
+  // Try the same isolated basin against a nearby collar first, then a wider
+  // collar for defects covering several edges. Both need their own holdout.
+  for(const size of [5,9]){
+   stats.localChartsTried++;
+   const radius=seed.pitch*size,ids=gather(seed.v,radius);
+   if(!ids || ids.length<34)continue;
+   const origin=coords(seed.v);
+   let sum=[0,0,0];for(const v of ids)sum=add(sum,vn(v));
+   const normal=unit(sum),[u,vaxis]=axes(normal);
+   if(dot(vn(seed.v),normal)<.63)continue;
+   const core=[],rings=[[],[]],coverage=[new Set(),new Set()];
+   for(const v of ids){
+    const offset=mul(sub(coords(v),origin),1/radius);
+    const x=dot(offset,u),y=dot(offset,vaxis),rr=Math.hypot(x,y),z=dot(offset,normal);
+    if(rr>1 || Math.abs(z)>.52)continue;
+    const theta=(Math.atan2(y,x)+Math.PI)/(2*Math.PI),sector=Math.min(11,Math.floor(theta*12));
+    const row=[1,x,y,x*x,x*y,y*y],sample={v,x,y,z,row,sector,rr};
+    if(rr<=.5){if(patch.points.has(v)&&!protectedVertices.has(v))core.push(sample);}
+    else if(rr>=.58 && dot(vn(v),normal)>.6){
+     const band=rr<.80?0:1;rings[band].push(sample);coverage[band].add(sector);
+    }
+   }
+   if(rings.some((r,i)=>r.length<13 || coverage[i].size<10))continue;
+   const models=rings.map(r=>{
+    // Surface normals constrain the curvature of an annulus independently
+    // of its radial width. Holdout heights and normals still use the other
+    // annulus only. A nonuniform triangulation cannot dominate by density.
+    const rows=[],values=[];
+    for(let sector=0;sector<12;sector++)for(const s of sampleLimit(r.filter(a=>a.sector===sector),5)){
+     const n=vn(s.v),nz=dot(n,normal),w=.15;
+     rows.push(s.row,[0,w,0,2*w*s.x,w*s.y,0],[0,0,w,0,w*s.x,2*w*s.y]);
+     values.push(s.z,-w*dot(n,u)/nz,-w*dot(n,vaxis)/nz);
+    }
+    return regress(rows,values);
+   });
+   if(models.some(m=>!m))continue;
+   // Each annulus must predict the other. Local extrapolation from a narrow
+   // shoulder on one side of a branch, or from the wall of a bore, is unsafe.
+   let noise=.005;
+   let credible=true;
+   for(let j=0;j<2;j++){
+    const c=models[j].coeff,hold=rings[1-j];
+    const gap=Math.hypot(c[3]-c[5],c[4]),kMax=c[3]+c[5]+gap,kMin=c[3]+c[5]-gap;
+    if(Math.hypot(c[1],c[2])>.72 || (kMax>.24&&kMax>Math.abs(kMin)*1.4) || Math.max(Math.abs(kMin),Math.abs(kMax))>1.3){credible=false;break;}
+    const sectors=Array.from({length:12},()=>[]);
+    for(const s of hold){
+     const dx=c[1]+2*c[3]*s.x+c[4]*s.y,dy=c[2]+c[4]*s.x+2*c[5]*s.y;
+     const predicted=unit(sub(sub(normal,mul(u,dx)),mul(vaxis,dy)));
+     if(dot(predicted,vn(s.v))>=.90)sectors[s.sector].push(Math.abs(s.z-valueAt(c,s.row)));
+    }
+    // Weight directions equally. An imported mesh may contain dozens of
+    // tightly spaced vertices in one groove and few on intact shoulder arcs.
+    // Every quadrant must contain a corroborating, correctly oriented arc.
+    const witnessed=sectors.map(errors=>errors.length?robustMedian(errors):Infinity);
+    if([0,3,6,9].some(i=>Math.min(...witnessed.slice(i,i+3))>.035)){credible=false;break;}
+    witnessed.sort((a,b)=>a-b);
+    if(witnessed[8]>.060){credible=false;break;}
+    // Lower bound on depth after allowing for the held-out shoulder error.
+    // Subtracting this uncertainty also bounds the ultimate point movement.
+    noise=Math.max(noise,witnessed[8]*1.35,2.5*models[j].median);
+   }
+   if(!credible)continue;
+   stats.localReferenceFits++;
+   const [c0,c1]=models.map(m=>m.coeff),h=Math.min(c0[0],c1[0]);
+   if(h<=noise*1.35 || Math.abs(c0[0]-c1[0])>Math.max(noise,h*.3))continue;
+   // Two outer collars can both straddle a broad, intentionally smooth dish.
+   // Demand a resolved local floor as independent evidence at edge scale:
+   // the one-ring residual must rise on a majority of edges, enclosing the
+   // seed in tangent space. An ordinary slope or a smoothly continued bowl
+   // with no pronounced local minimum cannot authorize outward movement.
+   const slopes=[],directions=[];
+   for(const w of patch.neighbors.get(seed.v)){
+    const offset=mul(sub(coords(w),origin),1/radius),x=dot(offset,u),y=dot(offset,vaxis),z=dot(offset,normal);
+    const distance=Math.hypot(x,y);if(!distance)continue;
+    const row=[1,x,y,x*x,x*y,y*y];
+    const rise=Math.min(z-valueAt(c0,row)+c0[0],z-valueAt(c1,row)+c1[0])/distance;
+    slopes.push(rise);if(rise>.10)directions.push(Math.atan2(y,x));
+   }
+   if(directions.length<3 || robustMedian(slopes)<.12)continue;
+   directions.sort((a,b)=>a-b);
+   const gaps=directions.map((a,i)=>i? a-directions[i-1]:a+2*Math.PI-directions.at(-1));
+   if(Math.max(...gaps)>=Math.PI-.03)continue;
+   const proposals=[];
+   for(const s of core){
+    if(patch.layers.get(s.v)===0)continue;
+    const a=valueAt(c0,s.row)-s.z,b=valueAt(c1,s.row)-s.z,depth=Math.min(a,b);
+    if(depth<=noise || Math.abs(a-b)>Math.max(noise,.3*depth))continue;
+    const edge=clamp((.5-s.rr)/.18,0,1);
+    const lower=radius*(depth-noise);
+    if(edge>0)proposals.push({v:s.v,d:lower*edge,height:radius*depth,lower,blend:edge,dir:normal,noise:radius*noise});
+   }
+   if(proposals.filter(s=>s.d>radius*noise*.25).length<3)continue;
+   stats.maxFitError=Math.max(stats.maxFitError,...models.map(m=>m.median*radius));
+   record(proposals);
+   for(const s of core)if(s.rr<=.30)examined.add(s.v);
+   break;
+  }
+  examined.add(seed.v);for(const w of patch.neighbors.get(seed.v))examined.add(w);
+ }
+ return field;
+}
+
 // Intersect selected and directly adjoining support triangles with a station
 // plane. A circle fitted to an oblique slice is biased; a second pass aligns
 // each station with the measured centerline tangent.
@@ -532,6 +709,30 @@ function relaxSafeSteps(mesh,moves,goals) {
  }
 }
 
+// Keep the relative motion of a fitted depression during backtracking. A
+// per-corner first rejection can leave a ledge at one edge of an otherwise
+// smooth displacement field. Independent enclosed basins can use different
+// fractions. The combined geometry still goes through every final guard.
+function scaleLocalBasins(mesh,moves,localVertices,budget){
+ const rest=new Set([...localVertices].filter(v=>moves.has(v)));
+ for(const seed of rest){
+  rest.delete(seed);
+  const ids=[seed],goals=new Map();
+  for(let i=0;i<ids.length;i++){
+   const v=ids[i];goals.set(v,moves.get(v));
+   for(let j=mesh.offsets[v];j<mesh.offsets[v+1];j++)for(const w of triangle(mesh,mesh.inc[j])){
+    if(rest.delete(w))ids.push(w);
+   }
+  }
+  const trial=new Map(goals);
+  for(const fraction of [1,.75,.5,.3,.15]){
+   if(fraction<1)for(const [v,target] of goals){
+    const p=xyz(mesh,v);trial.set(v,add(p,mul(sub(target,p),fraction)).map(Math.fround));
+   }
+   if(!edgeAngles(mesh,trial,budget).reject.size){for(const [v,p] of trial)moves.set(v,p);break;}
+  }
+ }
+}
 function limitCreases(mesh,moves,stats,budget) {
  for(let pass=0;moves.size && pass<15;pass++){
   const {reject,report}=edgeAngles(mesh,moves,budget);
@@ -606,7 +807,12 @@ function separate(mesh,selected) {
 function empty(reason) {
  return {vertices:new Uint32Array(),positions:new Float32Array(),zones:{inner:new Uint32Array(),transition:new Uint32Array(),fixed:new Uint32Array()},shape:'unbestimmt',stats:{moved:0},reason};
 }
-function preview(group,selected,options={}) {
+function preview(group,selected,options={},progress) {
+ let previous=-Infinity;
+ function report(fraction,stage){
+  if(progress && fraction>=previous+.015){previous=fraction;progress(fraction,stage);}
+ }
+ report(0,'Zusammenhängende Reparaturzonen bestimmen');
  const tool=options.tool??'fill',strength=options.strength??0.85,maxMove=options.maxMove??0.5;
  if(!['fill','remove','smooth','reconstruct','tube'].includes(tool) || !Number.isFinite(strength) || strength<0 || strength>1 || !(maxMove>0 && Number.isFinite(maxMove))) throw Error('Ungültige Reparaturparameter.');
  if(!selected.length) return empty('Zuerst eine Reparaturzone auswählen.');
@@ -614,33 +820,44 @@ function preview(group,selected,options={}) {
  const selection=new Set(selected);
  for(const f of selection) if(!Number.isInteger(f)||f<0||f>=group.idx.length/3) throw Error('Ungültige Face-ID.');
  const mesh=incidence(group);if(!mesh.bounds)mesh.bounds=wholeBounds(mesh);
- const locked=new Set(options.lockedVertices??group.lockedVertices??[]),settings={...options,locked,budget:{support:2500000}};
+ const locked=new Set(options.lockedVertices??group.lockedVertices??[]),settings={...options,locked,budget:{support:2500000,charts:3000000}};
  const zones={inner:new Set(),transition:new Set(),fixed:new Set()},shapes=new Set();
- const moves=new Map(),stats={moved:0,wallBlocked:0,foldBlocked:0,reducedSteps:0,uncertainPatches:0,maxDisplacement:0,maxFitError:0,maxNoiseFloor:0,deepestDeficit:0,highestExcess:0};
+ const moves=new Map(),localVertices=new Set(),stats={moved:0,wallBlocked:0,foldBlocked:0,reducedSteps:0,uncertainPatches:0,maxDisplacement:0,maxFitError:0,maxNoiseFloor:0,localChartsTried:0,localReferenceFits:0,localChartsAccepted:0,localFixedVertices:0,deepestDeficit:0,highestExcess:0};
+ let processed=0,allFixed=true;
  for(const faces of separate(mesh,selection)){
+  const base=processed/selection.size,part=faces.length/selection.size;processed+=faces.length;
+  report(.04+.46*base,'Gesunde Umgebung und Sollfläche anpassen');
   const component=new Set(faces);
   const patch=makePatch(mesh,faces,component,settings);
   if([...patch.points.keys()].every(v=>patch.layers.get(v)===0 || patch.locked.has(v))){
    for(const v of patch.points.keys())zones.fixed.add(v);
    stats.uncertainPatches++;continue;
   }
+  allFixed=false;
   const ref=support(mesh,patch,selection,settings);
   const fit=tool==='tube'?fitTube(mesh,patch,ref):fitSurface(ref,settings);
+  let local;
+  if(!fit && tool==='fill'){
+   local=localFillCharts(mesh,patch,stats,settings,t=>report(.04+.46*(base+part*(.2+.8*t)),'Örtliche Kraterränder und Gegenproben prüfen'));
+   if(local.size)shapes.add('lokal abgestützte Vertiefungen');
+  }
   if(fit){
    shapes.add(fit.shape);
    if(fit.stations){stats.tubeStations=(stats.tubeStations||0)+fit.stations;stats.ovalSections=(stats.ovalSections||0)+fit.ovalSections;}
    stats.maxFitError=Math.max(stats.maxFitError,fit.error);stats.maxNoiseFloor=Math.max(stats.maxNoiseFloor,fit.noise);
-  } else stats.uncertainPatches++;
+  } else if(!local?.size)stats.uncertainPatches++;
   const field=new Map();
   for(const [v,p] of patch.points){
    const layer=patch.layers.get(v)??3;
    if(layer===0 || patch.locked.has(v)){zones.fixed.add(v);continue;}
+   const sample=local?local.get(v):fit?.project(p);
+   if(local&&!sample){stats.localFixedVertices++;zones.fixed.add(v);continue;}
    (layer<=2?zones.transition:zones.inner).add(v);
-   if(!fit)continue;
-   const sample=fit.project(p);if(!sample)continue;
+   if(!sample)continue;
    let d=sample.d;
    stats.deepestDeficit=Math.max(stats.deepestDeficit,d);stats.highestExcess=Math.max(stats.highestExcess,-d);
-   const noise=Math.max(fit.noise,sample.noise||0);
+   const noise=local?0:Math.max(fit.noise,sample.noise||0);
+   if(local)stats.maxNoiseFloor=Math.max(stats.maxNoiseFloor,sample.noise);
    if(d===0 || (tool==='fill'&&d<=0) || (tool==='remove'&&d>=0))continue;
    const weight=Math.max(0,1-(noise/d)**2);
    if(tool==='smooth'){
@@ -678,7 +895,7 @@ function preview(group,selected,options={}) {
     dest=add(p,mul(sample.dir,move*maxMove/dist*0.99999)).map(Math.fround);
     dist=length(sub(dest,p));
    }
-   if(dist>0 && dist<=maxMove && dest.every(Number.isFinite)) moves.set(v,dest);
+   if(dist>0 && dist<=maxMove && dest.every(Number.isFinite)){moves.set(v,dest);if(local)localVertices.add(v);}
   }
  }
  // Contacts between disconnected fans at a single vertex are never movable.
@@ -686,11 +903,16 @@ function preview(group,selected,options={}) {
  const budget={left:12000000,angles:4000000};
  if(moves.size){
   if(!spatial)throw Error('Räumliche Reparaturprüfung fehlt.');
+  report(.53,'Wandstärken und Abstände prüfen');
   if(options.wallProtection!==false) guardWalls(mesh,moves,budget,stats);
+  report(.65,'Lokale Kantenwinkel prüfen');
   const goals=new Map(moves);
+  if(localVertices.size)scaleLocalBasins(mesh,moves,localVertices,budget);
   limitCreases(mesh,moves,stats,budget);relaxSafeSteps(mesh,moves,goals);
   limitCreases(mesh,moves,stats,budget);
+  report(.82,'Gemeinsame Verschiebungen auf Überschneidungen prüfen');
   guardFaces(mesh,moves,budget,stats);
+  report(.95,'Endgültige Winkel und Verschiebungen messen');
   const audit=edgeAngles(mesh,moves,budget);stats.angles=audit.report;
   if(audit.reject.size){moves.clear();stats.angleRejected=true;}
  }
@@ -702,7 +924,18 @@ function preview(group,selected,options={}) {
  stats.moved=vertices.length;
  for(const k of Object.keys(zones))zones[k]=Uint32Array.from(zones[k]);
  const uncertain=tool==='tube'?'Rohrquerschnitte nicht eindeutig. Einen länglichen Abschnitt mit genügend Umfang und beiden gesunden Enden markieren.':'Gesunder Rand liefert keine eindeutige Sollfläche.';
- const reason=vertices.length?'':(stats.angleRejected?'Vorschau wegen neuer Knicke verworfen.':!shapes.size?uncertain:'Keine sicher verschiebbaren Punkte für dieses Werkzeug.');
+ let reason='';
+ if(!vertices.length){
+  if(stats.angleRejected)reason='Vorschau wegen neuer Knicke verworfen.';
+  else if(tool==='fill'&&allFixed)reason='Alle Punkte liegen im fixierten Rand oder an geschützten Kanten. Die Auswahl rund um den Krater verbreitern, damit ein innerer Arbeitsbereich entsteht.';
+  else if(stats.localBudgetLimited)reason='Prüfbudget für örtliche Referenzflächen erreicht. Einen kleineren Bereich um einen Krater markieren.';
+  else if(stats.localChartsAccepted)reason='Vertiefungen erkannt. Die Schutzprüfungen erlauben hier keinen sicheren Hub.';
+  else if(!shapes.size && stats.localReferenceFits)reason='Örtliche Sollflächen gefunden, aber kein sicherer positiver Hub. Einen einzelnen Krater mit umliegender gesunder Schulter markieren.';
+  else if(!shapes.size && stats.localChartsTried)reason='Keine rundum belegte Sollfläche. Einen einzelnen Krater mit umliegender gesunder Schulter markieren.';
+  else if(!shapes.size)reason=uncertain;
+  else reason=tool==='fill'?'Keine sicher anhebbaren Vertiefungen in dieser Auswahl.':'Keine sicher verschiebbaren Punkte für dieses Werkzeug.';
+ }
+ report(1,'Vorschau ausgewertet');
  return {vertices,positions,zones,shape:[...shapes].join(' / ')||'unbestimmt',stats,reason};
 }
 function tubeModel(group,selected,options={}){
