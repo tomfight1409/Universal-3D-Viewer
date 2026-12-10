@@ -3,6 +3,11 @@
 'use strict';
 // Adaptive exact union: sparse sorted merge or dense one-bit-per-face mask.
 // All result IDs are unique, ascending, in-range.
+function mostlyRuns(arrays){
+ let adjacent=0,probes=0;
+ for(const ids of arrays){const count=Math.min(128,ids.length-1);for(let i=0;i<count;i++){const j=Math.floor(i*(ids.length-1)/count);probes++;if(ids[j+1]===ids[j]+1)adjacent++;}}
+ return probes>0&&adjacent/probes>=.5;
+}
 function union(parts){
  const by=new Map();let total=0;
  for(const {g,ids} of parts){if(!g||!ids?.length)continue;let a=by.get(g);if(!a){a=[];by.set(g,a);}a.push(ids);}
@@ -21,6 +26,11 @@ function union(parts){
    for(const ids of arrays){const typed=ids instanceof Uint32Array;for(let i=0;i<ids.length;i++){let t=ids[i];if(typed?t>=g.count:!Number.isInteger(t)||t<0||t>=g.count)throw Error('Auswahlindex außerhalb Modell');}work.set(ids,at);at+=ids.length;}
    work.sort();let n=0,last=-1;for(let i=0;i<work.length;i++){let t=work[i];if(t!==last){work[n++]=t;last=t;}}
    out=n===work.length?work:work.slice(0,n);
+  }else if(!mostlyRuns(arrays)){
+   // Scattered dense selections favor the original byte mask over per-run bit arithmetic.
+   const mask=new Uint8Array(g.count);let n=0;
+   for(const ids of arrays){const typed=ids instanceof Uint32Array;for(let i=0;i<ids.length;i++){const t=ids[i];if(typed?t>=g.count:!Number.isInteger(t)||t<0||t>=g.count)throw Error('Auswahlindex außerhalb Modell');if(!mask[t]){mask[t]=1;n++;}}}
+   out=new Uint32Array(n);let j=0;for(let t=0;t<mask.length;t++)if(mask[t])out[j++]=t;
   }else{
    // Set contiguous ID runs a word at a time; sparse isolated bits also work.
    const mask=new Uint32Array(Math.ceil(g.count/32));
@@ -79,5 +89,5 @@ function palette(chunks,original=false,limit=1024){
 }
 function mergePalette(current,original){return [...new Set([...current,...original])];}
 function exactSample(c,i){return (c[i*9]<<16)|(c[i*9+1]<<8)|c[i*9+2];}
-root.ViewerWorkflow2133={union,forEachChunk,forEachMask,palette,mergePalette,exactSample};
+root.ViewerWorkflow2133={union,mostlyRuns,forEachChunk,forEachMask,palette,mergePalette,exactSample};
 })(globalThis);
