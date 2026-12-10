@@ -169,3 +169,7 @@ Separate UI und Editor-Controller mit CSS-Einfachmodus und explizitem Expertenzu
 
 ## V2.13.2 Beta
 `MeshPolygonHoles2132` erhält exakte Randkanten und Farbcallback aus der Reparaturanalyse; berechnet 2D-Projektion, Ear-Clipping und begrenzte lokale Konfliktprüfung. `MeshRepair2132` führt Polygonvorschläge separat, verwendet die bestehende Kopie und Lochmarkierung, liefert `polygonFilled`. Editor erfordert Opt-in und aktuellen Analysezustand, zählt Polygonlöcher als eine Stelle pro Patch; bestehende sichere Übernahme/Undo unverändert. Vorherige Reparaturmodule bleiben im Repository. Keine Änderung der Formauswahl, Farbwerkzeuge oder Projektdateispezifikation.
+
+
+## V2.13.3 Beta
+`MeshRepair2133.analyze` klassifiziert die Kante beim ersten gültigen Face. Über vorhandene Vertex-CSR-Inzidenzen wird die kürzere Liste durchsucht; Folgefaces mit früherem gültigem Nachbarface werden übersprungen. `scanVisits` dokumentiert die algorithmische Arbeit. Keine Änderung der Reparaturplanstruktur außer Zusatzfeld, keine Änderung der Topologie, Kopier-, Sicherungs- oder Farbfunktionen. Alte Version bleibt im Repository.
