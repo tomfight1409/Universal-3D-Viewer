@@ -86,3 +86,7 @@ Automatisches Färben: nacheinander angetippte geometrische Formkandidaten addie
 
 ## Reparaturmarkierungen nach erfolgreicher Übernahme
 V2.12.3: Nach erfolgreich lokal gesichertem und geladenem repariertem Modell Entwicklerdetails schließen und SVG-Markierungen sofort entfernen. Positionsdaten für „Stellen zeigen“ in der Sitzung behalten. Bei fehlgeschlagener Reparatur geplante Stellen anzeigen; nach erfolgreichem Rückladen die vorherigen Markierungen wiederherstellen. Keine Geometrie-/Farbänderung durch Anzeige.
+
+
+## Direkter Detailpinsel im einfachen Menü (V2.12.4)
+Vier direkt erreichbare Farbwerkzeuge: Pinsel, Detailpinsel, Radierer und Automatisch. Normaler Pinsel wählt stets stroke, Detailpinsel stets detail. Nur aktives Werkzeug markiert; bestehende Busy-/Auswahlsperren und Expertenoptionen bleiben erhalten. Zweispaltige Anordnung für mobile Bedienung.
