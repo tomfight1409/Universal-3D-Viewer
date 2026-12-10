@@ -141,3 +141,7 @@ Separate UI und Editor-Controller mit CSS-Einfachmodus und explizitem Expertenzu
 
 ## V2.12.5 Beta
 `meshsplitter-original-v2125.js` kompiliert 17 geprüfte Originalmodule 1d01328. `meshsplitter-hybrid-v2125.js` verwaltet wahlweise Original- oder kompakten Analysezustand; Teilnetzextraktion aus streng orientierter Indexnachbarschaft, Face-ID-Rückabbildung und Oversized-Memo. `mesh-shape-v2125.js` ist kompakte V2.11-Ableitung mit Original-areaZeroIndex und feinerer Zwischenleiter; Original-Quellbundle bleibt unverändert. `mesh-shape-worker-v2125.js` kopiert Antworten und trennt maskierte Requests vom Cache; `smart-area-v2125-client.js` kapselt Ressourcengrenze, Abbruch und Rückfall auf vorherigen Client. Experte → Auswahlkern zeigt tatsächlichen Pfad. RGB-unabhängige Geometrie, bestehende GPU-Picks/Mehrfachauswahl/Commit-/Undo-/Backup-Pfade. Details in Docs/MeshSplitterTransfer.md.
+
+
+## V2.12.6 Beta
+`mesh-boundary-rank-v2126.js` bewertet ausschließlich die Startposition in vorhandenen Kandidatenlisten anhand längengewichteter konkaver Originalkanten und physischer Flächengröße; `meshsplitter-hybrid-v2126.js` ruft den Rangkorrektor auf unmaskierten Original-/kompakten Kandidaten auf, ohne Face-IDs zu ändern. Worker `mesh-shape-worker-v2126.js` trennt Cache nach `preferBoundary`, Client `smart-area-v2126-client.js` überträgt den Modus. Expertenauswahl `original` reproduziert V2.12.5 ohne neue Rangkorrektur, `legacy` erhält V2.11. Farbspeicherung, Geometrie und Reparatur bleiben unverändert.
