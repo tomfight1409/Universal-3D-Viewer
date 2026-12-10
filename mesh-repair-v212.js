@@ -45,9 +45,13 @@ function copyRows(items,opts,C){
  const rows=[];let removed=0,filled=0;
  for(const {group,top,plan} of items){
   for(const ch of group.chunks){
-   const push=(a,b)=>{if(b>a)rows.push({p:ch.p.subarray(a*9,b*9),c:ch.c.subarray(a*9,b*9),original:ch.original.subarray(a*9,b*9),part:group.part,label:group.label});};
-   if(!opts.degenerate){push(0,ch.n);continue;}
-   let start=0;for(let i=0;i<ch.n;i++)if(plan.skip[ch.local+i]){push(start,i);start=i+1;removed++;}push(start,ch.n);
+   let drop=0;if(opts.degenerate)for(let i=0;i<ch.n;i++)drop+=plan.skip[ch.local+i]?1:0;
+   removed+=drop;if(drop===ch.n)continue;
+   if(!drop){rows.push({p:ch.p,c:ch.c,original:ch.original,part:group.part,label:group.label});continue;}
+   // One compact owned buffer per changed block, not thousands of views into shared backing buffers.
+   const p=new Float32Array((ch.n-drop)*9),c=new Uint8Array(p.length),original=new Uint8Array(p.length);
+   let at=0;for(let i=0;i<ch.n;i++)if(!plan.skip[ch.local+i]){let j=i*9;p.set(ch.p.subarray(j,j+9),at);c.set(ch.c.subarray(j,j+9),at);original.set(ch.original.subarray(j,j+9),at);at+=9;}
+   rows.push({p,c,original,part:group.part,label:group.label});
   }
   if(opts.holes&&plan.holes.length){
    const p=new Float32Array(plan.holes.length*9),c=new Uint8Array(p.length),original=new Uint8Array(p.length);
@@ -59,5 +63,41 @@ function copyRows(items,opts,C){
  if(!triangles||triangles>16777214)throw Error('Keine gültige Projektgröße nach Reparatur.');
  return {rows,removed,filled,triangles};
 }
-root.MeshRepair212={analyze,copyRows};
+function collectMarks(items,opts,origin,span,C){
+ const bins=new Map(),cell=Math.max(span/32,1e-12);let total=0;
+ function add(pt,kind){if(!pt.every(Number.isFinite))return;let key=pt.map((v,i)=>Math.floor((v-origin[i])/cell)).join(','),b=bins.get(key);
+  if(!b){b={sum:[0,0,0],lo:pt.slice(),hi:pt.slice(),removed:0,holes:0,count:0};bins.set(key,b);}
+  b.count++;b[kind]++;total++;for(let i=0;i<3;i++){b.sum[i]+=pt[i];b.lo[i]=Math.min(b.lo[i],pt[i]);b.hi[i]=Math.max(b.hi[i],pt[i]);}
+ }
+ for(const {top,plan} of items){
+  if(opts.degenerate)for(let t=0;t<plan.skip.length;t++)if(plan.skip[t])add(C.centroid(top,t),'removed');
+  if(opts.holes)for(const h of plan.holes){const q=[0,0,0];for(const v of h.vertices)for(let j=0;j<3;j++)q[j]+=top.xyz[v*3+j]/3;add(q,'holes');}
+ }
+ return {total,bins:[...bins.values()].map(b=>({...b,pt:b.sum.map(v=>v/b.count)}))};
+}
+function screenMarks(marks,project,w,h){
+ const cells=new Map(),step=Math.max(48,Math.sqrt(w*h/160));
+ for(const b of marks?.bins||[]){
+  const p=project(b.pt);if(!p)continue;
+  const corners=[];if(b.count>1)for(let mask=0;mask<8;mask++){const c=project(b.lo.map((v,i)=>mask&(1<<i)?b.hi[i]:v));if(c)corners.push(c);}
+  const xs=[p[0],...corners.map(v=>v[0])],ys=[p[1],...corners.map(v=>v[1])],loX=Math.min(...xs),hiX=Math.max(...xs),loY=Math.min(...ys),hiY=Math.max(...ys);
+  if(hiX<0||loX>w||hiY<0||loY>h)continue;
+  const x=Math.max(0,Math.min(w-1,p[0])),y=Math.max(0,Math.min(h-1,p[1])),key=Math.floor(x/step)+','+Math.floor(y/step);
+  let c=cells.get(key);if(!c){c={sx:0,sy:0,count:0,removed:0,holes:0,loX:w,loY:h,hiX:0,hiY:0};cells.set(key,c);}
+  c.sx+=x*b.count;c.sy+=y*b.count;c.count+=b.count;c.removed+=b.removed;c.holes+=b.holes;c.loX=Math.min(c.loX,Math.max(0,loX));c.loY=Math.min(c.loY,Math.max(0,loY));c.hiX=Math.max(c.hiX,Math.min(w,hiX));c.hiY=Math.max(c.hiY,Math.min(h,hiY));
+ }
+ return [...cells.values()].map(c=>({...c,x:c.sx/c.count,y:c.sy/c.count}));
+}
+function projectData(meta,rows){
+ let count=0,palette=new Set();
+ if(!rows.length||rows.length!==meta.count)throw Error('Projektblöcke fehlen.');
+ for(const r of rows){
+  if(!(r.p instanceof Float32Array)||!(r.c instanceof Uint8Array)||!(r.original instanceof Uint8Array)||!r.p.length||r.p.length%9||r.c.length!==r.p.length||r.original.length!==r.p.length||!Number.isSafeInteger(r.part)||r.part<0||typeof r.label!=='string')throw Error('Ungültiger Reparaturblock.');
+  count+=r.p.length/9;for(const x of r.p)if(!Number.isFinite(x))throw Error('Ungültige Koordinate.');
+  for(let i=0;i<r.c.length&&palette.size<32;i+=3)palette.add(r.c[i]+','+r.c[i+1]+','+r.c[i+2]);
+ }
+ if(count!==meta.triangles||!count||count>16777214)throw Error('Reparatur-Dreiecksanzahl stimmt nicht.');
+ return {chunks:rows,palette:[...palette],units:meta.units,warn:meta.warn||[],projectMeta:meta,restoredLocal:true};
+}
+root.MeshRepair212={analyze,copyRows,collectMarks,screenMarks,projectData};
 })(globalThis);
