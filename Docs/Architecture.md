@@ -89,3 +89,7 @@ Kamera nutzt vollständige Fokus-Translation in X/Y/Z. `orbitSurfaceDepth` liest
 
 ## V2.11.6 Beta
 `mesh-shape-v211.js` ergänzt geometrische Kandidaten im Worker über `refineBoundary` (bounded complement-component flood, exact manifold edge adjacency, signed angles, area/perimeter support). Originalkandidaten bleiben verfügbar; kleine Ergänzung kann Startvorschau werden; breite Ergänzung ist explizite Stufe. Existing worker cache and masked-selection isolation remain unchanged. No RGB or geometry mutation.
+
+
+## V2.11.7 Beta
+`stroke-brush-v2117.js` sammelt sichtbare Face-ID-Kandidaten je Pinselabdruck, verbindet sie über das gesamte Strichgebiet und ergänzt optional kleinste vollständig umschlossene Farblücken. `strokeGraphData` behält nur Kantennachbarschaft und Flächeninhalt für eine Objektgruppe. Grenzen, Locks, Sichtbeweis und Undo bleiben im bestehenden Editor-Commit. Kein Ersatz der stabilen Pinseldatei.
