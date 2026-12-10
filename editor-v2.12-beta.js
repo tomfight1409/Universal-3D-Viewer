@@ -67,7 +67,7 @@ async function startBackup(){
  finally{
   s.saving=false;
   if(backup===s){
-   backupUI();
+   backupUI();repairUI();
    if(success){refreshBackupList(s.id);if(s.saved!==s.revision)startBackup();}
   }
  }
@@ -686,7 +686,7 @@ async function ensureRepairBackup(){
  const s=backup;
  if(!s.initialized||s.saved!==s.revision)await startBackup();
  if(backup!==s||!s.initialized||s.saving||s.saved!==s.revision)throw Error('Sicherung des aktuellen Stands fehlgeschlagen. '+(s.error||'Bitte erneut sichern.'));
- const meta=backupMeta(s),rows=chunks.map((c,i)=>backupRow(c,i,false));
+ const meta={...backupMeta(s),updated:s.at},rows=chunks.map((c,i)=>backupRow(c,i,false));
  return {id:s.id,data:MR.projectData(meta,rows),camera:repairCamera()};
 }
 function repairReplace(r,camera,adopt){
@@ -750,7 +750,7 @@ function drawRepairMarks(){
   const rx=c.count===1?8:Math.max(13,Math.min(50,(c.hiX-c.loX)/2+8)),ry=c.count===1?8:Math.max(13,Math.min(50,(c.hiY-c.loY)/2+8));
   const group=create('g',{}),ellipse=create('ellipse',{cx:c.x,cy:c.y,rx,ry,fill:color,'fill-opacity':'.12',stroke:color,'stroke-width':'2','stroke-dasharray':c.count>1?'4 3':'none'});
   group.append(ellipse,create('title',{},c.count+' Stellen · '+c.removed+' flächenlose Dreiecke · '+c.holes+' Löcher'));
-  if(c.count>1){let label=c.count.toLocaleString('de-DE'),x=Math.max(16,Math.min(w-16,c.x)),y=Math.max(13,Math.min(h-6,c.y));group.append(create('text',{x,y,'text-anchor':'middle','dominant-baseline':'middle',fill:color,'font-size':'12'},label));}
+  if(c.count>1){let label=c.count.toLocaleString('de-DE')+(c.removed&&c.holes?'':c.removed?' D':' L'),x=Math.max(16,Math.min(w-16,c.x)),y=Math.max(13,Math.min(h-6,c.y));group.append(create('text',{x,y,'text-anchor':'middle','dominant-baseline':'middle',fill:color,'font-size':'12'},label));}
   svg.append(group);
  }
 }
