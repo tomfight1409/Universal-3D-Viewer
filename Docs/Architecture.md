@@ -101,3 +101,7 @@ Kamera nutzt vollständige Fokus-Translation in X/Y/Z. `orbitSurfaceDepth` liest
 
 ## V2.11.9 Beta
 `export-repair-v2119.js` filtert wiederholte Indizes und zugehörige RGB-Tripel in einer Exportkopie. Unbetroffene Gruppen und gültige Farbsegmente bleiben unverändert; Export nutzt bestehendes Safe3MF. `export-recovery-v2119.js` ist ein isoliertes, nur manuell gestartetes Alt-Tab-Rettungsskript, kein normaler Anwendungsbestandteil.
+
+
+## V2.11.10 Beta
+`export-policy-v21110.js` trennt Geometriewarnung und Export: unverändert standardmäßig, optional flächenlose Dreiecke nur in Exportkopie entfernen, bei Reparaturfehler unverändert sichern. Der bestehende 3MF-Schreiber bleibt unverändert. Erzwungener Bambu-Modus fällt ausschließlich bei Format-Inkompatibilität auf Standard-3MF zurück. Andere technische Fehler werden ehrlich gemeldet; keine falsche Erfolgsmeldung. Importhinweise nicht blockierend. Persistente Sicherung bleibt eine eigene noch offene Phase.
