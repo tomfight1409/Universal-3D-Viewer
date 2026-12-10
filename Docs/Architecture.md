@@ -93,3 +93,7 @@ Kamera nutzt vollständige Fokus-Translation in X/Y/Z. `orbitSurfaceDepth` liest
 
 ## V2.11.7 Beta
 `stroke-brush-v2117.js` sammelt sichtbare Face-ID-Kandidaten je Pinselabdruck, verbindet sie über das gesamte Strichgebiet und ergänzt optional kleinste vollständig umschlossene Farblücken. `strokeGraphData` behält nur Kantennachbarschaft und Flächeninhalt für eine Objektgruppe. Grenzen, Locks, Sichtbeweis und Undo bleiben im bestehenden Editor-Commit. Kein Ersatz der stabilen Pinseldatei.
+
+
+## V2.11.8 Beta
+`applyWithResidual` vereinigt einfarbige Flächenübernahmen mit `SmartResidual.find`, begrenzt Ergänzungen über Gruppen, Kanten, Schutz, Sichtbeweis und ggf. Pinselradius. Der Farbcommit bleibt einmalig im bestehenden Undo-Modell. `captureStrokeAt` nutzt temporäre Pickauflösung unter `strokeSampleScale`-Grenzen, normaler Render wird in finally wiederhergestellt.
