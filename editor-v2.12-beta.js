@@ -811,7 +811,7 @@ function setExpert(v){expertMode=!!v;document.body.classList.toggle('simple-mode
 function simpleUI(){
  if(!expertMode&&expertRequired())setExpert(true);
  const mode=$('paintMode').value,off=busy||!enabled||!tri||!!stroke||!!autoProposal||!!photoProposal||geoEnabled;
- for(const [id,on] of [['simpleBrush',mode==='stroke'||mode==='detail'],['simpleErase',mode==='eraser'],['simpleSmart',mode==='smart']]){$(id).disabled=off;$(id).setAttribute('aria-pressed',String(on));}
+ for(const [id,on] of [['simpleBrush',mode==='stroke'],['simpleDetailBrush',mode==='detail'],['simpleErase',mode==='eraser'],['simpleSmart',mode==='smart']]){$(id).disabled=off;$(id).setAttribute('aria-pressed',String(on));}
  $('paintPanel').classList.toggle('simple-eraser',mode==='eraser');$('simpleDetail').checked=mode==='detail';
  $('simpleDetail').disabled=off||!['stroke','detail'].includes(mode);
  $('simpleExport').disabled=busy||!tri||!!stroke||!!autoProposal||!!photoProposal||geoPending();
@@ -822,7 +822,8 @@ function chooseSimple(mode){
  $('paintMode').value=mode;$('strokeAction').value='draw';$('paintMode').onchange();
 }
 $('expertToggle').onclick=()=>{if(expertMode&&expertRequired()){status3('Aktive Expertenfunktion zuerst beenden (z. B. Schnitt, Auswahl oder Filter).');return;}setExpert(!expertMode);ui();};
-$('simpleBrush').onclick=()=>chooseSimple($('simpleDetail').checked?'detail':'stroke');
+$('simpleBrush').onclick=()=>chooseSimple('stroke');
+$('simpleDetailBrush').onclick=()=>chooseSimple('detail');
 $('simpleErase').onclick=()=>chooseSimple('eraser');$('simpleSmart').onclick=()=>chooseSimple('smart');
 $('simpleDetail').onchange=()=>chooseSimple($('simpleDetail').checked?'detail':'stroke');
 $('simpleExport').onclick=()=>{if($('simpleExport').disabled)return;if(!enabled)toggle();if(enabled){$('exportPanel').open=true;dockOpen('exportPanel');}};
