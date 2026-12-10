@@ -94,3 +94,7 @@ Geometrischer Originalkern aus Transfer 1d01328 kompiliert, Hybridworker mit Ori
 
 ## V2.12.6 – kantentreue Startauswahl
 Konservative Bewertung der Originalkanten bereits vorhandener Formkandidaten integriert. Neue Startstufe in 3/30 übergebenen Referenzpunkten besser, 27 gleich; ursprüngliche V2.12.5-Startlogik als Expertenschalter. Nächste Schritte: reale Trike-Prüfung, gezielte Formgrenzen bei weichen Übergängen und lokale Randvervollständigung; SDF/ROI und konforme lokale Dreiecksunterteilung bleiben separate Aufgaben.
+
+
+## V2.12.7 – lokale geometrische Auswahlrandglättung
+Optionale, begrenzte Randkorrektur als zusätzliche Vorschauvariante integriert. Sie entfernt einzelne Auswahlausläufer oder ergänzt Einbuchtungen auf ausreichend glatter Geometrie, ohne Modell oder Startauswahl zu ändern. Auf 30 bekannten Referenzpunkten keine Variante erzeugt; gezielt ausgefranste ebene Testmaske korrigiert. Nächste Priorität: reale Trike-Abnahme, geometrische Form-/Dickenanalyse (SDF) für weiche Übergänge, anschließend konforme lokale Dreiecksunterteilung; Reparatur von Rissen und Oberflächen getrennt.
