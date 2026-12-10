@@ -34,3 +34,7 @@ Beta- und stabile Hauptversion getrennt halten, bis tatsächlicher Geräte-/Mode
 
 ## Mehrfinger-Navigation
 Zwei Touch-Kontakte auf dem Viewer haben Vorrang vor Pinsel und Radierer, unabhängig von Modelltreffern. Ein laufender Strich wird ohne Farbcommit verworfen; bereits erfasste Kontakte werden mit ihren aktuellen Koordinaten an die Kamerasteuerung übergeben. Bis alle Kontakte losgelassen sind, beginnt kein neuer Farbstrich. Hintergrundnavigation bleibt unverändert. Dritter Kontakt darf keine ungewollte Einfingerrotation auslösen. Pointercancel und lostpointercapture müssen Eingabezustände freigeben. Türkise Formauswahl bei Navigation erhalten.
+
+
+## Dateidialog und Touch-Trefflächen
+Datei-Eingabefelder sind vollständig aus Layout und Hit-Testing entfernt (`hidden`, `display:none`, `pointer-events:none`). Jede Dateiauswahl hat genau einen sichtbaren nativen Button; nur dessen synchroner Click ruft das zugehörige Input auf. Keine transparenten Datei-Inputs oder umschließenden Labels über Werkzeugen, keine globalen Touch-/Click-Weiterleitungen. Deaktivierungszustand sichtbar am Button spiegeln. Mobile Toolbar und Werkzeug-Dock müssen unabhängig scrollbar bleiben; prüfen, dass alle benachbarten Buttons ihren eigenen Trefferbereich behalten.
