@@ -665,13 +665,13 @@ async function repairPrepare(){
  }catch(err){$('repairStatus').textContent='Kopie fehlgeschlagen: '+err.message;}
  finally{busy=false;ui();}
 }
-$('repairOpen').onclick=()=>{$('repairPanel').open=true;dockOpen('repairPanel');};
+$('repairOpen').onclick=()=>{if(busy||stroke)return;if(enabled&&!geoEnabled&&!autoProposal&&!photoProposal)toggle();$('repairPanel').open=true;dockOpen('repairPanel');};
 $('repairAnalyze').onclick=repairAnalyze;$('repairPrepare').onclick=repairPrepare;
 for(const id of ['repairDegenerate','repairHoles'])$(id).onchange=repairUI;
 $('repairShare').onclick=()=>{const f=repairFile;if(!f)return;try{navigator.share({files:[new File([f.blob],f.name,{type:'application/octet-stream'})]}).catch(e=>{if(e.name!=='AbortError')$('repairStatus').textContent='Teilen fehlgeschlagen: '+e.message;});}catch(e){$('repairStatus').textContent=e.message;}};
 
 let expertMode=false;
-function expertRequired(){return geoEnabled||sectionPicking||clipAxis>=0||visibilityScope()||measureMode||!!autoProposal||!!photoProposal||!['stroke','detail','eraser','smart'].includes($('paintMode').value);}
+function expertRequired(){return geoEnabled||sectionPicking||clipAxis>=0||visibilityScope()||measureMode||!!autoProposal||!!photoProposal||(strokeMode()&&$('strokeAction').value==='navigate')||!['stroke','detail','eraser','smart'].includes($('paintMode').value);}
 function setExpert(v){expertMode=!!v;document.body.classList.toggle('simple-mode',!expertMode);$('expertToggle').setAttribute('aria-pressed',String(expertMode));$('expertToggle').textContent=expertMode?'Einfach':'Experte';}
 function simpleUI(){
  if(!expertMode&&expertRequired())setExpert(true);
