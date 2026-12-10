@@ -129,3 +129,7 @@ Separate UI und Editor-Controller mit CSS-Einfachmodus und explizitem Expertenzu
 
 ## V2.12.2 Beta
 `ViewerWorkflow2122.union` vereinigt sortierte Kandidaten-IDs pro Objektgruppe über kompakte Byte-Masken. `smartPinned` speichert frühere gewählte Kandidaten, `smartResult` die aktuelle Stufenliste, `smartCombined` die gemeinsame Vorschau/Commit-Menge. Nur expliziter Einfärbeauftrag übernimmt RGB-Änderungen über vorhandene Auswahl-/Undo-/Sicherungslogik. `palette` liest tatsächliche Vertex-RGB-Bytes (begrenzte Zahl unterschiedlicher Werte), `mergePalette` hält aktuelle/originale Werte verfügbar. Farbauswahl über bestehendes `paintColor`-Feld; keine geometrische Inferenz aus Palette. Reparaturmarker bleiben separate SVG-Überlagerung; Analyse öffnet Details bei Stellen, `repairShowMarks` setzt `fit`, kontrastreiche Einzel-/Clusterzeichen. Lokale Datenbank, Projektformat, Reparaturkern und Geometrieauswahl unverändert.
+
+
+## V2.12.3 Beta
+`repairPrepare` schließt die Entwicklerdetails und leert das SVG erst nach erfolgreicher Übernahme. `repairMarks` bleibt als Sitzungsdiagnose für `repairShowMarks` erhalten. Bei Fehler nach erfolgreichem Rollback werden vorherige Positionsdaten wieder eingesetzt.
