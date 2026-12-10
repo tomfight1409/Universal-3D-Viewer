@@ -5,7 +5,7 @@ function makeWorker(){
   const worker=new Worker(`
     const {parentPort,workerData}=require("node:worker_threads"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
     globalThis.self=globalThis;
-    globalThis.importScripts=(...names)=>names.forEach(n=>vm.runInThisContext(fs.readFileSync(path.join(workerData,n),"utf8"),{filename:n}));
+    globalThis.importScripts=(...names)=>names.forEach(n=>vm.runInThisContext(fs.readFileSync(path.join(workerData,n.split("?")[0]),"utf8"),{filename:n}));
     globalThis.postMessage=data=>parentPort.postMessage(data);
     importScripts("./surface-worker-v214.js");
     parentPort.on("message",data=>self.onmessage({data}));`,

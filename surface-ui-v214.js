@@ -8,8 +8,25 @@ const count=n=>n.toLocaleString('de-DE'), number=id=>{
   return value;
 };
 let selection=new Map(), zoneMaps=new Map(), reports=[], proposal=null, gesture=null, marking=false;
+let previewFailed=false;
 let display=new Map(), compared=false, activeJob=null, serial=0, worker=null, workerGroup=null, pending=null;
-function status(message){el('Status').textContent=message;host.announce(message);}
+function status(message,state=''){
+  el('Status').dataset.state=state;
+  el('Status').textContent=message;
+  host.announce(message);
+  if(state==='ready'||state==='error')revealPreviewResult(state==='ready');
+}
+function revealPreviewResult(ready){
+  const dock=document.getElementById('dockScroll'),view=dock.getBoundingClientRect();
+  const button=el('Preview').getBoundingClientRect();
+  if(!view.height||button.bottom<=view.top||button.top>=view.bottom)return;
+  const note=el('Status').getBoundingClientRect();
+  const end=ready?el('Apply').getBoundingClientRect().bottom:note.bottom;
+  // Keep the result and its next action in the tool viewport. For a long
+  // multi-object report reveal its beginning and leave the rest scrollable.
+  const shift=Math.min(end-view.bottom+4,note.top-view.top);
+  if(shift>0)dock.scrollTop+=shift;
+}
 function dropWorker(){
   worker?.terminate();worker=null;workerGroup=null;
   if(pending){pending.reject(Error('Berechnung abgebrochen.'));pending=null;}
@@ -23,7 +40,7 @@ function request(type,payload){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r2');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -69,20 +86,24 @@ function tally(){let n=0;for(const ids of selection.values())n+=ids.length;retur
 function refresh(){
   const unavailable=!host.triangles||!!host.restriction()||host.locked||!!activeJob, n=tally();
   for(const id of ['Select','Analyze'])el(id).disabled=unavailable;
-  el('Preview').disabled=unavailable||!n;el('Apply').disabled=unavailable||!proposal;
+  const preparing=activeJob?.kind==='preview';
+  el('Preview').disabled=unavailable||!n;
+  el('Preview').textContent=preparing?'Wird berechnet …':previewFailed?'Vorschau erneut versuchen':'Vorschau';
+  el('Preview').setAttribute('aria-busy',String(preparing));
+  el('Apply').disabled=unavailable||!proposal;
   el('Discard').disabled=unavailable||(!proposal&&!n&&!reports.length);
   el('Compare').disabled=unavailable||!proposal;
   el('Compare').textContent=compared?'Nachher anzeigen':'Vorher anzeigen';
   el('Clear').disabled=unavailable||!n;
   el('Select').textContent=marking?'Navigieren':'Bereich markieren';
   el('Select').setAttribute('aria-pressed',String(marking));
-  el('Cancel').hidden=!activeJob||activeJob.commit;
+  el('Cancel').hidden=!activeJob||activeJob.kind==='commit';
   for(const field of el('Controls').querySelectorAll('input,select'))field.disabled=!!activeJob||host.locked;
   el('Subtract').disabled=unavailable;
-  el('Count').textContent=count(n)+' Dreiecke ausgewählt'+(n?' · innen türkis, Übergang blau, Rand gelb':'');
+  el('Count').textContent=count(n)+' Dreiecke ausgewählt'+(n?' · innen türkis, Übergang blau, fixierter Rand gelb':'');
 }
 function invalidate(){
-  proposal=null;compared=false;clearDisplay();
+  previewFailed=false;proposal=null;compared=false;clearDisplay();
   if(reports.length){reports=[];el('Report').replaceChildren();}
   refresh();
 }
@@ -101,13 +122,24 @@ function scopeChanged(){
 function check(token){
   if(!token||token.cancelled||activeJob!==token||token.epoch!==host.epoch||host.restriction())throw Error('Bearbeitung abgebrochen oder Modellstand geändert.');
 }
-async function run(action,commit=false){
+async function run(action,kind){
   if(activeJob||host.locked||host.restriction()||!host.triangles){status(host.restriction()||'Modell oder Werkzeug noch nicht bereit.');return;}
-  const token={epoch:host.epoch,commit};activeJob=token;host.setBusy(true);
-  try{await host.readback();check(token);await action(token);}
+  const token={epoch:host.epoch,kind};activeJob=token;
+  if(kind==='preview'){
+    previewFailed=false;proposal=null;
+    status('Vorschau für '+count(tally())+' ausgewählte Dreiecke wird berechnet …','working');
+  }
+  host.setBusy(true);
+  try{
+    if(kind==='preview')await host.next();
+    check(token);await host.readback();check(token);await action(token);
+  }
   catch(e){
-    if(token.epoch===host.epoch&&!proposal&&!host.restriction())try{markers();}catch(_){clearDisplay();}
-    status(e.message);
+    if(token.epoch!==host.epoch)return;
+    const failed=kind==='preview'&&!token.cancelled;
+    if(failed)previewFailed=true;
+    status(failed?'Keine Vorschau. '+e.message:e.message,failed?'error':'');
+    if(!proposal&&!host.restriction())try{markers();}catch(_){clearDisplay();}
   }
   finally{activeJob=null;host.setBusy(false);refresh();}
 }
@@ -116,9 +148,12 @@ function settings(){
     sensitivity:number('Detection')/100,wallLimit:number('WallLimit'),edgeProtection:el('Edge').checked,
     formProtection:el('Form').checked,colorProtection:el('Color').checked,wallProtection:el('Wall').checked};
 }
-function optionsChanged(){if(!proposal)return;invalidate();try{markers();}catch(e){status(e.message);}status('Einstellung geändert. Vorschau erneut berechnen.');}
+function optionsChanged(){if(!proposal&&!previewFailed)return;invalidate();try{markers();}catch(e){status(e.message);}status('Einstellung geändert. Vorschau erneut berechnen.');}
 el('Tool').addEventListener('change',()=>{if(el('Tool').value==='tube-band')el('Mode').value='strip';});
-for(const id of ['Tool','Strength','Shift','Size','Detection','WallLimit','Edge','Form','Color','Wall'])el(id).addEventListener('input',optionsChanged);
+for(const id of ['Tool','Strength','Shift','Size','Detection','WallLimit','Edge','Form','Color','Wall']){
+  el(id).addEventListener('input',optionsChanged);
+  el(id).addEventListener('change',optionsChanged);
+}
 el('Select').onclick=()=>{
   if(!marking){
     host.prepareInput();if(proposal){invalidate();markers();}
@@ -130,7 +165,7 @@ el('Select').onclick=()=>{
 };
 el('Subtract').onclick=()=>{const b=el('Subtract');b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));};
 el('Clear').onclick=el('Discard').onclick=()=>{clearMarks();dropWorker();status('Lokale Vorschau und Auswahl verworfen.');};
-el('Cancel').onclick=()=>{if(activeJob&&!activeJob.commit){activeJob.cancelled=true;dropWorker();status('Berechnung abgebrochen.');}};
+el('Cancel').onclick=()=>{if(activeJob&&activeJob.kind!=='commit'){activeJob.cancelled=true;dropWorker();status('Berechnung abgebrochen.');}};
 el('Compare').onclick=()=>{compared=!compared;host.redraw();refresh();};
 async function selectedStroke(s,token){
   if(s.view!==host.strokeViewKey())throw Error('Ansicht während der Auswahl geändert.');
@@ -239,14 +274,14 @@ function reportView(){
   }
 }
 el('Analyze').onclick=()=>run(async token=>{
-  proposal=null;compared=false;clearDisplay();const nextReports=[];
+  previewFailed=false;proposal=null;compared=false;clearDisplay();const nextReports=[];
   for(const g of selection.size?selection.keys():host.groups){
     await groupWorker(g,token);
     const r=await request('analyze',{faces:selection.get(g),options:{sensitivity:number('Detection')/100,wallLimit:number('WallLimit')}});
     check(token);for(const k of r.kinds)k.show=!!k.count;
     nextReports.push({...r,g});
   }
-  reports=nextReports;reportView();markers();status('Analyse abgeschlossen. Farbige Hinweise einzeln ein- oder ausblenden.');
+  reports=nextReports;reportView();markers();status(tally()?'Analyse abgeschlossen. Für die markierten Dreiecke jetzt „Vorschau“ wählen.':'Analyse abgeschlossen. Für eine Reparatur zuerst einen Bereich markieren.');
 });
 function sweptBoxes(g,faces,fit){
   const boxes=[],idx=g.top.idx,xyz=g.top.xyz,move=new Map(),add=new Map();
@@ -275,8 +310,9 @@ el('Preview').onclick=()=>run(async token=>{
     const shift=fit.stats?.maxDisplacement||0;
     const changes=[];
     if(fit.vertices.length)changes.push(count(fit.vertices.length)+' Punkte verschoben');
+    if(shift)changes.push('max. '+host.formatDistance(shift));
+    if(fit.stats?.localFixedVertices)changes.push('Weitere Vertiefungen einzeln mit ihrem Rand markieren, sodass der Kraterboden türkis ist.');
     if(fit.patch)changes.push(count(fit.patch.replace?.length||0)+' Dreiecke ersetzt, '+count(fit.patch.parents.length)+' neu');
-    if(shift)changes.push('max. '+Number(shift.toPrecision(4))+' Modelleinheiten');
     if(Number.isFinite(fit.stats?.maxGaugeChange))changes.push('größte gemessene Querschnittsänderung '+(fit.stats.maxGaugeChange*100).toLocaleString('de-DE',{maximumFractionDigits:2})+' %');
     descriptions.push([g.label,fit.shape,...changes].join(' · '));
   }
@@ -292,8 +328,8 @@ el('Preview').onclick=()=>run(async token=>{
   }
   if(!rows.size)throw Error('Keine Änderung in der Auswahl.');
   check(token);showRows(rows);proposal={rows,epoch:token.epoch,revision:host.revision};
-  status('Vorschau · '+descriptions.join('\n')+'\nVorher und Nachher verwenden dieselbe Kamera und Beleuchtung.');
-});
+  status('Vorschau bereit. Mit „Vorher anzeigen“ vergleichen oder „Übernehmen“ wählen.\n'+descriptions.join('\n'),'ready');
+},'preview');
 el('Apply').onclick=()=>{
   const plan=proposal;if(!plan||plan.epoch!==host.epoch||plan.revision!==host.revision)return;
   run(async token=>{
@@ -301,7 +337,7 @@ el('Apply').onclick=()=>{
     const rows=host.chunks.map(c=>plan.rows.get(c)||{p:c.p,c:c.c,original:c.original,part:c.group.part,label:c.group.label}).filter(r=>r.p.length);
     await host.commit(rows,plan.epoch,plan.revision);
     status('Lokale Reparatur übernommen und gesichert. „Vor Reparatur zurück“ stellt den Ausgangsstand wieder her.');
-  },true);
+  },'commit');
 };
 // The preview is draw-only. Restore the source view before entering an editing tool.
 document.addEventListener('click',e=>{

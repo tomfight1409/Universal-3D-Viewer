@@ -6,11 +6,11 @@ const fs=require('node:fs/promises'),path=require('node:path');
 const http=require('node:http'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),bin=process.argv[2]||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function fixture(){
-  const lines=[],n=32;
+function fixture(n=32){
+  const lines=[];
   for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){
-    const z=-.6*Math.max(0,1-((i-16)**2+(j-16)**2)/16)**2;
-    lines.push('v '+[i,j,z,.24,.63,.35].join(' '));
+    const x=i*32/n,y=j*32/n,z=-.6*Math.max(0,1-((x-16)**2+(y-16)**2)/16)**2;
+    lines.push('v '+[x,y,z,.24,.63,.35].join(' '));
   }
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){
     const a=1+i*(n+1)+j,b=a+n+1;
@@ -132,6 +132,51 @@ async function main(){
       await wait("document.getElementById('repairStatus').textContent.includes('Vorher-Stand wiederhergestellt')");
       assert.deepEqual(await ev(gpuDigest),before);
       return {selected,original,after:after.faces,restored:true,marked,preview:note};
+    }
+    async function mobilePreviewFeedback(){
+      await send('Page.navigate',{url:'http://127.0.0.1:'+port+'/viewer-v214-beta.html'});
+      await wait('!!window.PaintEditor');
+      await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+      await send('Emulation.setTouchEmulationEnabled',{enabled:true});
+      const file=path.join(temp,'Pinsel-Krater.obj');
+      await fs.writeFile(file,fixture(128));
+      const doc=await send('DOM.getDocument'),input=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'#file'});
+      await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[file]});
+      await wait('tri===32768 && !worker');
+      await ev("$('repairOpen').click();document.querySelector('[data-view=top]').click();if(!orth)$('ortho').click();$('surfaceRadius').value=110;$('surfaceMode').value='brush';$('surfaceSelect').click()");
+      await wait("$('surfaceSelect').getAttribute('aria-pressed')==='true' && !$('surfaceSelect').disabled");
+      const tap=async pt=>{
+        await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pt]});
+        await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      };
+      await tap(await ev("(()=>{const b=canvas.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2};})()"));
+      await wait("!$('surfacePreview').disabled");
+      const chosen=await ev("$('surfaceCount').textContent"),n=parseInt(chosen.replaceAll('.',''));
+      assert(n>6000,chosen);
+      // A chosen interior patch has no open rim. Rejecting the hole tool must
+      // explain the outcome beside the tapped button and preserve its selection.
+      await ev("$('surfaceTool').value='hole';$('surfaceTool').dispatchEvent(new Event('input'))");
+      const tapButton=async id=>tap(await ev("(()=>{const el=$("+JSON.stringify(id)+");el.scrollIntoView({block:'center'});const b=el.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;if(document.elementFromPoint(x,y)!==el)throw Error('Taste verdeckt');return {x,y};})()"));
+      await tapButton('surfaceAnalyze');
+      await wait("$('surfaceStatus').textContent.includes('Analyse abgeschlossen')");
+      const startWatch=()=>ev("window.__started=false;$('surfacePreview').addEventListener('click',()=>{window.__started=$('surfacePreview').getAttribute('aria-busy')==='true'&&$('surfaceStatus').textContent.includes('wird berechnet');},{once:true})");
+      await startWatch();await tapButton('surfacePreview');
+      await wait("$('surfaceStatus').dataset.state==='error' && !$('surfacePreview').disabled");
+      assert(await ev("window.__started && $('surfaceApply').disabled && $('surfacePreview').textContent.includes('erneut')"));
+      assert.equal(await ev("$('surfaceCount').textContent"),chosen);
+      const visible=await ev("(()=>{const s=$('surfaceStatus').getBoundingClientRect(),d=$('dockScroll').getBoundingClientRect();return s.top>=d.top && s.bottom<=d.bottom && $('surfaceStatus').scrollHeight<=$('surfaceStatus').clientHeight+1;})()");
+      assert(visible,'Der vollständige Ablehnungsgrund soll nach dem Antippen im mobilen Dock sichtbar sein.');
+      const rejection=await ev("$('surfaceStatus').textContent");
+      await ev("$('surfaceTool').value='fill';$('surfaceTool').dispatchEvent(new Event('input'))");
+      await startWatch();await tapButton('surfacePreview');
+      await wait("$('surfaceStatus').dataset.state==='ready' && !$('surfaceApply').disabled",30000);
+      assert(await ev('window.__started'));assert.equal(await ev("$('surfaceCount').textContent"),chosen);
+      assert(await ev("(()=>{const d=$('dockScroll').getBoundingClientRect();return $('surfaceStatus').getBoundingClientRect().top>=d.top-1 && $('surfaceApply').getBoundingClientRect().bottom<=d.bottom+1;})()"),'Vorschautext und Übernehmen sollen nach dem Tippen zusammen im Werkzeugdock sichtbar sein.');
+      return {selected:n,rejection,preview:await ev("$('surfaceStatus').textContent")};
+    }
+    if(process.env.SURFACE_FEEDBACK_ONLY==='1'){
+      const mobile=await mobilePreviewFeedback();assert.deepEqual(errors,[]);
+      console.log(JSON.stringify(mobile,null,2));return;
     }
     if(process.env.SURFACE_TUBE_ONLY==='1'){
       const tube=await tubeStripAcceptance();assert.deepEqual(errors,[]);
@@ -294,9 +339,10 @@ async function main(){
     await send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
     await send('Emulation.clearDeviceMetricsOverride');
     const tube=await tubeStripAcceptance();
+    const mobileFeedback=await mobilePreviewFeedback();
     assert.deepEqual(errors,[]);
     const version=await send('Browser.getVersion');
-    console.log(JSON.stringify({browser:version.product,platform:process.platform,selection,preview,measure,restored,reconstructed,brushCount,restCount,imports,tube,simulatedSaveFailures:2,cacheAssets,layout},null,2));
+    console.log(JSON.stringify({browser:version.product,platform:process.platform,selection,preview,measure,restored,reconstructed,brushCount,restCount,imports,tube,mobileFeedback,simulatedSaveFailures:2,cacheAssets,layout},null,2));
   }catch(e){
     if(ev)try{responseText=await ev("['status','surfaceStatus','surfaceCount','repairStatus'].map(id=>document.getElementById(id)?.textContent).join(' | ')");}catch{}
     throw Error(e.message+' '+responseText);
