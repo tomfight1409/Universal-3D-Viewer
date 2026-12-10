@@ -9,19 +9,38 @@ function union(parts){
  const groups=new Map();
  for(const [g,arrays] of by){
   if(!Number.isSafeInteger(g.count)||g.count<=0||g.count>16777214)throw Error('Ungültige Modellgröße');
-  let sum=0,ordered=true;
-  for(const ids of arrays){sum+=ids.length;let prev=-1;for(let i=0;i<ids.length;i++){let t=ids[i];if(!Number.isInteger(t)||t<0||t>=g.count)throw Error('Auswahlindex außerhalb Modell');if(t<=prev)ordered=false;prev=t;}}
-  if(arrays.length===1&&ordered){groups.set(g,arrays[0]);total+=arrays[0].length;continue;}
+  let sum=0;for(const ids of arrays)sum+=ids.length;
+  if(arrays.length===1){
+   const ids=arrays[0],typed=ids instanceof Uint32Array;let prev=-1,ordered=true;
+   for(let i=0;i<ids.length;i++){let t=ids[i];if(typed?t>=g.count:!Number.isInteger(t)||t<0||t>=g.count)throw Error('Auswahlindex außerhalb Modell');if(t<=prev)ordered=false;prev=t;}
+   if(ordered){groups.set(g,ids);total+=ids.length;continue;}
+  }
   let out;
   if(sum<=g.count/16){
-   const work=new Uint32Array(sum);let at=0;for(const ids of arrays){work.set(ids,at);at+=ids.length;}work.sort();
-   let n=0,last=-1;for(let i=0;i<work.length;i++){let t=work[i];if(t!==last){work[n++]=t;last=t;}}
+   const work=new Uint32Array(sum);let at=0;
+   for(const ids of arrays){const typed=ids instanceof Uint32Array;for(let i=0;i<ids.length;i++){let t=ids[i];if(typed?t>=g.count:!Number.isInteger(t)||t<0||t>=g.count)throw Error('Auswahlindex außerhalb Modell');}work.set(ids,at);at+=ids.length;}
+   work.sort();let n=0,last=-1;for(let i=0;i<work.length;i++){let t=work[i];if(t!==last){work[n++]=t;last=t;}}
    out=n===work.length?work:work.slice(0,n);
   }else{
-   const mask=new Uint32Array(Math.ceil(g.count/32));let n=0;
-   for(const ids of arrays)for(const t of ids){const i=t>>>5,bit=1<<(t&31);if(!(mask[i]&bit)){mask[i]|=bit;n++;}}
+   // Set contiguous ID runs a word at a time; sparse isolated bits also work.
+   const mask=new Uint32Array(Math.ceil(g.count/32));
+   for(const ids of arrays){
+    const typed=ids instanceof Uint32Array;let i=0;
+    while(i<ids.length){
+     let a=ids[i++],b=a;if(typed?a>=g.count:!Number.isInteger(a)||a<0||a>=g.count)throw Error('Auswahlindex außerhalb Modell');
+     while(i<ids.length&&ids[i]===b+1){b++;i++;}
+     if(b>=g.count)throw Error('Auswahlindex außerhalb Modell');
+     let l=a>>>5,h=b>>>5,first=(0xffffffff<<(a&31))>>>0,last=0xffffffff>>>(31-(b&31));
+     if(l===h)mask[l]|=first&last;
+     else{mask[l]|=first;if(h>l+1)mask.fill(0xffffffff,l+1,h);mask[h]|=last;}
+    }
+   }
+   let n=0;for(let i=0;i<mask.length;i++){let x=mask[i];x=x-((x>>>1)&0x55555555);x=(x&0x33333333)+((x>>>2)&0x33333333);n+=Math.imul((x+(x>>>4))&0x0f0f0f0f,0x01010101)>>>24;}
    out=new Uint32Array(n);let j=0;
-   for(let i=0;i<mask.length;i++){let word=mask[i];while(word){let bit=word&-word;out[j++]=i*32+31-Math.clz32(bit);word=(word^bit)>>>0;}}
+   for(let i=0;i<mask.length;i++){
+    let word=mask[i];if(word===0xffffffff){let start=i*32;for(let k=0;k<32;k++)out[j++]=start+k;continue;}
+    while(word){let bit=word&-word;out[j++]=i*32+31-Math.clz32(bit);word=(word^bit)>>>0;}
+   }
   }
   groups.set(g,out);total+=out.length;
  }
