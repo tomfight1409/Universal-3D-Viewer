@@ -636,7 +636,7 @@ $('autoShowProtect').onclick=async()=>{if(busy)return;busy=true;ui();try{await r
 $('autoProtectMode').onchange=e=>{magPick='';sample=false;$('autoSeedMode').checked=false;autoStatus(e.target.value==='off'?'Normaler Farbeditor aktiv.':'Zu schützende Fläche antippen. Erneut antippen entfernt Schutz.');ui();};
 
 function status3(s){$('paintStatus').textContent=s;$('status').textContent=s;}
-const MR=window.MeshRepair2132,RF=window.MeshRefine2129;
+const MR=window.MeshRepair2133,RF=window.MeshRefine2129;
 let repairPlan=null,repairMarks=null,repairUndo=null,repairInfo='';
 function repairOptions(){return {degenerate:$('repairDegenerate').checked,holes:$('repairHoles').checked,cracks:$('repairCracks').checked,smooth:$('repairSmooth').checked,polygons:$('repairPolygons').checked};}
 function repairRestriction(){
