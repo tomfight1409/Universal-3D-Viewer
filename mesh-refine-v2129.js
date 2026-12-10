@@ -14,7 +14,7 @@ function children(v,m){
  if(count===2){const e=m.findIndex((x,i)=>x&&m[(i+1)%3]),a=v[e],b=v[(e+1)%3],c=v[(e+2)%3],x=m[e],y=m[(e+1)%3];return [[a,x,c],[x,y,c],[x,b,y]];}
  return [[v[0],m[0],m[2]],[m[0],v[1],m[1]],[m[2],m[1],v[2]],[m[0],m[1],m[2]]];
 }
-function exactMid(a,b){const p=a.map((x,i)=>(x+b[i])/2);return p.every(x=>Number.isFinite(x)&&Math.fround(x)===x)&&posKey(p)!==posKey(a)&&posKey(p)!==posKey(b)?p:null;}
+function exactMid(a,b){const p=a.map((x,i)=>(x+b[i])/2);return p.every((x,i)=>Number.isFinite(x)&&Math.fround(x)===x&&2*x-a[i]===b[i]&&2*x-b[i]===a[i])&&posKey(p)!==posKey(a)&&posKey(p)!==posKey(b)?p:null;}
 async function plan(group,g,ids,C,yieldFn=async()=>{}){
  if(!ids.length||ids.length>MAX_SELECTION)throw Error('Auswahl für lokale Netzverfeinerung zu groß oder leer.');
  await C.adjacency(g,yieldFn);
@@ -26,21 +26,21 @@ async function plan(group,g,ids,C,yieldFn=async()=>{}){
   const ok=!!ch&&flat(ch.c,(t-ch.local)*9)&&flat(ch.original,(t-ch.local)*9)&&Math.hypot(...normal(...v))>0;
   flatCache.set(t,ok);return ok;
  }
- function edge(t,e){
-  const a=ix[t*3+e],b=ix[t*3+(e+1)%3],k=key(a,b);if(edgeCache.has(k))return edgeCache.get(k);
+ function edge(t,e,borderOnly=false){
+  const a=ix[t*3+e],b=ix[t*3+(e+1)%3],k=key(a,b);if(!borderOnly&&edgeCache.has(k))return edgeCache.get(k);
   let r=null;
-  if(a!==b&&face(t)){
+  if(a!==b){
    let count=0,u=-1,rev=false;
    for(let j=offsets[a];j<offsets[a+1];j++){if(++work>5000000)throw Error('Kantennetz zu komplex. Kleinere Auswahl verwenden.');let s=inc[j];if(s===t)continue;let i=s*3;if(ix[i]!==b&&ix[i+1]!==b&&ix[i+2]!==b)continue;count++;u=s;for(let q=0;q<3;q++)if(ix[i+q]===b&&ix[i+(q+1)%3]===a)rev=true;if(count>1)break;}
-   if(count===1&&rev&&face(u)){
+   if(count===1&&rev&&(!borderOnly||!selected.has(u))&&face(t)&&face(u)){
     const c=ix[t*3+(e+2)%3];if(![ix[u*3],ix[u*3+1],ix[u*3+2]].includes(c))r={k,a,b,t,u};
    }
   }
-  edgeCache.set(k,r);return r;
+  if(!borderOnly)edgeCache.set(k,r);return r;
  }
  for(let i=0;i<ids.length;i++){const t=ids[i];
   if(!Number.isInteger(t)||t<0||t>=n)throw Error('Ungültiger Auswahlindex.');
-  for(let e=0;e<3;e++){const r=edge(t,e);if(!r)continue;const u=r.t===t?r.u:r.t;if(!selected.has(u)){border.add(t);border.add(u);if(border.size>MAX_BORDER)throw Error('Zu viele Randdreiecke. Bitte kleinere Fläche markieren.');}}
+  for(let e=0;e<3;e++){const r=edge(t,e,true);if(!r)continue;const u=r.u;if(!selected.has(u)){border.add(t);border.add(u);if(border.size>MAX_BORDER)throw Error('Zu viele Randdreiecke. Bitte kleinere Fläche markieren.');}}
   if(i&&i%4096===0)await yieldFn();
  }
  let edges=new Map(),points=new Map(),skipped=0;
