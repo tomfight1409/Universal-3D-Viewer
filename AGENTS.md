@@ -66,3 +66,7 @@ Abgeschlossene Farboperationen (einschließlich Undo/Redo) müssen zentral eine 
 
 ## Integrität portabler Projektdateien
 Neue U3DVPRJ2-Dateien enthalten CRC32 des JSON-Kopfs und je Geometrie-/Originalfarben-/RGB-Block. Prüfsummen und Längen vor Modellwechsel prüfen; bei Fehler alte Anzeige nicht ersetzen. U3DVPRJ1 weiterhin lesbar, jedoch ohne Prüfsummenschutz. IndexedDB-Schema bleibt unverändert. CRC32 erkennt versehentliche Datenkorruption, ist keine kryptografische Authentifizierung.
+
+
+## Detailpinsel und optionale Kanten-Restkorrektur
+Detailpinsel ist ein ausdrücklich gewähltes Bildschirm-Werkzeug: vollständige Strichkapsel rasterisieren, alle direkt GPU-sichtbaren Face-IDs treffen (auch getrennte kleine Fragmente), kein Ausgangsfarb-/Kantenwinkel-Filter und keine Spiegelung in diesem Modus; explizite Locks, Schnittschutz und Undo bleiben erhalten. Keine ungeprüfte Übernahme unsichtbarer Dreiecke. Optionaler Schalter für Kleinstflecken an Kanten ist standardmäßig aus und erlaubt ausschließlich vollständig von Zielfarbe umschlossene, größenbegrenzte Restkomponenten ohne Winkelgrenze; normaler Farbauftrag bleibt winkelbeschränkt. Keine globale automatische Umfärbung.
