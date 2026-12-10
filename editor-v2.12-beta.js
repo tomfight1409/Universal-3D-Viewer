@@ -55,14 +55,20 @@ async function refreshBackupList(prefer=''){
 }
 async function startBackup(){
  const s=backup;if(!s||!chunks||s.saving)return;
- if(!PB){s.error='Sicherungsmodul fehlt';backupUI();return;}
+ if(!PB?.saveCurrent){s.error='Sicherungsmodul fehlt oder ist veraltet. Viewer neu laden.';backupUI();return;}
  if(s.initialized&&s.saved===s.revision)return;
- let first=!s.initialized,revision=s.revision,ids=first?chunks.map((_,i)=>i):[...s.dirty];
- s.saving=true;s.error='';s.dirty.clear();backupUI();let success=false;
+ let ids=[],success=false;
+ s.saving=true;s.error='';backupUI();
  try{
-  const meta=backupMeta(s),rows=ids.map(i=>backupRow(chunks[i],i,true));
-  await PB.save(meta,rows,first);
-  s.initialized=true;s.saved=revision;s.at=meta.updated;success=true;
+  const meta=await PB.saveCurrent(s.id,()=>{
+   if(backup!==s||!chunks)throw Error('Modell während Sicherung gewechselt.');
+   const initial=!s.initialized;
+   ids=initial?chunks.map((_,i)=>i):[...s.dirty];
+   const meta=backupMeta(s),rows=ids.map(i=>backupRow(chunks[i],i,false));
+   for(const i of ids)s.dirty.delete(i);
+   return {meta,rows,initial};
+  });
+  s.initialized=true;s.saved=meta.revision;s.at=meta.updated;success=true;
  }catch(err){for(const i of ids)s.dirty.add(i);s.error=err.message||String(err);}
  finally{
   s.saving=false;
