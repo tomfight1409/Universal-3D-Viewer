@@ -81,3 +81,7 @@ Pinsel-Capture speichert aktuelle Pointerpositionen in Map. Bei zweitem Touch Ü
 
 ## V2.11.4 Beta
 Native `button[data-file-picker]` öffnet nur sein verborgenes Input synchron im Click-Handler. `syncFilePickerButtons` spiegelt Input-Disabled-Zustände nach dem Editor-UI-Update; alle vier Inputs ohne Layout- oder Pointer-Fläche. Bestehende Import-/Foto-Change-Handler und Drag-and-drop bleiben unverändert.
+
+
+## V2.11.5 Beta
+Kamera nutzt vollständige Fokus-Translation in X/Y/Z. `orbitSurfaceDepth` liest einen kleinen zentralen Pixelbereich (Pick-Modus 4, Tiefe entlang Kameraachse), `nearestOrbitDepth` wählt den nächsten sichtbaren Pixel. `orbitRebase` verlegt den Drehpunkt auf den Bildschirmmittelstrahl bei dieser Tiefe, ohne die vorherige View-Matrix zu ändern. Projektion verwendet für Near/Far weiterhin die Tiefe der ursprünglichen Modellmitte. Pro Orbit-Geste einmal; Fallback auf vorherige Tiefenebene. Orthomaßstab und A/B-Fokus bleiben erhalten.
