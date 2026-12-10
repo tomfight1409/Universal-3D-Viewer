@@ -471,7 +471,7 @@ function smartKeep(){smartCancelPending();if(smartResult){smartLocked=true;dirty
 function cameraMoved(){if(smartMode()&&(smartResult||smartRunning||smartTimer!==null)){if(!smartLocked||smartRunning||smartTimer!==null)smartKeep();}if(smartMode()&&tap)tap.valid=false;}
 function smartClearGPU(){if(gl&&!gl.isContextLost())for(let m of smartMeshes){gl.bindVertexArray(m.vao);gl.disableVertexAttribArray(loc.smart);gl.vertexAttrib1f(loc.smart,0);gl.bindVertexArray(null);}smartMeshes.clear();dirty=true;}
 function smartClear(reset=false){if(smartTimer!==null){clearTimeout(smartTimer);smartTimer=null;}smartSerial++;smartWanted=null;smartResult=null;smartPinned=[];smartCombined=null;smartLocked=false;smartClearGPU();if(reset){smartGraphCache=null;residualGraphCache=null;SA?.dispose?.();}}
-function smartUI(){let active=smartActive(),r=smartResult,c=r?.list[r.index];$('smartPanel').hidden=!smartMode()||geoEnabled;let off=!active||busy;$('smartResidual').disabled=off;$('smartEngine').disabled=off;$('smartEngineInfo').textContent=r?.engine?({'original':'MeshSplitter Original','original-shell':'MeshSplitter · Bauteil','compact':'Große Netze · kompakter Kern','legacy':'Bisheriger Kern','color':'Farbmodus'})[r.engine]||'Geometrie':'Automatischer Auswahlkern';if(r?.boundaryRanked)$('smartEngineInfo').textContent+=' · Kantentreu';if(r?.thickness)$('smartEngineInfo').textContent+=' · Dickenvariante verfügbar';else if(r?.thicknessReason)$('smartEngineInfo').textContent+=' · '+r.thicknessReason;$('smartEngineInfo').title=r?.reason||'';$('smartCommitScope').textContent=visibilityScope()?'Farbauftrag: nur sichtbare, freigegebene Flächen (Sichtschutz aktiv)':'Farbauftrag: gesamte erkannte Form, auch Rückseite';for(let id of ['smartLevel','smartPrev','smartNext','smartSame'])$(id).disabled=off||id!=='smartSame'&&!c;$('smartLevel').max=String(Math.max(0,(r?.list.length||1)-1));$('smartLevel').value=String(r?.index||0);$('smartLevelRead').textContent=c?(r.index+1)+' / '+r.list.length:'–';const smooth=r?.boundarySmooth,showSmooth=!!smooth&&(r.index===smooth.baseIndex||r.index===smooth.index);$('smartSmooth').hidden=!showSmooth;$('smartSmooth').disabled=off||!showSmooth;$('smartSmooth').textContent=showSmooth&&r.index===smooth.index?'Originalrand':'Rand glätten';$('smartSmooth').setAttribute('aria-pressed',String(!!showSmooth&&r.index===smooth.index));$('smartSmooth').title=showSmooth?'+'+smooth.added+' / −'+smooth.removed+' Dreiecke · nur Vorschau':'';const thickness=r?.thickness,showThickness=!!thickness&&(r.index===thickness.baseIndex||r.index===thickness.index);$('smartThickness').hidden=!showThickness;$('smartThickness').disabled=off||!showThickness;$('smartThickness').textContent=showThickness&&r.index===thickness.index?'Originalauswahl':'Dicken-Auswahl';$('smartThickness').setAttribute('aria-pressed',String(!!showThickness&&r.index===thickness.index));$('smartThickness').title=showThickness?'Lokale Dickenvariante · Vorschau':'';$('smartPrev').disabled=off||!c||r.index===0;$('smartNext').disabled=off||!c||r.index===r.list.length-1;$('smartLock').disabled=off||!c||smartLocked;$('smartLock').setAttribute('aria-pressed',String(smartLocked));$('smartLock').textContent=smartLocked?'Auswahl fixiert':'Auswahl fixieren';$('smartApply').disabled=off||!c||!smartCombined?.total||!smartHighlight();$('smartNew').disabled=off||!c;let n=smartCombined?.total||0,parts=smartCombined?.parts||0,count=c?parts+' Fläche(n) · '+n.toLocaleString('de-DE')+' Dreiecke':'Keine Auswahl';$('smartLast').disabled=off||!c;$('smartLast').textContent='Letzte entfernen';$('smartPersistentCount').textContent=count+(c?.boundarySmooth?' · Rand geglättet':'')+(r?.thickness&&r.index===r.thickness.index?' · Dicken-Auswahl':'');$('smartTouchCount').textContent=c?parts+' Fläche(n)':'–';$('smartTouchCount').title=count;$('smartTouchBar').hidden=!active||!c;$('smartTouchApply').disabled=off||!c||!smartCombined?.total;$('smartTouchNew').disabled=off||!c;if(!smartMode()&&smartResult)smartClear();if(!smartMode()){smartGraphCache=null;SA?.dispose?.();}if(smartMode()){$('paintRadius').disabled=true;$('paintProtect').disabled=true;}}
+function smartUI(){let active=smartActive(),r=smartResult,c=r?.list[r.index];$('smartPanel').hidden=!smartMode()||geoEnabled;let off=!active||busy;$('smartResidual').disabled=off;$('smartEngine').disabled=off;$('smartEngineInfo').textContent=r?.engine?({'original':'MeshSplitter Original','original-shell':'MeshSplitter · Bauteil','compact':'Große Netze · kompakter Kern','legacy':'Bisheriger Kern','color':'Farbmodus'})[r.engine]||'Geometrie':'Automatischer Auswahlkern';if(r?.boundaryRanked)$('smartEngineInfo').textContent+=' · Kantentreu';if(r?.thickness)$('smartEngineInfo').textContent+=' · Dickenvariante verfügbar';else if(r?.thicknessReason)$('smartEngineInfo').textContent+=' · '+r.thicknessReason;$('smartEngineInfo').title=r?.reason||'';$('smartCommitScope').textContent=visibilityScope()?'Farbauftrag: nur sichtbare, freigegebene Flächen (Sichtschutz aktiv)':'Farbauftrag: gesamte erkannte Form, auch Rückseite';for(let id of ['smartLevel','smartPrev','smartNext','smartSame'])$(id).disabled=off||id!=='smartSame'&&!c;$('smartLevel').max=String(Math.max(0,(r?.list.length||1)-1));$('smartLevel').value=String(r?.index||0);$('smartLevelRead').textContent=c?(r.index+1)+' / '+r.list.length:'–';const smooth=r?.boundarySmooth,showSmooth=!!smooth&&(r.index===smooth.baseIndex||r.index===smooth.index);$('smartSmooth').hidden=!showSmooth;$('smartSmooth').disabled=off||!showSmooth;$('smartSmooth').textContent=showSmooth&&r.index===smooth.index?'Originalrand':'Rand glätten';$('smartSmooth').setAttribute('aria-pressed',String(!!showSmooth&&r.index===smooth.index));$('smartSmooth').title=showSmooth?'+'+smooth.added+' / −'+smooth.removed+' Dreiecke · nur Vorschau':'';const thickness=r?.thickness,showThickness=!!thickness&&(r.index===thickness.baseIndex||r.index===thickness.index);$('smartThickness').hidden=!showThickness;$('smartThickness').disabled=off||!showThickness;$('smartThickness').textContent=showThickness&&r.index===thickness.index?'Originalauswahl':'Dicken-Auswahl';$('smartThickness').setAttribute('aria-pressed',String(!!showThickness&&r.index===thickness.index));$('smartThickness').title=showThickness?'Lokale Dickenvariante · Vorschau':'';$('smartPrev').disabled=off||!c||r.index===0;$('smartNext').disabled=off||!c||r.index===r.list.length-1;$('smartLock').disabled=off||!c||smartLocked;$('smartLock').setAttribute('aria-pressed',String(smartLocked));$('smartLock').textContent=smartLocked?'Auswahl fixiert':'Auswahl fixieren';$('smartApply').disabled=off||!c||!smartCombined?.total||!smartHighlight();$('smartNew').disabled=off||!c;let n=smartCombined?.total||0,parts=smartCombined?.parts||0,count=c?parts+' Fläche(n) · '+n.toLocaleString('de-DE')+' Dreiecke':'Keine Auswahl';$('smartLast').disabled=off||!c;$('smartLast').textContent='Letzte entfernen';$('smartPersistentCount').textContent=count+(c?.boundarySmooth?' · Rand geglättet':'')+(r?.thickness&&r.index===r.thickness.index?' · Dicken-Auswahl':'');$('smartTouchCount').textContent=c?parts+' Fläche(n)':'–';$('smartTouchCount').title=count;$('smartTouchBar').hidden=!active||!c;$('smartTouchApply').disabled=off||!c||!smartCombined?.total;$('smartTouchNew').disabled=off||!c;if(!smartMode()&&smartResult)smartClear();if(!smartMode()){smartGraphCache=null;SA?.dispose?.();}if(smartMode()){$('paintRadius').disabled=true;$('paintProtect').disabled=true;}refineUI();}
 function smartShow(){smartClearGPU();let r=smartResult,c=r?.list[r.index];if(!c||!smartHighlight()){smartUI();return;}try{smartCombined=WF.union(smartParts());let by=new Map();for(const [g,ids] of smartCombined.groups)for(let t of ids){let h=strokeChunk(g,t);if(!h)continue;if(!by.has(h.c))by.set(h.c,new Uint8Array(h.c.n*3));by.get(h.c).fill(1,h.i*3,h.i*3+3);}for(let [c,arr] of by){let m=c.m;gl.bindVertexArray(m.vao);if(!m.smart)m.smart=gl.createBuffer();if(!m.smart)throw Error('Kein GPU-Speicher für Vorschau.');gl.bindBuffer(gl.ARRAY_BUFFER,m.smart);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(loc.smart);gl.vertexAttribPointer(loc.smart,1,gl.UNSIGNED_BYTE,false,0,0);gl.bindVertexArray(null);smartMeshes.add(m);}if(gl.getError()!==gl.NO_ERROR)throw Error('Vorschau konnte nicht geladen werden.');smartStatus(smartCombined.parts+' Fläche(n) · '+smartCombined.total.toLocaleString('de-DE')+' Dreiecke markiert. Weitere Fläche antippen oder Einfärben wählen.');dirty=true;smartUI();}catch(e){smartClearGPU();smartCombined=null;smartStatus('Vorschau nicht verfügbar: '+e.message);smartUI();}}
 function smartStep(step,absolute=false){if(!smartHighlight()||busy)return;let r=smartResult;r.index=Math.max(0,Math.min(r.list.length-1,absolute?Math.round(step):r.index+step));smartShow();}
 async function smartPrepare(x,y,explicit=false){if(!smartActive()||busy||smartRunning||smartLocked&&!explicit)return;smartRunning=true;busy=true;let serial=++smartSerial,e=epoch;ui();try{await readback();isAlive(e);if(!smartActive()||serial!==smartSerial)return;let hit=pickFace(x,y);if(!hit){if(smartResult)smartKeep();smartStatus('Hintergrund · Auswahl bleibt erhalten. Ziehen dreht, Mausrad zoomt.');return;}let key=smartView(),scope=smartScope(),old=smartResult;
@@ -636,7 +636,7 @@ $('autoShowProtect').onclick=async()=>{if(busy)return;busy=true;ui();try{await r
 $('autoProtectMode').onchange=e=>{magPick='';sample=false;$('autoSeedMode').checked=false;autoStatus(e.target.value==='off'?'Normaler Farbeditor aktiv.':'Zu schützende Fläche antippen. Erneut antippen entfernt Schutz.');ui();};
 
 function status3(s){$('paintStatus').textContent=s;$('status').textContent=s;}
-const MR=window.MeshRepair212;
+const MR=window.MeshRepair212,RF=window.MeshRefine2129;
 let repairPlan=null,repairMarks=null,repairUndo=null,repairInfo='';
 function repairOptions(){return {degenerate:$('repairDegenerate').checked,holes:$('repairHoles').checked};}
 function repairRestriction(){
@@ -650,11 +650,12 @@ function repairUI(){
  $('repairNotice').textContent=restriction;
  $('repairAnalyze').disabled=off;
  $('repairPrepare').disabled=off||!repairPlan||!PB||(!($('repairDegenerate').checked&&repairPlan.degenerate)&&!($('repairHoles').checked&&repairPlan.holes));
- $('repairUndo').disabled=off||!repairUndo||!PB;
+ $('repairUndo').disabled=off||!repairUndo||!PB;$('repairUndo').textContent=repairUndo?.kind==='refine'?'Vor Verfeinerung zurück':'Vor Reparatur zurück';refineUI();
  $('repairDeveloperInfo').textContent=repairInfo||'Noch keine Reparaturstellen ermittelt.';$('repairShowMarks').disabled=!repairMarks?.total||!!restriction||busy;$('repairShowMarks').textContent=repairMarks?.total?repairMarks.total.toLocaleString('de-DE')+' Stellen zeigen':'Stellen zeigen';
 }
 function repairClear(){
  repairPlan=null;repairMarks=null;repairUndo=null;repairInfo='';
+ $('refineStatus').textContent='';$('refineStatus').hidden=true;
  $('repairOverlay').replaceChildren();$('repairStatus').textContent='Modell prüfen.';dirty=true;
 }
 function repairInvalidate(){
@@ -703,16 +704,16 @@ async function ensureRepairBackup(){
  const meta={...backupMeta(s),updated:s.at},rows=chunks.map((c,i)=>backupRow(c,i,false));
  return {id:s.id,data:MR.projectData(meta,rows),camera:repairCamera()};
 }
-function repairReplace(r,camera,adopt){
+function repairReplace(r,camera,adopt,panel='repairPanel'){
  stopImport();requestedSlot=null;activeSlot='Project';compareCamera=null;compareFiles={A:null,B:null};compareMeta={A:null,B:null};
  resetMeasure();hiddenParts.clear();partInfo.clear();filterMode=0;clipAxis=-1;explodeAmount=0;
  $('name').textContent=r.projectMeta.name;$('size').textContent='Projekt · lokaler Stand';
  receive(r);restoreRepairCamera(camera);
  if(adopt){const m=r.projectMeta;backup.id=m.id;backup.revision=m.revision;backup.saved=m.revision;backup.initialized=true;backup.created=m.created;backup.at=m.updated;backup.error='';backup.message='';}
- $('repairPanel').open=true;dockOpen('repairPanel');refreshBackupList(backup.id);
+ $(panel).open=true;dockOpen(panel);refreshBackupList(backup.id);
 }
-function repairRollback(source,previousUndo,err){
- try{repairReplace(source.data,source.camera,true);repairUndo=previousUndo;return 'Ursprüngliches Modell wieder geladen.';}
+function repairRollback(source,previousUndo,err,panel='repairPanel'){
+ try{repairReplace(source.data,source.camera,true,panel);repairUndo=previousUndo;return 'Ursprüngliches Modell wieder geladen.';}
  catch(rollbackErr){return 'Wiederanzeigen fehlgeschlagen: '+rollbackErr.message+'. Ursprünglicher Stand ist lokal gesichert (Speichern → Wiederherstellen).';}
 }
 async function repairPrepare(){
@@ -746,15 +747,56 @@ async function repairPrepare(){
 async function undoRepair(){
  if($('repairUndo').disabled||!repairUndo)return;
  if(!confirm('Vorher-Stand wiederherstellen? Der aktuelle (auch danach eingefärbte) Stand wird separat lokal gesichert.'))return;
- const undo=repairUndo;busy=true;ui();let source=null,swapping=false;
+ const undo=repairUndo,panel=undo.kind==='refine'?'paintPanel':'repairPanel';busy=true;ui();let source=null,swapping=false;
  try{
   $('repairStatus').textContent='Aktuellen Stand sichern …';source=await ensureRepairBackup();
   const data=await PB.load(undo.id);data.restoredLocal=true;
-  swapping=true;repairReplace(data,source.camera,false);
-  $('repairStatus').textContent='Vorher-Stand wiederhergestellt. Reparierter Stand bleibt in lokalen Sicherungen.';
- }catch(err){let msg=swapping&&source?repairRollback(source,undo,err):'Geöffnetes Modell unverändert.';$('repairStatus').textContent='Wiederherstellung fehlgeschlagen: '+err.message+'. '+msg;}
+  swapping=true;repairReplace(data,source.camera,false,panel);
+  const message='Vorher-Stand wiederhergestellt. Bearbeiteter Stand bleibt in lokalen Sicherungen.';if(undo.kind==='refine')refineStatus(message);else $('repairStatus').textContent=message;
+ }catch(err){let msg=swapping&&source?repairRollback(source,undo,err,panel):'Geöffnetes Modell unverändert.';let message='Wiederherstellung fehlgeschlagen: '+err.message+'. '+msg;if(undo.kind==='refine')refineStatus(message);else $('repairStatus').textContent=message;}
  finally{busy=false;dirty=true;ui();}
 }
+function refineStatus(s){$('refineStatus').textContent=s;$('refineStatus').hidden=!s;status3(s);}
+function refineUI(){
+ const active=!!smartCombined?.total&&smartHighlight(),restricted=repairRestriction(),off=busy||!!stroke||backupTask||!!backup?.saving||!RF||!PB||!MR||!!restricted;
+ $('smartRefine').hidden=!active;$('smartRefine').disabled=!active||off||smartCombined.total>250000;
+ $('smartRefine').title=restricted||'Lokale Randdreiecke unterteilen · Farben und Modelloberfläche beibehalten';
+ const undo=repairUndo?.kind==='refine';
+ $('refineUndo').hidden=!undo;$('refineUndo').disabled=!undo||off||!tri;
+}
+async function refineSelection(){
+ if($('smartRefine').disabled||!smartCombined?.total||!smartHighlight())return;
+ const selection=smartCombined,fromEpoch=epoch,selectedColor=$('paintColor').value,priorUndo=repairUndo;
+ smartKeep();busy=true;ui();let source=null,swapping=false;
+ try{
+  refineStatus('Lokale Randkanten prüfen …');
+  const plans=[];let totalAdded=0,totalEdges=0;
+  for(const [g,ids] of selection.groups){
+   const top=await topology(g);isAlive(fromEpoch);
+   const p=await RF.plan(g,top,ids,C,next);isAlive(fromEpoch);
+   totalAdded+=p.added;totalEdges+=p.edges;
+   if(totalAdded>24000)throw Error('Zu viele neue Dreiecke. Bitte kleinere Fläche markieren.');
+   if(p.added)plans.push(p);
+  }
+  if(!totalAdded){refineStatus('Keine sicher teilbaren Randkanten gefunden. Modell und Farben unverändert.');return;}
+  if(tri+totalAdded>16777214)throw Error('Modellgrenze für den Farbeditor erreicht.');
+  if(!confirm(totalAdded.toLocaleString('de-DE')+' zusätzliche Dreiecke an '+totalEdges.toLocaleString('de-DE')+' gemeinsamen Randkanten erzeugen? Der Vorher-Stand wird gesichert. Anschließend wird der Detailpinsel aktiviert.')){refineStatus('Netzverfeinerung abgebrochen. Modell unverändert.');return;}
+  refineStatus('Vorher-Stand sichern …');source=await ensureRepairBackup();isAlive(fromEpoch);
+  const result=RF.copyRows(groups,plans);if(result.added!==totalAdded||result.triangles!==tri+totalAdded)throw Error('Dreiecksanzahl der Verfeinerung stimmt nicht.');
+  const meta={...source.data.projectMeta,id:PB.id(),name:source.data.projectMeta.name.replace(/\.[^.]+$/,'')+'_fein.u3dv',triangles:result.triangles,count:result.rows.length,revision:0,created:Date.now(),updated:Date.now()};
+  const data=MR.projectData(meta,result.rows);
+  refineStatus('Verfeinerten Stand sichern …');await PB.save(meta,result.rows.map((r,i)=>({...r,i})),true);isAlive(fromEpoch);
+  swapping=true;repairReplace(data,source.camera,true,'paintPanel');
+  repairUndo={id:source.id,name:source.data.projectMeta.name,kind:'refine'};
+  $('paintColor').value=selectedColor;$('paintMode').value='detail';$('strokeAction').value='draw';$('paintMode').onchange();
+  refineStatus(result.added.toLocaleString('de-DE')+' zusätzliche Dreiecke · lokal gesichert. Detailpinsel aktiv; vorhandene Farben unverändert.');
+ }catch(err){
+  const msg=swapping&&source?repairRollback(source,priorUndo,err,'paintPanel'):'Geöffnetes Modell unverändert.';
+  refineStatus('Verfeinerung nicht übernommen: '+err.message+'. '+msg);
+ }finally{busy=false;dirty=true;ui();}
+}
+$('smartRefine').onclick=refineSelection;$('refineUndo').onclick=undoRepair;
+
 function drawRepairMarks(){
  const svg=$('repairOverlay');svg.replaceChildren();
  if(!repairMarks?.total||!$('repairPanel').open||!$('repairDeveloper').open||!lastMVP||!tri||visibilityScope()||explodeAmount!==0)return;
