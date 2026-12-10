@@ -98,3 +98,7 @@ Konservative Bewertung der Originalkanten bereits vorhandener Formkandidaten int
 
 ## V2.12.7 – lokale geometrische Auswahlrandglättung
 Optionale, begrenzte Randkorrektur als zusätzliche Vorschauvariante integriert. Sie entfernt einzelne Auswahlausläufer oder ergänzt Einbuchtungen auf ausreichend glatter Geometrie, ohne Modell oder Startauswahl zu ändern. Auf 30 bekannten Referenzpunkten keine Variante erzeugt; gezielt ausgefranste ebene Testmaske korrigiert. Nächste Priorität: reale Trike-Abnahme, geometrische Form-/Dickenanalyse (SDF) für weiche Übergänge, anschließend konforme lokale Dreiecksunterteilung; Reparatur von Rissen und Oberflächen getrennt.
+
+
+## V2.12.8 – lokale Dickenanalyse (Beta)
+Experimentellen richtungsbasierten Dickenkandidaten als opt-in Expertenmodus integriert. Künstlicher geschlossener Stufenkörper (1/4 Modell-Längeneinheiten) liefert korrekte lokale Dickenwerte und vollständige dünne Zone in einer vorgegebenen Testauswahl. Default unverändert. Vollständige SDF, weiche Formübergänge realer Modelle, große Netze, dünne Wände und unabhängige Referenzprüfung weiterhin offen. Nächste Phasen: echte Modellabnahme und lokale konforme Dreiecksunterteilung; Risse/Oberflächenglättung separat.
