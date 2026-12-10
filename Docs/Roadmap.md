@@ -118,3 +118,7 @@ Optionale Korrektur kleiner isolierter Beulen/Vertiefungen mit nahezu planarem N
 
 ## V2.13.2 – mehrkantige ebene Öffnungen
 Optionale Polygonlochreparatur für 4–24 Randkanten (auch konkav) mit Originalvertices, Farbübernahme und begrenzter Konfliktprüfung. L-förmiger Testkörper 186 → 192 Dreiecke, 8 → 0 offene Kanten. Weiter offen: stark gekrümmte/verzweigte Risse, versetzte Rissufer, flächige Glättung. Priorität reale Modell- und Browserabnahme vor weiteren umfassenden Geometriefunktionen.
+
+
+## V2.13.3 – Stabilisierung großer Modelle, Phase 1
+Kantendiagnose reduziert redundante Inzidenzbesuche, ohne zusätzliche globale Kanten-Map. Vergleich synthetisches Netz mit 1.008.200 Faces: 18.122.050 → 13.578.777 Inzidenzbesuche bei identischem Befund. Neun Vergleichsprüfungen einschließlich degenerierter, offener, nichtmannigfaltiger und falsch orientierter Netze. Nächste Priorität UI-Reaktionsfähigkeit, Speicherprofil und echte Mac-/Safari-/iPhone-/Trike-Abnahme; tatsächliche Laufzeitverbesserung noch nicht gemessen.
