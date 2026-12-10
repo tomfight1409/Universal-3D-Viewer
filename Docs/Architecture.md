@@ -77,3 +77,7 @@ Smart-Commit trennt geometrische Face-ID-Auswahl von Kameraokklusion. Nur `visib
 
 ## V2.11.3 Beta
 Pinsel-Capture speichert aktuelle Pointerpositionen in Map. Bei zweitem Touch Übergabe an zentrale Kamera-Pointermap (`pts`), Strichabbruch ohne Commit; normaler Pointerdown des zweiten Kontakts vervollständigt Pinch. Kamera verwendet bei >=2 Kontakten das erste Paar und ignoriert zusätzliche Bewegungen für die Kamera. Kein paralleler Paint- und Navigationsbesitz.
+
+
+## V2.11.4 Beta
+Native `button[data-file-picker]` öffnet nur sein verborgenes Input synchron im Click-Handler. `syncFilePickerButtons` spiegelt Input-Disabled-Zustände nach dem Editor-UI-Update; alle vier Inputs ohne Layout- oder Pointer-Fläche. Bestehende Import-/Foto-Change-Handler und Drag-and-drop bleiben unverändert.
