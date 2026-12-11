@@ -293,3 +293,9 @@ Die Nutzerfrage zum Markieren unzugänglicher Kraterböden wurde mit einem echte
 ## 11.12.2026 · V2.14 Beta R8
 
 „Gesamtes Modell reparieren“ findet nun auch verdeckte, blinde Kratertaschen ohne Pinselstrich und vernetzt ihre Außenfläche anhand der gesunden Umgebung. Im Original-Trike schlossen Standard und 300 % die tiefste bekannte Tasche am Bügel. Beide rekonstruierten 27 Taschen. Eine frühe Version mit neuen scharfen Nahtwinkeln wurde vor der Freigabe korrigiert und erneut am vollständigen Modell geprüft. Die Öffnung mit nachgewiesenem Durchgang und zwei weitere sichtbare Messstellen im Bildvergleich blieben erhalten. [Abnahme](TrikeValidation.md) · [Review](ClaudeReview.md)
+
+## 11.12.2026 · V2.14 Beta R9
+
+Die Automatik erweitert die Naht einer bestätigten Kratertasche entlang einer belegten Vertiefung. Die erste Erweiterung senkte bereits rekonstruierte Teilflächen sichtbar ab. Durch die zusätzliche Prüfung gegen die vorherige Kappe sank die gegenüber R8 um mehr als 0,002 mm abgesenkte Bildfläche im registrierten Vergleich von 7.427 auf 27 Messpixel. Beim Original-Trike blieb der feste Nachbarspalt offen. Das Ergebnis erreicht am mittleren Messstrahl beide lokalen Schulteranpassungen bis auf deren Unsicherheit. Auf der gegenüberliegenden Rinnenflanke bleiben sichtbare Abweichungen.
+
+Im einfachen Reparaturmenü wirken vier Stärkeregler auf automatische und manuelle Reparaturen. Beim gleichen Detailpinselstrich über 193 Dreiecke betrug der gemessene Abtrag an derselben Bügelbeule bei 50 % rund 0,00051 mm und bei 100 % rund 0,00102 mm. Abnahme, offene Punkte und die beiden lesenden Claude-Runden sind dokumentiert. [Realmodell](TrikeValidation.md) · [Bedienung](LocalSurfaceRepair.md) · [Review](ClaudeReview.md)

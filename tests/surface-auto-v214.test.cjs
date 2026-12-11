@@ -160,3 +160,33 @@ test('combines a validated folded-pocket cap with a separate point repair and tr
   assert.equal(blocked.stats.pocketPatches,0);assert.ok(blocked.fit.vertices.includes(target));
  }
 });
+
+test('fill strength controls actual geometry independently of reconstruction and scan reuse',()=>{
+ const g=grid((x,y)=>-.47*pit(x,y,.93,.73,1));
+ const plan=fill=>{
+  const opt={fillSensitivity:3,maxMove:1,toolStrengths:{fill,reconstruct:0,remove:0,smooth:0}};
+  const scan=Auto.scan(g,opt),colors=scan.faces.map(()=>7);
+  return {fit:Auto.repair(g,scan,{...opt,current:colors,original:colors}).fit,scan,opt,colors};
+ };
+ const off=plan(0),weak=plan(.25),full=plan(1);
+ assert.equal(off.fit.vertices.length,0);
+ const peak=(g.vertices-1)/2;
+ const delta=fit=>fit.positions[3*fit.vertices.indexOf(peak)+2]-g.xyz[3*peak+2];
+ assert.ok(delta(weak.fit)>0&&delta(weak.fit)<.6*delta(full.fit));
+ assert.equal(full.fit.patch,undefined);
+ assert.throws(()=>Auto.repair(g,full.scan,{...weak.opt,current:full.colors,original:full.colors}),/gleichen Berechnung/);
+});
+
+test('folded geometry is retained when the reconstruction slider is off or below the required displacement',()=>{
+ const {closedFoldedCrater}=require('./surface-folded-fixture.cjs'),g=closedFoldedCrater(21);
+ function plan(reconstruct){
+  const opt={maxMove:1,fillSensitivity:3,toolStrengths:{fill:0,smooth:0,remove:0,reconstruct}};
+  const scan=Auto.scan(g,opt),colors=scan.faces.map(()=>11);
+  return Auto.repair(g,scan,{...opt,current:colors,original:colors}).fit;
+ }
+ assert.equal(plan(0).patch,undefined);
+ assert.equal(plan(.10).patch,undefined);
+ const full=plan(1);
+ assert.ok(full.patch.replace.length>0);
+ assert.equal(full.vertices.length,0);
+});

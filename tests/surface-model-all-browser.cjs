@@ -76,6 +76,23 @@ module.exports=async function testModelScan({ev,wait,send,port}){
   await ev('gl.getBufferSubData=modelNativeRead');assert.equal(await countBackups(),savedBeforeReadback);
   await load(true);
   assert(await ev("$('surfaceEasyRepair').disabled && $('surfaceEasySensitivity').value==='100' && $('surfaceEasySensitivity').max==='300'"));
+  const levels=await ev(`(()=>{
+    const panel=$('surfaceLevels');panel.open=true;
+    const inputs=[...panel.querySelectorAll('input[type=range]')],initial=inputs.map(e=>Number(e.value));
+    const set=(e,n)=>{e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}));};
+    for(const input of inputs)set(input,0);
+    const allOff=$('surfaceEasyAll').disabled&&$('surfaceStatus').textContent.includes('aus');
+    const labels=inputs.map(e=>e.labels[0].textContent);
+    set(inputs[0],25);const low=inputs[0].getAttribute('aria-valuetext');
+    set(inputs[0],100);const high=inputs[0].getAttribute('aria-valuetext');
+    const widths=inputs.map(e=>e.getBoundingClientRect().width);
+    inputs.forEach((e,i)=>set(e,initial[i]));panel.open=false;
+    return {initial,labels,allOff,low,high,widths,ready:!$('surfaceEasyAll').disabled};
+  })()`);
+  assert.deepEqual(levels.initial,[0,100,0,100]);
+  assert.deepEqual(levels.labels,['Glätten','Auffüllen','Abtragen','Rekonstruktion']);
+  assert.ok(levels.allOff&&levels.ready&&levels.low.includes('Wenig')&&levels.high.includes('Sehr grob'));
+  assert.ok(levels.widths.every(n=>n>80&&n<390));
   const initial=await countBackups();
   await ev("$('clipAxis2').value='0';$('clipAxis2').dispatchEvent(new Event('change'))");
   assert(await ev("$('surfaceEasyAll').disabled"));
@@ -173,6 +190,30 @@ module.exports=async function testModelScan({ev,wait,send,port}){
   await loadFold(true);const safelySaved=await countBackups();await tap();await ready();
   assert.match(await status(),/1 Objekt wegen möglicher Berührung ausgelassen/);
   assert.equal(await countBackups(),safelySaved);
+  // The wall lies below the entire final surface in another object. Only
+  // the clearance envelope (beyond contact) can stop this inward cut.
+  for(const wall of [false,true]){
+    await ev(`(async()=>{
+      const heights=new Map([['0,0',1.6],['0,1',.65],['1,0',.3],['-1,0',.1],['0,-1',.14],['1,-1',.5],['-1,1',.5]]);
+      const p=[],point=(x,y)=>[x,y,heights.get(x+','+y)||0];
+      for(let y=-12;y<12;y++)for(let x=-12;x<12;x++)
+        p.push(...point(x,y),...point(x+1,y),...point(x,y+1),...point(x+1,y),...point(x+1,y+1),...point(x,y+1));
+      const parts=[Float32Array.from(p)];
+      if(${wall})parts.push(Float32Array.of(0,0,-.08,.03,0,-.08,0,.03,-.08));
+      const rows=parts.map((p,part)=>({p,c:new Uint8Array(p.length).fill(192),original:new Uint8Array(p.length).fill(127),part,label:'Teil '+part}));
+      const name='Kantenschutz.u3dv',meta={version:1,name,units:'millimeter',triangles:parts.reduce((n,p)=>n+p.length/9,0),count:rows.length};
+      await PaintEditor.openProjectFile(new File([ProjectBackup2135.pack(meta,rows)],name));
+      $('repairOpen').click();
+      for(const [suffix,level] of [['Smooth',0],['Fill',0],['Remove',100],['Reconstruct',0]]){
+        const e=$('surfaceLevel'+suffix);e.value=level;e.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    })()`);
+    const before=await countBackups();await tap();await ready();
+    if(wall){
+      assert.match(await status(),/1 Objekt wegen möglicher Berührung ausgelassen/);
+      assert.equal(await countBackups(),before);
+    }else assert.match(await status(),/abgetragen.*gesichert/);
+  }
   await send('Emulation.clearDeviceMetricsOverride');
   return {applied,rebuilt,foldNeighborVeto:true,unchangedFlat:true,cancelled:true,readbackRestart:[0,0,1],overlapRejected:true,unaffectedGroups:partial,gpuFailureRollback:true,snapshots};
 };

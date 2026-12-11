@@ -141,3 +141,5 @@ Getrennte Einstiegsseite `viewer-v214-beta.html` und Editor `editor-v214.js`. Di
 Bei Änderungen an der R5-Auswahl oder Rekonstruktion den gespeicherten Pinselverlauf am Vollmodell zusätzlich zu den synthetischen Gegenproben prüfen. Beim Vergleich dieselben Bildstrahlen und Referenzschultern wie im Ausgangsstand auswerten. Private Modelldateien und Ansichten unter den ignorierten lokalen Ergebnissen halten. [Prüfstand](Docs/TrikeValidation.md)
 
 Für die Gesamtmodellreparatur ab R8 zusätzlich das unveränderte Referenzmodell ohne Markierung über den regulären Button öffnen und reparieren. Auswahl-IDs und Kameradaten dürfen nur zur anschließenden Auswertung verwendet werden. Die Winkel jeder ursprünglichen Anschlusskante vor und nach der Reparatur vergleichen. [Abnahme](Docs/TrikeValidation.md)
+
+Bei der Rinnenprüfung ab R9 den unmarkierten Gesamtmodelllauf zusätzlich gegen die letzte abgenommene Reparatur vergleichen. Dieselben Rinnenstrahlen und drei benachbarte Durchgangsquerschnitte verwenden. Für die Werkzeugwirkung eine markierte Stelle mit identischem Pinselstrich bei zwei Stärken prüfen. [Messverfahren](Docs/TrikeValidation.md)

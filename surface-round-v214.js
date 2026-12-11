@@ -356,6 +356,44 @@ function triangulate(chart,ref,disk,ctx,opts){
     const i=face[k];correction[i]=Math.min(2.5*ref.error,correction[i]+gap*w[k]/n);
    }
   }
+  // Extend an accepted membrane without excavating its already fitted
+  // surface. Compare overlapping triangles in their common physical chart.
+  if(disk.prior){
+   const prior=disk.prior.verts.map(local),faces=disk.prior.children.map(t=>t.map(i=>prior[i]));
+   const constraints=[];
+   function weights(t,p){
+    const den=orient(...t);if(den<1e-10)return null;
+    const a=orient(t[1],t[2],p)/den,b=orient(t[2],t[0],p)/den,c=1-a-b;
+    return Math.min(a,b,c)>=-1e-6?[a,b,c]:null;
+   }
+   function retain(face,w,previous){
+    const z=face.reduce((s,i,k)=>s+w[k]*(ref.at(xy[i][0],xy[i][1])+residual[i]),0);
+    if(previous>z+.002)constraints.push({face,w,d:previous-z-.002});
+   }
+   for(const p of prior.concat(faces.map(t=>mul(t.reduce(add,[0,0,0]),1/3)))){
+    for(const face of children){
+     if(--ctx.audit<0)return null;
+     const w=weights(face.map(i=>xy[i]),p);if(w){retain(face,w,p[2]);break;}
+    }
+   }
+   for(const face of children)for(const w of [[1/3,1/3,1/3],[1,0,0],[0,1,0],[0,0,1]]){
+    const p=face.reduce((s,i,k)=>add(s,mul(xy[i],w[k])),[0,0,0]);
+    for(const old of faces){
+     if(--ctx.audit<0)return null;
+     const v=weights(old,p);if(v){retain(face,w,old.reduce((s,q,k)=>s+q[2]*v[k],0));break;}
+    }
+   }
+   for(let pass=0;pass<14;pass++)for(const {face,w,d} of constraints){
+    const gap=d-face.reduce((s,i,k)=>s+w[k]*correction[i],0);
+    if(gap<=0)continue;
+    const denominator=face.reduce((s,i,k)=>s+(keys[i]<0?w[k]*w[k]:0),0);
+    if(denominator<.01)continue;
+    for(let k=0;k<3;k++)if(keys[face[k]]<0){
+     const id=face[k];correction[id]=Math.min(3*ref.error,correction[id]+gap*w[k]/denominator);
+    }
+   }
+   if(constraints.some(({face,w,d})=>d-face.reduce((s,i,k)=>s+w[k]*correction[i],0)>.004))return null;
+  }
   for(let i=0;i<xy.length;i++)residual[i]+=correction[i];
   for(let i=0;i<xy.length;i++)if(keys[i]<0){
    const [x,y]=xy[i];verts[i]=chart.world(x,y,ref.at(x,y)+residual[i]).map(Math.fround);
@@ -620,7 +658,7 @@ function pocketPatch(g,pocket,ctx,opt){
      const proposal=triangulate(chart,ref,data,ctx,opt);
      if(proposal && proposal.deepest>proposal.depth*.8){
       proposal.score=patchContinuity(g,proposal,ctx.automatic);
-      if(Number.isFinite(proposal.score)&&(!best||proposal.score<best.score)&&valid(g,proposal,ctx))best=proposal;
+      if(Number.isFinite(proposal.score)&&(!best||proposal.score<best.score)&&valid(g,proposal,ctx)){proposal.reference=ref;best=proposal;}
      }
     }
    }
@@ -825,7 +863,7 @@ function discover(g,seeds,ctx,opt,seen,commit,sizes,offset,roughness){
    let patch=null;
    if(disk&&textured(g,chart,disk,ref,roughness)){
     if(roughness<16){
-     if(applyLifts(g,centralLifts(g,chart,ref,disk,ctx,opt),ctx,opt,commit))break;
+     if(!opt.skipSupplemental&&applyLifts(g,centralLifts(g,chart,ref,disk,ctx,opt),ctx,opt,commit))break;
      continue;
     }
     const sources=[...disk.set].map(f=>ctx.selected.get(f)),first=sources[0];
@@ -859,22 +897,19 @@ function packPatches(used,result,max,depth){
 }
 // Whole-model discovery supplies one connected disk and its collar at a time.
 // A rejected disk must never trigger the manual brush's broader seed search.
-function rebuildPockets(g,faces,opt={}){
- const pocket=opt.pockets?.[0];
- if(opt.pockets?.length!==1||!pocket?.faces?.length||!pocket.normal?.every(Number.isFinite))return null;
+function automaticContext(g,faces,opt){
  const ctx=context(g,faces,opt);if(!ctx)return null;
  ctx.automatic=true;
  const cache=new Map();
  for(const v of ctx.hits.keys()){
   if(!ctx.fixed.has(v)&&!ctx.locked.has(v)&&persistentEdge(g,v,ctx.point,cache))ctx.locked.add(v);
  }
- const patch=pocketPatch(g,pocket,ctx,opt);
- if(!patch&&(ctx.audit<=0||ctx.contact.left<=0)){
-  throw Object.assign(Error('Prüflimit für eine lokale Kratertasche erreicht.'),{pocketValidation:true});
- }
- if(!patch||!pocket.faces.every(f=>patch.set.has(f)))return null;
- // Preserve material seams in both the current paint and original import,
- // including discontinuities just outside the fitted disk.
+ return ctx;
+}
+function checkedAutomaticPatch(g,faces,opt,ctx,patch){
+ if(!patch)return null;
+ // Preserve both color streams, including their discontinuities immediately
+ // outside the prospective replacement boundary.
  for(const f of patch.set){
   const i=ctx.selected.get(f);
   for(let k=0;k<3;k++){
@@ -887,6 +922,85 @@ function rebuildPockets(g,faces,opt={}){
  try{R.validateReplacement(g,faces,result,opt);}
  catch(error){if(error.geometryValidation)error.pocketValidation=true;throw error;}
  return result;
+}
+function pocketBaseline(g,faces,opt){
+ const pocket=opt.pockets?.[0];
+ if(opt.pockets?.length!==1||!pocket?.faces?.length||!pocket.normal?.every(Number.isFinite))return null;
+ const ctx=automaticContext(g,faces,opt);if(!ctx)return null;
+ const patch=pocketPatch(g,pocket,ctx,opt);
+ if(!patch&&(ctx.audit<=0||ctx.contact.left<=0)){
+  throw Object.assign(Error('Prüflimit für eine lokale Kratertasche erreicht.'),{pocketValidation:true});
+ }
+ if(!patch||!pocket.faces.every(f=>patch.set.has(f)))return null;
+ const fit=checkedAutomaticPatch(g,faces,opt,ctx,patch);
+ return fit?{fit,patch}:null;
+}
+function rebuildPockets(g,faces,opt={}){
+ return pocketBaseline(g,faces,opt)?.fit||null;
+}
+function expandGroove(g,baseline,ctx,opt){
+ const {reference:ref,chart}=baseline,mask=new Set(baseline.set),candidate=[];
+ const source=ctx.selected.get(mask.values().next().value);
+ const homogeneous=f=>{const i=ctx.selected.get(f);return i!==undefined&&opt.current[i]===opt.current[source]&&opt.original[i]===opt.original[source];};
+ const deficit=v=>{
+  const [x,y,z]=chart.p2(v),b=basis(x,y);
+  return Math.min(...ref.models.map(c=>dot(c,b)))-z;
+ };
+ const eligible=f=>ctx.allowed.has(f)&&homogeneous(f)&&
+  ids(g,f).every(v=>!ctx.locked.has(v)&&!ctx.fixed.has(v)&&Math.hypot(...chart.p2(v).slice(0,2))<1.3);
+ const seen=new Set();
+ // Track the cut across only the depressed arcs of the existing seam.
+ // A healthy arc is allowed to stay fixed. Do not cross a sharp reverse
+ // wall on the unconfirmed flank or replace a disconnected geometric part.
+ const strength=Math.max(0,Math.min(1,opt.toolStrengths?.reconstruct??1));
+ for(let pass=0;pass<Math.ceil(4*strength);pass++){
+  const disk=boundaryDisk(g,mask);if(!disk)break;
+  const add=new Set();
+  for(const v of disk.ring){
+   const q=chart.p2(v);if(Math.hypot(q[0],q[1])>=.95||deficit(v)<=2*ref.error)continue;
+   for(let j=g.offsets[v];j<g.offsets[v+1];j++){
+    const f=g.inc[j];if(!mask.has(f)&&eligible(f)&&dot(fn(g,f),chart.n)>-.10)add.add(f);
+   }
+  }
+  if(!add.size)break;
+  for(const f of add)mask.add(f);
+  const extended=boundaryDisk(g,mask);
+  if(!extended||mask.size>baseline.set.size+100)break;
+  const collar=new Set(mask);
+  for(const f of mask)for(let k=0;k<3;k++){
+   const h=g.neighbors[3*f+k];if(!mask.has(h)&&eligible(h))collar.add(h);
+  }
+  for(const set of [new Set(mask),collar]){
+   if(seen.has(set.size)||ctx.audit<=0||ctx.contact.left<=0)continue;seen.add(set.size);
+   const disk=boundaryDisk(g,set);if(!disk)continue;
+   const rim=new Set(disk.ring),newVertices=new Set();
+   for(const f of set)if(!baseline.set.has(f))for(const v of ids(g,f))if(!rim.has(v)&&deficit(v)>2*ref.error)newVertices.add(v);
+   if(newVertices.size<2)continue;
+   const patch=triangulate(chart,ref,{...disk,set,rim,uv:disk.ring.map(chart.p2),folded:true,prior:baseline},ctx,opt);
+   if(!patch||patch.deepest<baseline.deepest-ref.error*chart.radius)continue;
+   const score=patchContinuity(g,patch,true);
+   if(score>baseline.score||!Number.isFinite(score))continue;
+   candidate.push({patch,score});
+  }
+ }
+ candidate.sort((a,b)=>a.score-b.score);
+ for(const {patch} of candidate)if(valid(g,patch,ctx))return patch;
+ return null;
+}
+function rebuildPocketAndGroove(g,faces,opt={}){
+ const pocket=opt.pockets?.[0],base=pocket?.baseRegion||faces;
+ if(!base?.length||!faces?.length)return null;
+ const lookup=new Map(Array.from(faces,(f,i)=>[f,i]));
+ if(!base.every(f=>lookup.has(f)))return null;
+ const original=base===faces?opt:{...opt,current:base.map(f=>opt.current[lookup.get(f)]),original:base.map(f=>opt.original[lookup.get(f)])};
+ const baseline=pocketBaseline(g,base,original);if(!baseline)return null;
+ const ctx=automaticContext(g,faces,opt);if(!ctx)return baseline.fit;
+ const patch=expandGroove(g,baseline.patch,ctx,opt);if(!patch)return baseline.fit;
+ let result;
+ try{result=checkedAutomaticPatch(g,faces,opt,ctx,patch);}
+ catch(error){if(!error.pocketValidation)throw error;}
+ if(!result)return baseline.fit;
+ result.stats.groovePatches=1;result.baselineFit=baseline.fit;return result;
 }
 function rebuild(g,faces,opt={}){
  const ctx=context(g,faces,opt);if(!ctx)return null;
@@ -935,7 +1049,7 @@ function rebuild(g,faces,opt={}){
     const bounded={...ctx,work:360000,probes:7000000,audit:1200000,contact:{left:1600000}};
     discover(g,candidates,bounded,opt,seen,commit,pass.sizes,pass.offset,pass.threshold);
    }
-   fillNearby(g,ctx,opt,level,seen,commit);
+   if(!opt.skipSupplemental)fillNearby(g,ctx,opt,level,seen,commit);
    if(level===boost)break;
   }
  }
@@ -951,5 +1065,5 @@ function rebuild(g,faces,opt={}){
  if(packed&&boost)packed.stats.baselineRoundPatches=baselineRoundPatches;
  return packed;
 }
-const api={rebuild,rebuildPockets};root.SurfaceRound214=api;if(typeof module==='object')module.exports=api;
+const api={rebuild,rebuildPockets,rebuildPocketAndGroove};root.SurfaceRound214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);
