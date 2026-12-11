@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r5');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r6');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -51,7 +51,9 @@ async function groupWorker(g,token){
       const stage=simple()?(activeJob?.simpleRepair?'Vertiefungen prüfen':'Markierung vorbereiten'):data.stage;
       status(stage+' · '+Math.round(data.progress*100)+' %','working');return;
     }
-    const p=pending;pending=null;if(data.error)p.reject(Error(data.error));else p.resolve(data.result);
+    const p=pending;pending=null;
+    if(data.error)p.reject(Object.assign(Error(data.error),{retryAtDefault:data.retryAtDefault===true}));
+    else p.resolve(data.result);
   };
   const top=g.top;
   const r=await request('init',top?{xyz:top.xyz,idx:top.idx}:{positions:g.chunks.map(c=>c.p)});
@@ -350,7 +352,7 @@ function sweptBoxes(g,faces,fit){
 async function buildPlan(token,options){
   marking=false;proposal=null;compared=false;clearDisplay();
   const rows=new Map(),descriptions=[],regions=[];
-  let unchangedGroups=0,maxDisplacement=0,roundPatches=0;
+  let unchangedGroups=0,maxDisplacement=0,roundPatches=0,usedDefaultSensitivity=false;
   const unchangedReasons=new Set();
   for(const [g,faces] of selection){
     await groupWorker(g,token);const color=SurfaceRows214.colors(g,faces,host.core);
@@ -363,6 +365,7 @@ async function buildPlan(token,options){
     }
     if(host.groups.length>1)regions.push({g,boxes:sweptBoxes(g,faces,fit)});
     for(const [c,row] of SurfaceRows214.materialize(g,faces,fit))rows.set(c,row);
+    if(fit.stats?.usedDefaultSensitivity)usedDefaultSensitivity=true;
     const shift=fit.stats?.maxDisplacement||0;
     roundPatches+=fit.stats?.roundPatches||0;
     maxDisplacement=Math.max(maxDisplacement,shift);
@@ -379,10 +382,10 @@ async function buildPlan(token,options){
     const v=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
     for(let i=0;i<b.length;i+=6)for(let k=0;k<3;k++){v[k]=Math.min(v[k],b[i+k]);v[k+3]=Math.max(v[k+3],b[i+3+k]);}return v;
   });
-  for(let i=0;i<bounds.length;i++)for(let j=0;j<i;j++)if([0,1,2].every(k=>bounds[i][k]<=bounds[j][k+3]&&bounds[j][k]<=bounds[i][k+3]))throw Error('Arbeitsräume überlappen sich. Objekte einzeln prüfen.');
+  for(let i=0;i<bounds.length;i++)for(let j=0;j<i;j++)if([0,1,2].every(k=>bounds[i][k]<=bounds[j][k+3]&&bounds[j][k]<=bounds[i][k+3]))throw Object.assign(Error('Arbeitsräume überlappen sich. Objekte einzeln prüfen.'),{retryAtDefault:true});
   for(const {g,boxes} of regions)for(const other of host.groups)if(g!==other){
     await groupWorker(other,token);const r=await request('obstacles',{boxes});check(token);
-    if(r.blocked)throw Error('Ein Nachbarobjekt liegt im Arbeitsraum. Bereich verkleinern.');
+    if(r.blocked)throw Object.assign(Error('Ein Nachbarobjekt liegt im Arbeitsraum. Bereich verkleinern.'),{retryAtDefault:true});
   }
   if(!rows.size){
     if(!token.simpleRepair)throw Error('Keine Änderung in der Auswahl.');
@@ -398,7 +401,7 @@ async function buildPlan(token,options){
     const detail=unchangedReasons.size===1?reasons[reason]:null;
     throw Error((detail||'Für diese Markierung ließ sich keine sichere Füllung berechnen.')+' Das Modell ist unverändert.');
   }
-  check(token);return {rows,descriptions,unchangedGroups,maxDisplacement,roundPatches,epoch:token.epoch,revision:host.revision};
+  check(token);return {rows,descriptions,unchangedGroups,maxDisplacement,roundPatches,usedDefaultSensitivity,epoch:token.epoch,revision:host.revision};
 }
 el('Preview').onclick=()=>run(async token=>{
   const plan=await buildPlan(token,settings());
@@ -420,14 +423,22 @@ el('Apply').onclick=()=>{
   },'commit');
 };
 el('EasyRepair').onclick=()=>run(async token=>{
-  const plan=await buildPlan(token,{tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
-    colorProtection:true,wallProtection:true,fillSensitivity:number('EasySensitivity')/100});
+  const options={tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
+    colorProtection:true,wallProtection:true,fillSensitivity:number('EasySensitivity')/100};
+  let plan,usedDefault=false;
+  try{plan=await buildPlan(token,options);}catch(error){
+    check(token);
+    if(options.fillSensitivity<=1||!error.retryAtDefault)throw error;
+    plan=await buildPlan(token,{...options,fillSensitivity:1});
+    usedDefault=true;
+  }
   await commitPlan(token,plan);
   const partial=plan.unchangedGroups?' Einzelne markierte Objekte ergaben keine sichere Änderung.':'';
   const action=plan.roundPatches
     ? 'Rundung an '+count(plan.roundPatches)+(plan.roundPatches===1?' Stelle':' Stellen')+' aufgefüllt und gesichert.'
     : 'Lokal aufgefüllt und gesichert. Größte Anhebung '+host.formatDistance(plan.maxDisplacement)+'.';
-  status(action+partial+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
+  const level=usedDefault||plan.usedDefaultSensitivity?' Für die geschützte Fläche wurden 100 % verwendet.':'';
+  status(action+level+partial+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
 },'repair');
 el('EasyUndo').onclick=async()=>{
   if(activeJob||host.locked||!host.canUndoRepair())return;

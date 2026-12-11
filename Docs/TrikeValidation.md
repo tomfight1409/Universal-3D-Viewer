@@ -118,3 +118,18 @@ An einer Restmulde enthält der vierte Nachbarring 118 Eckpunkte, 321 eindeutige
 Eine zweite Markierung mit einem einzigen breiten Zickzackstrich erfasste 3.295 Dreiecke und füllte 16 Stellen. Sie halbierte ebenfalls 81 der 261 tiefsten Proben. Bei zehn Messstrahlen nahm die Tiefe um mehr als 0,002 mm zu. Daher ist das zuerst untersuchte Strichpaar die bereitgestellte Vergleichsdatei.
 
 Geometrie und beide Farbströme außerhalb der Reparatur waren bitgleich. Der reguläre 3MF-Download wurde vollständig erneut eingelesen. Positions- und RGB-Daten aller Eckpunkte sowie die unveränderten Archivteile einschließlich Filamentfarbkonfiguration wurden geprüft. Die vollständige Wiederherstellung aus IndexedDB stimmte mit den ursprünglichen GPU-Daten überein. Modell und Bildvergleiche liegen ausschließlich im lokalen Projekt. [Mobile-Safari-Prüfung](RepairValidation.md)
+
+## V2.14 Beta R6 · Empfindlichkeit am gleichen Bügel
+
+Die Desktop-Prüfung verwendete für alle drei Stufen dasselbe vollständige Vierfarbenmodell, dieselbe Kamera und dieselben 2.851 markierten Originaldreiecke. Bei 0, 50 und 100 % ergab der Vergleich der Ersatzkoordinaten, Dreiecke und Farbzuordnungen mit dem veröffentlichten R5-Code jeweils bytegleiche Ergebnisse.
+
+| Messung auf der Desktop-Markierung | 100 % | 150 % | 200 % |
+|---|---:|---:|---:|
+| Aufgefüllte Stellen | 14 | 19 | 21 |
+| Alte → neue Dreiecke im Reparaturbereich | 936 → 660 | 979 → 703 | 990 → 714 |
+| Tiefe an einer zusätzlichen flachen Mulde | 0,00759 mm | 0,00759 mm | 0,00000 mm |
+| Tiefe an einer zweiten Mulde | 0,01059 mm | 0,00636 mm | 0,00636 mm |
+
+Der Nullwert bezeichnet die erreichte geschätzte Schulterhöhe an einem festen Messstrahl. Ein weiter außen gewählter Schulterbereich ergibt dort bei 200 % eine Resttiefe von 0,00103 mm. Im festen Raster über den gesamten Bügel wurden zwei von 2.608 Proben gegenüber 100 % um mehr als 0,002 mm flacher. Keine wurde um diesen Betrag tiefer. Die größte Resttiefe blieb bei 0,05207 mm. An den zehn Querschnitten blieben die Nachbarabstände erhalten. Die größte Änderung der kleinen Querschnittsweite gegenüber dem Original betrug 0,00603 mm. Alle 214 äußeren Nahtkanten schlossen exakt an. Es entstanden keine neuen Nullflächen, festgestellten Überschneidungen oder Nahtwinkel über 60°.
+
+Bei der Mobilprüfung wurde eine eigene Markierung aus zwei Pinselstrichen auf 2.937 Dreiecken festgehalten. Bei 100 % füllte der Einfachmodus 12 Stellen (834 → 470 Dreiecke), bei 200 % waren es 20 (917 → 553). Unabhängige lokale Normalprofile bestätigten bei den acht zusätzlichen Stellen eine um 0,00116 bis 0,00710 mm geringere Tiefe. Im festen Raster wurden fünf Proben um mehr als 0,002 mm flacher, keine um diesen Betrag tiefer. Die größte Resttiefe betrug auch hier 0,05207 mm. Die ursprüngliche unbeschädigte Modelloberfläche ist unbekannt. [Browser- und Exportprüfung](RepairValidation.md)

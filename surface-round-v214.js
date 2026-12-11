@@ -58,7 +58,9 @@ function chartAt(g,seed,radius,ctx){
   if(queue.length>1500||--ctx.work<0)return null;
   const f=queue[i],ii=ids(g,f),p=ii.map(ctx.point),dist=p.map(q=>len(sub(q,o)));
   if(Math.min(...dist)>1.3*radius)continue;
-  faces.push(f);const n=fn(g,f);normal=add(normal,mul(n,g.areas[f]));
+  faces.push(f);const n=fn(g,f);let weight=g.areas[f];
+  if(ctx.weightCenter)weight*=Math.max(.1,1.4-(dist[0]+dist[1]+dist[2])/(3*radius));
+  normal=add(normal,mul(n,weight));
   for(let k=0;k<3;k++){
    const nc=g.neighbors[3*f+k];if(nc<0||seen.has(nc)||Math.min(dist[k],dist[(k+1)%3])>1.3*radius)continue;
    if(dot(n,fn(g,nc))<.2)continue;
@@ -100,10 +102,10 @@ function conicalTip(chart){
  }
  return agree>=10 && quantile(slopes,.9)-quantile(slopes,.1)<.25*quantile(slopes,.5)+.055;
 }
-function reference(g,chart,ctx){
+function reference(g,chart,ctx,offset=.21){
  const obs=[];
  for(let k=0;k<16;k++)for(let ring=0;ring<3;ring++){
-  const a=(k+.21)*2*Math.PI/16,r=[.62,.86,1.10][ring],p=chart.sample(r*Math.cos(a),r*Math.sin(a));
+  const a=(k+offset)*2*Math.PI/16,r=[.62,.86,1.10][ring],p=chart.sample(r*Math.cos(a),r*Math.sin(a));
   if(p&&dot(fn(g,p[3]),chart.n)>.34)obs.push({p,k,ring});
  }
  const models=[],errors=[];
@@ -483,12 +485,12 @@ function markedFold(g,disk,chart){
  }
  return count>=4&&backward>area*.06;
 }
-function textured(g,chart,disk,ref){
+function textured(g,chart,disk,ref,threshold=16){
  let dirs=[],count=0;
  for(const f of disk.set){const n=fn(g,f);
   for(let k=0;k<3;k++){
    const h=g.neighbors[3*f+k];if(h<=f||!disk.set.has(h))continue;
-   const m=fn(g,h),cos=dot(n,m);if(cos>Math.cos(16*Math.PI/180))continue;
+   const m=fn(g,h),cos=dot(n,m);if(cos>Math.cos(threshold*Math.PI/180))continue;
    const v=sub(n,m),dir=unit([dot(v,chart.u),dot(v,chart.v),0]);count++;
    if(!dirs.some(d=>Math.abs(dot(d,dir))>.98))dirs.push(dir);
   }
@@ -649,6 +651,165 @@ function pocketFlank(g,foot,ctx,opt,seeds){
  }
  return null;
 }
+// Within the connected neighborhood of an already supported crater, use
+// actual face centers to corroborate shallower defects between sample rays.
+// A single displaced grid point and the interpolated points of its incident
+// fan are one observation. Require two other measured vertices in distinct
+// directions on the same original star, below both independent shoulders.
+function resolvedFloor(g,v,chart,models,h,noise){
+ const center=chart.p2(v),directions=[],visited=new Set([v]);
+ for(const f of g.inc.subarray(g.offsets[v],g.offsets[v+1]))for(const w of ids(g,f)){
+  if(visited.has(w))continue;visited.add(w);
+  const p=chart.p2(w),x=p[0]-center[0],y=p[1]-center[1],b=basis(p[0],p[1]);
+  if(Math.hypot(x,y)<1e-5||Math.min(dot(models[0],b),dot(models[1],b))-p[2]<=Math.max(.7*noise,.16*h))continue;
+  const dir=unit([x,y,0]);
+  if(directions.some(d=>dot(d,dir)<.80))return true;
+  directions.push(dir);
+ }
+ return false;
+}
+function closedNeighborhood(g,chart){
+ return chart.faces.every(f=>g.neighbors[3*f]>=0&&g.neighbors[3*f+1]>=0&&g.neighbors[3*f+2]>=0);
+}
+function sectorLift(g,v,pitch,ctx,radiusInEdges,minimum){
+ const radius=pitch*radiusInEdges,chart=chartAt(g,v,radius,ctx);
+ if(!chart||!closedNeighborhood(g,chart))return null;
+ const fan=g.inc.subarray(g.offsets[v],g.offsets[v+1]);
+ if(!fan.every(f=>dot(chart.n,fn(g,f))>.10))return null;
+ const atCenter=chart.sample(0,0);if(!atCenter||Math.abs(atCenter[2])>2e-6)return null;
+ const samples=[];
+ for(const f of chart.faces){
+  const n=fn(g,f),alignment=dot(n,chart.n);if(alignment<.45)continue;
+  const p=mul(ids(g,f).map(chart.p2).reduce(add,[0,0,0]),1/3);
+  const [x,y,z]=p,r=Math.hypot(x,y);if(r<.43||r>1.17||Math.abs(z)>.75)continue;
+  const sector=Math.floor((Math.atan2(y,x)+Math.PI)*8/Math.PI)%16;
+  samples.push({p,n,sector,w:Math.min(.10,g.areas[f]/(radius*radius))*alignment});
+ }
+ const models=[],errors=[];
+ for(let parity=0;parity<2;parity++){
+  const train=samples.filter(s=>s.sector%2===parity),hold=samples.filter(s=>s.sector%2!==parity);
+  if(new Set(train.map(s=>s.sector)).size<6||train.length<10||hold.length<10)return null;
+  const rows=train.map(s=>basis(s.p[0],s.p[1])),z=train.map(s=>s.p[2]);
+  let weights=train.map(s=>s.w),c;
+  for(let iter=0;iter<4;iter++){
+   c=solve(rows,z,weights);if(!c)return null;
+   const residual=z.map((h,i)=>h-dot(rows[i],c)),mad=Math.max(.006,quantile(residual.map(Math.abs),.5));
+   weights=train.map((s,i)=>s.w*(residual[i]<-.5*mad?.55:1)/(1+(residual[i]/(2*mad))**2));
+  }
+  if(Math.hypot(c[1],c[2])>.85||Math.abs(c[3]+c[5])+Math.hypot(c[3]-c[5],c[4])>1.55)return null;
+  const good=new Set(),err=[];
+  for(const s of hold){
+   const [x,y,z]=s.p,e=Math.abs(z-dot(c,basis(x,y)));err.push(e);
+   const dx=c[1]+2*c[3]*x+c[4]*y,dy=c[2]+c[4]*x+2*c[5]*y;
+   const n=unit(sub(sub(chart.n,mul(chart.u,dx)),mul(chart.v,dy)));
+   if(e<.055&&dot(n,s.n)>.82)good.add(s.sector);
+  }
+  if(good.size<5||![0,4,8,12].every(q=>[0,1,2,3].some(j=>good.has(q+j))))return null;
+  models.push(c);errors.push(quantile(err,.5));
+ }
+ const h=Math.min(models[0][0],models[1][0]),sigma=Math.max(.006,Math.abs(models[0][0]-models[1][0]),...errors);
+ if(h<=2*sigma||h<=minimum||h>.4||h*radius>ctx.maxMove)return null;
+ const c=models[0].map((x,i)=>(x+models[1][i])*.5);
+ if(!resolvedFloor(g,v,chart,models,h,sigma)||!stableShoulders(samples,c,sigma)||conicalTip(chart))return null;
+ const target=add(ctx.point(v),mul(chart.n,(h-sigma)*radius)).map(Math.fround);
+ return len(sub(target,ctx.point(v)))<=ctx.maxMove?target:null;
+}
+// Preserve the original connectivity for supplementary shallower repairs.
+// Guard the complete displacement field, including the actual retained seam.
+function applyLifts(g,moves,ctx,opt,commit){
+ if(!moves.size)return false;
+ const guard=root.SurfaceFit214||(typeof require==='function'&&require('./surface-fit-v214.js'));
+ if(!guard?.guardLift)return false;
+ guard.guardLift(g,moves,{wallBlocked:0,reducedSteps:0,foldBlocked:0});
+ if(!moves.size)return false;
+ const active=new Set();for(const v of moves.keys())for(const f of g.inc.subarray(g.offsets[v],g.offsets[v+1]))active.add(f);
+ let applied=false;
+ for(const start of active){
+  const parents=[start];active.delete(start);
+  for(let j=0;j<parents.length;j++)for(const h of g.neighbors.subarray(3*parents[j],3*parents[j]+3))if(active.delete(h))parents.push(h);
+  const set=new Set(parents),vertices=[...new Set(parents.flatMap(f=>ids(g,f)))],local=new Map(vertices.map((v,i)=>[v,i]));
+  const verts=vertices.map(v=>moves.get(v)||ctx.point(v)),children=parents.map(f=>ids(g,f).map(v=>local.get(v)));
+  const keys=vertices.map(v=>moves.has(v)?-1:v),delta=vertices.map((v,i)=>sub(verts[i],ctx.point(v)));
+  const max=Math.max(...delta.map(len)),chart={n:unit(delta.reduce(add,[0,0,0])),radius:max};
+  const patch={set,verts,children,keys,parents,max,depth:max,deepest:max,chart};
+  if(max>0&&max<=opt.maxMove&&valid(g,patch,ctx)){commit(patch);applied=true;}
+ }
+ return applied;
+}
+function freeFan(g,v,ctx,opt){
+ if(ctx.locked.has(v)||ctx.fixed.has(v))return false;
+ const fan=g.inc.subarray(g.offsets[v],g.offsets[v+1]),first=ctx.selected.get(fan[0]);
+ if(first===undefined||opt.current[first]===0xffffffff||opt.original[first]===0xffffffff)return false;
+ const same=f=>opt.current[ctx.selected.get(f)]===opt.current[first]&&opt.original[ctx.selected.get(f)]===opt.original[first];
+ return fan.every(f=>ctx.allowed.has(f)&&!ctx.used.has(f)&&same(f)&&g.neighbors.subarray(3*f,3*f+3).every(h=>
+  !ctx.used.has(h)&&(!ctx.selected.has(h)||same(h))));
+}
+function centralLifts(g,chart,ref,disk,ctx,opt){
+ const moves=new Map();
+ for(const v of disk.vertices){
+  if(disk.rim.has(v)||!freeFan(g,v,ctx,opt))continue;
+  const p=chart.p2(v),b=basis(p[0],p[1]),a=dot(ref.models[0],b),c=dot(ref.models[1],b);
+  const h=Math.min(a,c)-p[2];
+  if(h<2*ref.error||Math.abs(a-c)>Math.max(ref.error*2,h*.45)||!resolvedFloor(g,v,chart,ref.models,h,ref.error))continue;
+  const surface=chart.sample(p[0],p[1]);if(!surface||Math.abs(surface[2]-p[2])>2e-6)continue;
+  const boundary=Math.min(...disk.uv.map(q=>Math.hypot(p[0]-q[0],p[1]-q[1])));
+  const rise=(h-ref.error)*chart.radius*smooth(boundary/.30),target=add(ctx.point(v),mul(chart.n,rise)).map(Math.fround);
+  if(rise>0&&len(sub(target,ctx.point(v)))<=opt.maxMove)moves.set(v,target);
+ }
+ return moves;
+}
+function fillNearby(g,ctx,opt,boost,seen,commit){
+ if(!ctx.used.size)return;
+ const band=[...ctx.used],region=new Set(band),levels=Math.ceil(4+8*boost);
+ let frontier=0;
+ for(let layer=0;layer<levels&&frontier<band.length;layer++){
+  const end=band.length;
+  for(;frontier<end;frontier++){
+   const f=band[frontier];
+   for(const h of g.neighbors.subarray(3*f,3*f+3))if(ctx.allowed.has(h)&&!region.has(h)&&dot(fn(g,f),fn(g,h))>0){region.add(h);band.push(h);}
+  }
+ }
+ const candidates=new Set(),moves=new Map();
+ for(const f of band)if(!ctx.used.has(f))for(const v of ids(g,f))if(!seen.has(v)&&!ctx.fixed.has(v)&&!ctx.locked.has(v))candidates.add(v);
+ const bounded={...ctx,maxMove:opt.maxMove,weightCenter:true,work:1200000,probes:3200000};
+ for(const v of candidates){
+  if(bounded.work<=0||bounded.probes<=0)break;
+  const fan=g.inc.subarray(g.offsets[v],g.offsets[v+1]),neighbors=new Set();
+  if(!freeFan(g,v,ctx,opt))continue;
+  for(const f of fan)for(const w of ids(g,f))if(w!==v)neighbors.add(w);
+  const pitch=quantile([...neighbors].map(w=>len(sub(ctx.point(w),ctx.point(v)))),.5);
+  for(const size of [5,8,3.8,6.3,9.5]){
+   const target=sectorLift(g,v,pitch,bounded,size,.05-.032*boost);
+   if(target){moves.set(v,target);break;}
+  }
+ }
+ applyLifts(g,moves,ctx,opt,commit);
+}
+// More sensitivity searches additional physical radii and independent
+// angular samples. Each level keeps accepted lower-level patches in place.
+function discover(g,seeds,ctx,opt,seen,commit,sizes,offset,roughness){
+ for(const seed of seeds){
+  if(ctx.work<0||ctx.probes<0||ctx.audit<0||ctx.contact.left<0||ctx.result.length>=128)break;
+  if(seen.has(seed.v)||ctx.locked.has(seed.v))continue;
+  for(const size of sizes){
+   const chart=chartAt(g,seed.v,seed.pitch*size,ctx);if(!chart||roughness<16&&!closedNeighborhood(g,chart))continue;
+   const ref=reference(g,chart,ctx,offset);if(!ref)continue;
+   const disk=sourceDisk(g,seed.v,chart,ref,ctx);
+   let patch=null;
+   if(disk&&textured(g,chart,disk,ref,roughness)){
+    if(roughness<16){
+     if(applyLifts(g,centralLifts(g,chart,ref,disk,ctx,opt),ctx,opt,commit))break;
+     continue;
+    }
+    const sources=[...disk.set].map(f=>ctx.selected.get(f)),first=sources[0];
+    if(opt.current[first]!==0xffffffff&&opt.original[first]!==0xffffffff&&sources.every(i=>opt.current[i]===opt.current[first]&&opt.original[i]===opt.original[first]))
+     patch=triangulate(chart,ref,disk,ctx,opt);
+   }
+   if(!patch||!valid(g,patch,ctx))continue;
+   commit(patch);break;
+  }
+ }
+}
 function rebuild(g,faces,opt={}){
  if(!faces?.length||faces.length>100000||!g.neighbors||!(opt.maxMove>0&&Number.isFinite(opt.maxMove))||opt.strength===0)return null;
  if(opt.current?.length!==faces.length||opt.original?.length!==faces.length)return null;
@@ -662,7 +823,8 @@ function rebuild(g,faces,opt={}){
   else allowed.add(f);
  }
  const ctx={g,point,locked,fixed,allowed,used,result,selected,work:1200000,probes:22000000,audit:5000000,contact:{left:5000000}};
- const cache=new Map(),seeds=[];
+ const boost=Number.isFinite(opt.fillSensitivity)?Math.max(0,Math.min(1,opt.fillSensitivity-1)):0;
+ const cache=new Map(),seeds=[],extraSeeds=[];
  for(const v of hits.keys()){
   if(fixed.has(v)||locked.has(v))continue;
   if(persistentEdge(g,v,point,cache)){locked.add(v);continue;}
@@ -672,6 +834,7 @@ function rebuild(g,faces,opt={}){
   }
   const n=unit(sum),ds=[...nei].map(w=>sub(point(w),point(v))),slope=ds.reduce((a,d)=>a+dot(n,unit(d)),0)/ds.length;
   if(slope>.018)seeds.push({v,slope,pitch:quantile(ds.map(len),.5)});
+  else if(boost>0&&slope>.018-.009*boost)extraSeeds.push({v,slope,pitch:quantile(ds.map(len),.5)});
  }
  seeds.sort((a,b)=>b.slope-a.slope||a.v-b.v);
  const seen=new Set();let max=0,depth=0;
@@ -686,23 +849,30 @@ function rebuild(g,faces,opt={}){
  for(const pocket of pending){
   const patch=pocketFlank(g,pocket,ctx,opt,seeds);if(patch)commit(patch);
  }
- for(const seed of seeds){
-  if(ctx.work<0||ctx.probes<0||ctx.audit<0||ctx.contact.left<0||result.length>=128)break;
-  if(seen.has(seed.v)||locked.has(seed.v))continue;
-  for(const size of [5,3.8,7.5,2.7]){
-   const chart=chartAt(g,seed.v,seed.pitch*size,ctx);if(!chart)continue;
-   const ref=reference(g,chart,ctx);if(!ref)continue;
-   const disk=sourceDisk(g,seed.v,chart,ref,ctx);if(!disk||!textured(g,chart,disk,ref))continue;
-   const sources=[...disk.set].map(f=>selected.get(f)),first=sources[0];
-   if(opt.current[first]===0xffffffff||opt.original[first]===0xffffffff||sources.some(i=>opt.current[i]!==opt.current[first]||opt.original[i]!==opt.original[first]))continue;
-   const patch=triangulate(chart,ref,disk,ctx,opt);
-   if(!patch||!valid(g,patch,ctx))continue;
-   commit(patch);break;
+ discover(g,seeds,ctx,opt,seen,commit,[5,3.8,7.5,2.7],.21,16);
+ const baselineRoundPatches=result.length;
+ if(boost>0){
+  extraSeeds.sort((a,b)=>b.slope-a.slope||a.v-b.v);
+  const passes=[
+   {sizes:[4.4,6.1],offset:.68,threshold:15},
+   {sizes:[3.25,8.8],offset:.46,threshold:14},
+   {sizes:[2.3,5.55],offset:.92,threshold:13},
+   {sizes:[6.75,10.5],offset:.12,threshold:12}
+  ];
+  for(let stage=0;stage<2;stage++){
+   const level=Math.min(boost,(stage+1)*.5);
+   const candidates=seeds.concat(extraSeeds.filter(s=>s.slope>.018-.009*level));
+   for(const pass of passes.slice(stage*2,Math.ceil(level*4))){
+    const bounded={...ctx,work:360000,probes:7000000,audit:1200000,contact:{left:1600000}};
+    discover(g,candidates,bounded,opt,seen,commit,pass.sizes,pass.offset,pass.threshold);
+   }
+   fillNearby(g,ctx,opt,level,seen,commit);
+   if(level===boost)break;
   }
  }
  if(!result.length)return null;
  return {vertices:new Uint32Array(),positions:new Float32Array(),reason:'',shape:'Lokal rekonstruierte Rundung',
-  stats:{moved:0,roundPatches:result.length,maxDisplacement:max,deepestDeficit:depth},
+  stats:{moved:0,roundPatches:result.length,maxDisplacement:max,deepestDeficit:depth,...(boost?{baselineRoundPatches}:{})},
   patch:{replace:Uint32Array.from(used).sort(),parents:Uint32Array.from(result.flatMap(v=>v.parents)),positions:Float32Array.from(result.flatMap(p=>p.children.flatMap(t=>t.flatMap(i=>p.verts[i]))))}};
 }
 const api={rebuild};root.SurfaceRound214=api;if(typeof module==='object')module.exports=api;

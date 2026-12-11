@@ -162,3 +162,44 @@ test('a topological handle retains its tunnel even when its visible rim is a sin
   assert.equal(vertices.size-edges.size+witness.length,-1);
   assert.ok(!rebuild(g,faces,opt)?.patch);
 });
+
+test('R5 repair remains byte-identical up to 100 percent, including its legacy default', () => {
+  const {createHash}=require('node:crypto'),{g,faces,opt}=grid(damaged);
+  // R5 fe723ee7, hashes of replace, parents and Float32 child positions in order.
+  for(const fillSensitivity of [0,.38,.72,1,undefined]){
+    const result=rebuild(g,faces,{...opt,fillSensitivity}),p=result.patch;
+    const hash=createHash('sha256');
+    for(const field of [p.replace,p.parents,p.positions])hash.update(Buffer.from(field.buffer,field.byteOffset,field.byteLength));
+    assert.equal(hash.digest('hex'),'46d0a9e3795800cd1386216fd85738bae3c3180f925ac19ff483c23b3237c17c');
+    assert.equal(result.stats.baselineRoundPatches,undefined);
+  }
+});
+test('higher sensitivity can resolve a shallow crater while every detected height stays within its physical reference', () => {
+  const {g,faces,opt}=grid((x,y)=>[x,y,form(x,y)-.25*pit(x,y)]);
+  assert.equal(rebuild(g,faces,opt),null);
+  const mid=rebuild(g,faces,{...opt,fillSensitivity:1.5}),high=rebuild(g,faces,{...opt,fillSensitivity:2});
+  assert.equal(high.stats.baselineRoundPatches,0);
+  assert.ok(mid?.patch);
+  const z=heightAt(high.patch.positions,0,0);
+  assert.ok(z>-.035&&z<=.002,'depth at original center '+z);
+  assert.equal(heightAt(mid.patch.positions,0,0),z);
+  assert.ok(validateReplacement(g,faces,high,opt).checks>0);
+});
+test('a single grid outlier next to a real crater stays fixed at double sensitivity', () => {
+  const x0=1.6,pitch=.2;
+  const {g,faces,opt}=grid((x,y)=>[x,y,-pit(x,y)-(Math.abs(x-x0)<.01&&Math.abs(y)<.01?.1*pitch:0)]);
+  const result=rebuild(g,faces,{...opt,fillSensitivity:2});
+  assert.ok(result?.patch);
+  assert.equal(heightAt(result.patch.positions,x0,0),-Infinity);
+});
+test('supplementary detection retains a nearby groove and through-hole with sloped shoulders', () => {
+  for(const hole of [false,true]){
+    const profile=hole?(x,y)=>-.36*Math.max(0,1-Math.hypot(x-1.6,y)/.8):x=>-.6*Math.max(0,1-Math.abs(x-1.6)/.55);
+    const omit=hole?(x,y)=>Math.hypot(x-1.6,y)<.4:()=>false;
+    const {g,faces,opt}=grid((x,y)=>[x,y,profile(x,y)-pit(x,y)],omit);
+    const base=rebuild(g,faces,opt),result=rebuild(g,faces,{...opt,fillSensitivity:2});
+    const old=new Set(base?.patch.replace||[]);
+    for(const f of result?.patch.replace||[])if(!old.has(f))
+      for(const v of g.idx.subarray(f*3,f*3+3))assert.ok(g.xyz[v*3]<.95,'changed manufactured shoulder');
+  }
+});
