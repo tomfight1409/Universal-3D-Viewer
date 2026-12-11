@@ -258,3 +258,29 @@ test('large one-sided mixed brush selection fills supported craters and fixes it
  const unchanged=preview(clean,clean.roi,{tool:'fill',maxMove:.27});
  assert.equal(unchanged.vertices.length,0,'smooth tube, collar and aperture have no fill deficit');
 });
+
+test('fill sensitivity selects whole basins by depth relative to their footprint',()=>{
+ const n=43,cols=[10,21,32],depths=[.035,.16,.50],peak=j=>21*n+j;
+ const mesh=grid(n,n,(i,j)=>[j*.4,i*.4,-depths.reduce((sum,h,k)=>sum+h*taper(i,j,21,cols[k],4),0)],
+  {select:(i,j)=>i>=6&&i<36&&j>=3&&j<39});
+ const options={tool:'fill',strength:1,maxMove:1};
+ const legacy=preview(mesh,mesh.roi,options),apply=s=>preview(mesh,mesh.roi,{...options,fillSensitivity:s});
+ const high=apply(1),mid=apply(.7),low=apply(0);
+ assert.deepEqual(high,legacy);
+ for(const [result,accepted] of [[high,[true,true,true]],[mid,[false,true,true]],[low,[false,false,true]]]){
+  const after=validate(mesh,result);
+  for(let k=0;k<cols.length;k++){
+   const id=peak(cols[k]);
+   if(accepted[k])assert.ok(Math.abs(after(id)[2])<.001);
+   else for(const v of result.vertices)assert.ok(Math.hypot(Math.floor(v/n)-21,v%n-cols[k])>=4);
+  }
+  assert.ok(result.stats.angles.p95After<=result.stats.angles.p95Before+.5);
+ }
+ assert.equal(low.stats.sensitivitySkippedBasins,2);assert.equal(low.stats.sensitivityAcceptedBasins,1);
+ for(const s of [-1,1.1,NaN])assert.throws(()=>apply(s),/Füllempfindlichkeit/);
+ const shallow=grid(n,n,(i,j)=>[j*.4,i*.4,-.035*taper(i,j,21,21,4)],{select:(i,j)=>i>=7&&i<34&&j>=7&&j<34});
+ const none=preview(shallow,shallow.roi,{...options,fillSensitivity:0});
+ assert.equal(none.vertices.length,0);assert.match(none.reason,/Empfindlichkeit erhöhen/);
+ const closed=Uint32Array.from({length:mesh.xyz.length/3},(_,v)=>v);
+ assert.equal(preview(mesh,mesh.roi,{...options,fillSensitivity:1,lockedVertices:closed}).vertices.length,0);
+});

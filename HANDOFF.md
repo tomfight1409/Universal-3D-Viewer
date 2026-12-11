@@ -135,3 +135,7 @@ Einstieg für den unabhängigen Reviewer über [LocalSurfaceRepair.md](Docs/Loca
 ## V2.14 Beta R2 · Vorschau beim normalen Füllpinsel
 
 Zweig `fix/v214-repair-preview-feedback`. Die iPhone-Bilder zeigten eine erfolgreiche Auswahl von 6.168 Dreiecken und die Ablehnung der gemeinsamen Sollfläche. Auf dem roten Bügel unter den Scheinwerfern mit 6.174 neu markierten Dreiecken reproduziert. Der Füllpinsel kann dort jetzt einen örtlichen Vorschlag erzeugen. Das Dock zeigt Bearbeitungszustand, Ablehnungsgrund oder tatsächliche Verschiebung direkt unter der Taste. An der geprüften Markierung sank die gemessene Tiefe einer Vertiefung am schmalen Schaft von 0,02778 auf 0,01764 mm. Die tiefste Probe am fixierten Anschluss blieb bei 0,06243 mm. Die ausgewählte Fläche ist aus dem Foto nachgestellt. Ein physischer Gerätetest der Korrektur steht aus. [Messung am Trike](Docs/TrikeValidation.md) · [Tests](Docs/RepairValidation.md) · [Claude-Review](Docs/ClaudeReview.md)
+
+## V2.14 Beta R3 · Einfacher Reparaturablauf
+
+`fix/v214-krater-antippen` bündelt Pinsel und gesicherte Füllübernahme im Einfachmodus. Markieren, bei Bedarf Empfindlichkeit anpassen, Reparieren. Der Expertenmodus enthält weiterhin Auswahltypen, Spezialwerkzeuge, globale Reparatur und Vorher-Nachher-Vorschau. Die einfache und die bestätigte Expertenübernahme verwenden dieselbe Sicherungstransaktion. Die vierfarbige Referenzdatei wurde mit einem einzelnen Klick am roten Schaft geprüft. [Trike-Bericht](Docs/TrikeValidation.md) · [Prüfprotokoll](Docs/RepairValidation.md)

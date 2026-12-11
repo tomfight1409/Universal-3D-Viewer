@@ -259,3 +259,7 @@ Separater Testviewer viewer-v2135-beta.html mit editor-v2135.js und project-back
 ## 10.12.2026 · Beta R2 · Einseitige Pinselmarkierung
 
 Die ursprüngliche Vorschau an einer vergleichbaren Auswahl am Scheinwerferbügel mit 6.174 Dreiecken reproduziert und den Ausgangszustand mit festgehaltener Kamera lokal gesichert. Für gemischte lokale Flächen den Füllpinsel um getrennt geprüfte Schulterproben ergänzt. Eine breite, konstruktive Mulde diente nach dem Claude-Review als Gegenprobe. Der Status steht jetzt beim Vorschauknopf und zeigt die tatsächlich berechnete Änderung. Geometrie, beide Farbstände und Wiederherstellung am vollständigen Modell geprüft. Die tiefsten Stellen im fixierten Rand bleiben offen. [Trike-Prüfung](TrikeValidation.md) · [Prüfablauf](RepairValidation.md)
+
+## 11.12.2026 · Beta R3 · Markieren und Reparieren
+
+Nutzerrückmeldung zur Verwechslung der Auswahl- und Lochrandwerkzeuge aufgenommen. Der einfache Ablauf bietet direktes Markieren, einen Empfindlichkeitsregler und die gesicherte Reparatur. Im Expertenmodus bleiben die getrennten Vorschau- und Übernahmeschritte verfügbar. Die Empfindlichkeit filtert ganze Vertiefungen anhand ihrer Tiefe, Fläche und Messunsicherheit. 100 % ergibt die bisherige Füllgeometrie. Synthetische Gegenproben, Wiederholung nach einem Sicherungsfehler, Moduswechsel mit vorhandener Markierung und Vollmodelltests in Chrome und im iPhone-Simulator durchgeführt. [Tests](RepairValidation.md) · [Realmodell](TrikeValidation.md)

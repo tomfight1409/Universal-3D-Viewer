@@ -42,13 +42,13 @@ self.onmessage=async({data:m})=>{
           if(['reconstruct','tube','tube-band','hole'].includes(m.options?.tool)&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js');
           progress(.1,'Solloberfläche anpassen');
           if(m.options?.tool==='tube-band'){
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r2');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r3');
             if(!self.SurfaceTubeBand214)importScripts('./surface-tube-band-v214.js');
             result=SurfaceTubeBand214.rebuild(mesh,m.faces,m.options);
           }else if(m.options?.tool==='hole'){
             result=SurfaceRemesh214.hole(mesh,m.faces,m.options);
           }else{
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r2');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r3');
             result=SurfaceFit214.preview(mesh,m.faces,m.options,(fraction,stage)=>progress(.1+.6*fraction,stage));
             if(result.stats.angleRejected)throw Error(result.reason);
             if(['reconstruct','tube'].includes(m.options?.tool)){
