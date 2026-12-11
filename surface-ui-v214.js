@@ -9,6 +9,7 @@ const count=n=>n.toLocaleString('de-DE'), number=id=>{
   return value;
 };
 let selection=new Map(), zoneMaps=new Map(), reports=[], proposal=null, gesture=null, marking=false;
+const pockets=new Map();
 let previewFailed=false;
 let display=new Map(), compared=false, activeJob=null, serial=0, worker=null, workerGroup=null, pending=null;
 function status(message,state=''){
@@ -32,16 +33,16 @@ function dropWorker(){
   worker?.terminate();worker=null;workerGroup=null;
   if(pending){pending.reject(Error('Berechnung abgebrochen.'));pending=null;}
 }
-function request(type,payload){
+function request(type,payload,transfer=[]){
   if(!worker||pending)throw Error('Reparaturworker nicht bereit.');
   return new Promise((resolve,reject)=>{
     const id=++serial;pending={id,resolve,reject};
-    try{worker.postMessage({id,type,...payload});}catch(e){pending=null;reject(e);}
+    try{worker.postMessage({id,type,...payload},transfer);}catch(e){pending=null;reject(e);}
   });
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r4');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r5');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -119,7 +120,7 @@ function invalidate(){
   refresh();
 }
 function clearMarks(){
-  selection.clear();zoneMaps.clear();marking=false;gesture=null;el('Path').replaceChildren();
+  selection.clear();zoneMaps.clear();pockets.clear();marking=false;gesture=null;el('Path').replaceChildren();
   el('Subtract').setAttribute('aria-pressed','false');invalidate();
 }
 function reset(){
@@ -183,11 +184,26 @@ el('Subtract').onclick=()=>{const b=el('Subtract');b.setAttribute('aria-pressed'
 el('Clear').onclick=el('Discard').onclick=()=>{clearMarks();dropWorker();status('Markierung gelöscht.');};
 el('Cancel').onclick=()=>{if(activeJob&&activeJob.kind!=='commit'){activeJob.cancelled=true;dropWorker();status('Berechnung abgebrochen.');}};
 el('Compare').onclick=()=>{compared=!compared;host.redraw();refresh();};
+function brushFootprint(px,s,g,radius,projection){
+  // The color picker has finished reading the RGBA bytes. Reuse its bounded
+  // buffer for local face IDs and transfer ownership to the selection worker.
+  const rgba=px.data,ids=new Uint32Array(rgba.buffer,rgba.byteOffset,rgba.byteLength/4);
+  let chunk=null;
+  for(let i=0;i<ids.length;i++){
+    const k=4*i,id=65536*rgba[k]+256*rgba[k+1]+rgba[k+2]-1;
+    if(id<0){ids[i]=0xffffffff;continue;}
+    if(!chunk||id<chunk.base||id>=chunk.base+chunk.n)chunk=host.findFace(id)?.chunk;
+    ids[i]=chunk?.group===g?chunk.local+id-chunk.base:0xffffffff;
+  }
+  return {...projection,matrix:px.pickMatrix,width:s.rect.width,height:s.rect.height,points:s.points,radius,
+    front:{width:px.w,height:px.h,fullWidth:px.fullWidth,fullHeight:px.fullHeight,x:px.x0,y:px.y0,ids}};
+}
 async function selectedStroke(s,token){
   if(s.view!==host.strokeViewKey())throw Error('Ansicht während der Auswahl geändert.');
   const mode=s.mode,lasso=mode==='lasso',strip=mode==='strip',detail=mode==='detail';
   const brushRadius=s.simple?28:number('Radius'),radius=brushRadius*(detail?.4:1);
   const surfaceView=s.simple?host.surfaceView():undefined;
+  const projection=s.simple?host.surfaceProjection():null;
   const px=host.captureStroke({...s,radius:lasso||strip?1:radius,detail,gaps:false,erase:false});
   const first=px.points[0];
   let seed=host.findFace(host.detail.idAt(px.data,px.w,px.h,...first)),hits;
@@ -222,14 +238,30 @@ async function selectedStroke(s,token){
   }
   const req=strip?{type:'tubeStrip',path}:lasso?{type:'lasso',faces:allowed}:{type:'select',allowed,mode,surfaceView,sensitivity:s.simple ? 0.55 : number('Sensitivity')/100,
     radius:host.pixelSize()*(pathLength+brushRadius)*(detail?2.5:1)};
-  const result=await request(req.type,{...req,seed:seed.local});check(token);
+  if(s.simple){
+    req.footprint=brushFootprint(px,s,g,brushRadius,projection);
+    req.previousFaces=selection.get(g);
+  }
+  const result=await request(req.type,{...req,seed:seed.local},s.simple?[req.footprint.front.ids.buffer]:[]);check(token);
   const ids=new Set(selection.get(g)||[]);
   const subtract=!s.simple&&el('Subtract').getAttribute('aria-pressed')==='true';
   for(const f of result.faces)if(subtract)ids.delete(f);else ids.add(f);
   if(ids.size>100000)throw Error('Maximal 100.000 ausgewählte Dreiecke pro Objekt.');
   const sorted=Uint32Array.from(ids).sort();
   const zones=sorted.length?await request('zones',{faces:sorted}):null;check(token);
-  if(zones){selection.set(g,sorted);zoneMaps.set(g,zones);}else{selection.delete(g);zoneMaps.delete(g);}
+  if(zones){
+    selection.set(g,sorted);zoneMaps.set(g,zones);
+    // Keep the visibility evidence with the confirmed selection, even after
+    // orbiting. Subtraction drops incomplete pockets. Bound storage by the
+    // size of the selected mesh even when the same place is painted twice.
+    const candidates=[...(pockets.get(g)||[]),...(result.pockets||[])].sort((a,b)=>b.faces.length-a.faces.length);
+    const retained=[],claimed=new Set();
+    for(const pocket of candidates){
+      if(!pocket.faces.length||!pocket.faces.every(f=>ids.has(f)&&!claimed.has(f)))continue;
+      retained.push(pocket);for(const f of pocket.faces)claimed.add(f);
+    }
+    pockets.set(g,retained);
+  }else{selection.delete(g);zoneMaps.delete(g);pockets.delete(g);}
   invalidate();markers();
   status(s.simple?(result.faces.length?'Bereich markiert. Weiter markieren oder „Reparieren“ drücken.':'Keine Oberfläche getroffen. Die Stelle direkt am Modell antippen.'):count(result.faces.length)+' Dreiecke getroffen · '+count(tally())+' ausgewählt.');
 }
@@ -302,11 +334,11 @@ el('Analyze').onclick=()=>run(async token=>{
   reports=nextReports;reportView();markers();status(tally()?'Analyse abgeschlossen. Für die markierten Dreiecke jetzt „Vorschau“ wählen.':'Analyse abgeschlossen. Für eine Reparatur zuerst einen Bereich markieren.');
 });
 function sweptBoxes(g,faces,fit){
-  const boxes=[],idx=g.top.idx,xyz=g.top.xyz,move=new Map(),add=new Map();
+  const boxes=[],idx=g.top.idx,xyz=g.top.xyz,move=new Map(),add=new Map(),removed=new Set(fit.patch?.replace);
   fit.vertices.forEach((v,n)=>move.set(v,fit.positions.subarray(3*n,3*n+3)));
   if(fit.patch)fit.patch.parents.forEach((f,n)=>{if(!add.has(f))add.set(f,[]);add.get(f).push(n*9);});
   for(const f of faces){
-    const ids=idx.subarray(3*f,3*f+3);if(!add.has(f)&&!ids.some(v=>move.has(v)))continue;
+    const ids=idx.subarray(3*f,3*f+3);if(!removed.has(f)&&!add.has(f)&&!ids.some(v=>move.has(v)))continue;
     const b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
     const point=(p,i)=>{for(let k=0;k<3;k++){b[k]=Math.min(b[k],p[i+k]);b[3+k]=Math.max(b[3+k],p[i+k]);}};
     for(const v of ids){point(xyz,3*v);if(move.has(v))point(move.get(v),0);}
@@ -318,12 +350,12 @@ function sweptBoxes(g,faces,fit){
 async function buildPlan(token,options){
   marking=false;proposal=null;compared=false;clearDisplay();
   const rows=new Map(),descriptions=[],regions=[];
-  let unchangedGroups=0,maxDisplacement=0;
+  let unchangedGroups=0,maxDisplacement=0,roundPatches=0;
   const unchangedReasons=new Set();
   for(const [g,faces] of selection){
     await groupWorker(g,token);const color=SurfaceRows214.colors(g,faces,host.core);
     if(!options.colorProtection)color.lockedVertices=new Uint32Array();
-    const fit=await request('preview',{faces,options:{...options,...color}});check(token);
+    const fit=await request('preview',{faces,options:{...options,...color,pockets:options.restoreRounding?pockets.get(g):undefined}});check(token);
     if(!fit.vertices.length&&!fit.patch?.parents.length){
       if(!token.simpleRepair)throw Error(g.label+' · '+fit.reason);
       unchangedReasons.add(fit.reasonCode);
@@ -332,6 +364,7 @@ async function buildPlan(token,options){
     if(host.groups.length>1)regions.push({g,boxes:sweptBoxes(g,faces,fit)});
     for(const [c,row] of SurfaceRows214.materialize(g,faces,fit))rows.set(c,row);
     const shift=fit.stats?.maxDisplacement||0;
+    roundPatches+=fit.stats?.roundPatches||0;
     maxDisplacement=Math.max(maxDisplacement,shift);
     const changes=[];
     if(fit.vertices.length)changes.push(count(fit.vertices.length)+' Punkte verschoben');
@@ -365,7 +398,7 @@ async function buildPlan(token,options){
     const detail=unchangedReasons.size===1?reasons[reason]:null;
     throw Error((detail||'Für diese Markierung ließ sich keine sichere Füllung berechnen.')+' Das Modell ist unverändert.');
   }
-  check(token);return {rows,descriptions,unchangedGroups,maxDisplacement,epoch:token.epoch,revision:host.revision};
+  check(token);return {rows,descriptions,unchangedGroups,maxDisplacement,roundPatches,epoch:token.epoch,revision:host.revision};
 }
 el('Preview').onclick=()=>run(async token=>{
   const plan=await buildPlan(token,settings());
@@ -387,11 +420,14 @@ el('Apply').onclick=()=>{
   },'commit');
 };
 el('EasyRepair').onclick=()=>run(async token=>{
-  const plan=await buildPlan(token,{tool:'fill',strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
+  const plan=await buildPlan(token,{tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
     colorProtection:true,wallProtection:true,fillSensitivity:number('EasySensitivity')/100});
   await commitPlan(token,plan);
   const partial=plan.unchangedGroups?' Einzelne markierte Objekte ergaben keine sichere Änderung.':'';
-  status('Lokal aufgefüllt und gesichert. Größte Anhebung '+host.formatDistance(plan.maxDisplacement)+'.'+partial+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
+  const action=plan.roundPatches
+    ? 'Rundung an '+count(plan.roundPatches)+(plan.roundPatches===1?' Stelle':' Stellen')+' aufgefüllt und gesichert.'
+    : 'Lokal aufgefüllt und gesichert. Größte Anhebung '+host.formatDistance(plan.maxDisplacement)+'.';
+  status(action+partial+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
 },'repair');
 el('EasyUndo').onclick=async()=>{
   if(activeJob||host.locked||!host.canUndoRepair())return;
@@ -425,7 +461,7 @@ function takeSelection(input,finish){
       await groupWorker(g,token);layers.set(g,await request('zones',{faces}));check(token);
       incoming.set(g,faces);
     }
-    finish();selection=incoming;zoneMaps=layers;marking=false;invalidate();markers();
+    finish();selection=incoming;zoneMaps=layers;pockets.clear();marking=false;invalidate();markers();
     status(count(tally())+' Dreiecke aus der geometrischen Formauswahl übernommen. Vorschau berechnen oder Auswahl mit Pinsel und Lasso anpassen.');
   });
 }

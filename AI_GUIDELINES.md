@@ -5,3 +5,5 @@ Siehe AGENTS.md. Keine ungeprüfte Behauptung zur Druckbarkeit, Wandstärke oder
 ## Lokale Reparatur
 
 Rekonstruktionsgüte am tiefsten Krater, an Querschnitten und freien Zwischenräumen messen. Quelle und Auflösung der Referenz sowie Messbedingungen angeben. Persönliche Geometrie bleibt auf dem Gerät. Die Beratung durch Claude erfolgt mit ausgewählten Codeausschnitten. [Validierung](Docs/RepairValidation.md)
+
+Bei der Rekonstruktion gefalteter Flächen dürfen neu bestätigte Innenfaces schon beim Markieren sichtbar in die Auswahl aufgenommen werden. Ein geschlossener Körper kann sowohl poröse Krater als auch tatsächliche Durchgänge enthalten. Orientierte Quellnaht und lokale Topologie vor jedem Ersatz vergleichen. [R5-Prüfmethode](Docs/Remeshing.md)

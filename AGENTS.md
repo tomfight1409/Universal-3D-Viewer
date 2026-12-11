@@ -135,3 +135,7 @@ Mehrfachauswahl muss exakte, eindeutige, sortierte Face-IDs liefern; alle Eingab
 ## Lokale Oberflächenreparatur V2.14 Beta
 
 Getrennte Einstiegsseite `viewer-v214-beta.html` und Editor `editor-v214.js`. Die frühere Beta ist unter `viewer-v2135-beta.html` verfügbar. Bei Geometrieänderungen vollständige Wiederherstellbarkeit und die Gültigkeit von Auswahl-IDs prüfen. Private Modellstände, Renderings und lokale Prüfdaten gehören ausschließlich in den ignorierten Ordner `.private-v214/`. Tests und Grenzen stehen in [RepairValidation.md](Docs/RepairValidation.md), der unabhängige Review in [ClaudeReview.md](Docs/ClaudeReview.md).
+
+## Referenzprüfung für lokale Rundungen
+
+Bei Änderungen an der R5-Auswahl oder Rekonstruktion den gespeicherten Pinselverlauf am Vollmodell zusätzlich zu den synthetischen Gegenproben prüfen. Beim Vergleich dieselben Bildstrahlen und Referenzschultern wie im Ausgangsstand auswerten. Private Modelldateien und Ansichten unter den ignorierten lokalen Ergebnissen halten. [Prüfstand](Docs/TrikeValidation.md)

@@ -131,3 +131,7 @@ Adaptive Vereinigung großer Mehrfachauswahlen, lineare Chunk-Zuordnung für GPU
 ## V2.14 Beta
 
 Manuelle lokale Reparatur und rücknehmbare Geometrieübernahme sind als separate Beta verfügbar. Für die nächste Freigabe offen bleiben der Praxistest auf physischem iPhone und der vollständige manuelle Safari-Bedienablauf, die Bewertung der verbliebenen tiefen Stellen am Lenker sowie zusätzliche unabhängige Referenzmodelle. Bei großflächigen Rissen mit Verzweigungen und unvollständigen Rohrquerschnitten die Formevidenz vor einer weiteren Rekonstruktionsstufe untersuchen. [Prüfstand](RepairValidation.md)
+
+## Nach Beta R5
+
+Für verbleibende Rinnen am Bügel ist ein Verfahren mit erhaltener Innenseite und mehreren fixierten Teilkonturen offen. Der Originalausschnitt an einer Rinne enthält einen echten Durchgang. Für künftige Varianten dieselben Messstellen vorab festlegen, auch die größte verbleibende Tiefe, Nahtwinkel und Querschnitte vergleichen und den einfachen Touchablauf mit dem vollständigen Trike wiederholen. [Prüfung am Referenzmodell](TrikeValidation.md)

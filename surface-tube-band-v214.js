@@ -310,109 +310,13 @@ function loft(g,faces,opt,domain,model){
  }
  return {replace,child,kind,parents,maxChange,maxDeficit,rows,num,medianRadius,maxGaugeChange};
 }
-function validate(g,data,opt){
- const {replace,child,kind}=data,ids=[],xyz=[],corners=new Map(),edges=new Map(),expected=new Set(),seamIds=new Map();
- const code=(a,b)=>a+'>'+b;
- const vertex=p=>{
-   const name=key(p);
-   if(!corners.has(name)){corners.set(name,xyz.length/3);xyz.push(...p);}
-   return corners.get(name);
- };
- for(const f of replace)for(let k=0;k<3;k++){
-   if(replace.has(g.neighbors[3*f+k]))continue;
-   const a=g.idx[3*f+k],b=g.idx[3*f+(k+1)%3];
-   const av=vertex(Array.from(g.xyz.subarray(3*a,3*a+3))),bv=vertex(Array.from(g.xyz.subarray(3*b,3*b+3)));
-   expected.add(code(av,bv));seamIds.set(av,a);seamIds.set(bv,b);
- }
- // All intended repeats use the same point object: an original vertex from
- // its ID cache, an indexed edge cut, or a single loft sample. A Float32
- // coincidence between unrelated vertices must not become a legal joint.
- const identities=new Map();
- for(const tri of child){
-   const face=tri.map(p=>{
-     const v=vertex(p),prior=identities.get(v);
-     insist(!prior||prior===p,'Unverbundene Punkte des Ersatznetzes berühren sich.');
-     identities.set(v,p);return v;
-   });ids.push(...face);
-   for(let k=0;k<3;k++){
-     const a=face[k],b=face[(k+1)%3],h=edge(a,b),old=edges.get(h);
-     if(old===undefined)edges.set(h,[a,b]);
-     else{insist(old&&old[0]===b&&old[1]===a,'Rohrnetz enthält eine mehrfach belegte oder gleichgerichtete Kante.');edges.set(h,null);}
-   }
- }
- for(const val of edges.values())if(val)insist(expected.delete(code(...val)),'Unerwartete offene Kante im Ersatznetz.');
- insist(expected.size===0,'Offener Anschluss an das unveränderte Rohr.');
- const p=Float32Array.from(xyz),ix=Uint32Array.from(ids),bounds=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
- for(let i=0;i<p.length;i++){
-   const k=i%3;bounds[k]=Math.min(bounds[k],p[i]);bounds[k+3]=Math.max(bounds[k+3],p[i]);
- }
- const local={xyz:p,idx:ix,bounds},budget={left:14000000};
- const indexIds=(mesh,f)=>mesh.idx.subarray(3*f,3*f+3);
- for(let i=0;i<child.length;i++){
-   const tri=child[i],box=S.faceBox(local,i),localIds=indexIds(local,i);
-   const originalIds=Array.from(localIds,v=>seamIds.get(v)??-1);
-   let conflict=false;
-   const completed=S.queryGroup(g,box,f=>{
-     if(replace.has(f))return;
-     if(R.unexpectedContact(tri,S.points(g,f),originalIds,indexIds(g,f))){conflict=true;return false;}
-   },budget);
-   insist(completed&&!conflict,'Ersatzfläche schneidet den Bestand oder erreicht das Prüflimit.');
-   const self=S.queryGroup(local,box,f=>{
-     if(f<=i)return;
-     // Keep pre-existing contacts in untouched collar fragments only when both
-     // fragments originated at an already intersecting source triangle pair.
-     if(R.unexpectedContact(tri,child[f],localIds,indexIds(local,f))){
-       const a=data.parents[i],b=data.parents[f];
-       if(kind[i]==='collar'&&kind[f]==='collar'&&a!==b){
-         const common=indexIds(g,a).filter(v=>indexIds(g,b).includes(v)).length;
-         if(common<2&&S.intersects(S.points(g,a),S.points(g,b),false))return;
-       }
-       conflict=true;return false;
-     }
-   },budget);
-   insist(self&&!conflict,'Ersatzfläche überschneidet sich oder erreicht das Prüflimit.');
- }
- // Directed distance from every removed original vertex AND face center to the
- // concrete new triangles. This also covers hidden folds behind the outermost
- // polar samples and protects the maximum displacement on the input side.
- const checked=new Set(),m=opt.maxMove*(1+1e-6);
- function closest(p,t){
-   const [a,b,c]=t,ab=sub(b,a),ac=sub(c,a),ap=sub(p,a),d1=dot(ab,ap),d2=dot(ac,ap);
-   if(d1<=0&&d2<=0)return len(ap);
-   const bp=sub(p,b),d3=dot(ab,bp),d4=dot(ac,bp);if(d3>=0&&d4<=d3)return len(bp);
-   const vc=d1*d4-d3*d2;
-   if(vc<=0&&d1>=0&&d3<=0)return len(sub(ap,mul(ab,d1/(d1-d3))));
-   const cp=sub(p,c),d5=dot(ab,cp),d6=dot(ac,cp);if(d6>=0&&d5<=d6)return len(cp);
-   const vb=d5*d2-d1*d6;
-   if(vb<=0&&d2>=0&&d6<=0)return len(sub(ap,mul(ac,d2/(d2-d6))));
-   const va=d3*d6-d5*d4;
-   if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0)return len(sub(bp,mul(sub(c,b),(d4-d3)/((d4-d3)+(d5-d6)))));
-   return Math.abs(dot(ap,unit(cross(ab,ac))));
- }
- function within(point,mesh,tri,include=()=>true){
-   let found=false;
-   const box=point.map(v=>v-m).concat(point.map(v=>v+m));
-   const ok=S.queryGroup(mesh,box,f=>{if(include(f)&&closest(point,tri(f))<=m){found=true;return false;}},budget);
-   insist(ok&&found,'Abstand zum Ausgangsnetz überschreitet das Limit oder blieb ungeprüft.');
- }
- for(const f of replace){
-   const t=S.points(g,f);within(mul(add(add(t[0],t[1]),t[2]),1/3),local,f=>child[f]);
-   for(let k=0;k<3;k++){const v=g.idx[3*f+k];if(checked.has(v))continue;checked.add(v);within(t[k],local,f=>child[f]);}
- }
- // Infinity for huge limits would make distance checks unnecessarily scan the
- // full object. Preserve the same limit and rely on the shared work counter.
- for(let i=0;i<child.length;i++)if(kind[i]==='new'){
-   const t=child[i];within(mul(add(add(t[0],t[1]),t[2]),1/3),g,f=>S.points(g,f),f=>replace.has(f));
- }
- return {checks:14000000-budget.left};
-}
 function rebuild(g,faces,opt={}){
  const result={vertices:new Uint32Array(),positions:new Float32Array(),shape:'Rohrwand aus gemessenen Querschnitten',reason:'',stats:{moved:0}};
  try{
    insist(Number.isFinite(opt.targetSize)&&opt.targetSize>0&&Number.isFinite(opt.maxMove)&&opt.maxMove>0&&Number.isFinite(opt.strength)&&opt.strength>0&&opt.strength<=1,'Ungültige Parameter für den Rohrstreifen.');
    const domain=annulus(g,faces,opt),model=F.tubeModel(g,faces,opt);
    insist(model,'Mittelachse und Querschnitte nicht zuverlässig bestimmt.');
-   const data=loft(g,faces,opt,domain,model),verified=validate(g,data,opt);
+   const data=loft(g,faces,opt,domain,model),verified=R.validateMesh(g,data,opt);
    const positions=new Float32Array(data.child.length*9);
    for(let i=0;i<data.child.length;i++)for(let k=0;k<3;k++)positions.set(data.child[i][k],9*i+3*k);
    result.patch={replace:Uint32Array.from(data.replace).sort(),parents:Uint32Array.from(data.parents),positions};
