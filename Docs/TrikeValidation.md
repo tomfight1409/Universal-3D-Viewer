@@ -96,3 +96,25 @@ Die Chrome-Übernahme und Rückkehr nutzten alle 2.268.770 Faces sowie die 70 Mo
 Bei der zweiten Desktop-Markierung betrafen die Änderungen 191 Dreiecke und ergaben rechnerisch +0,000106 mm³ Volumen. Es entstanden keine flächenlosen, umgekehrten oder sich neu schneidenden Dreiecke. In vier durch betroffene Dreiecke geführten Schnitten änderte sich der gemessene Durchmesser um höchstens 0,00058 mm. Die geprüften Freiräume zu benachbarten Konturen wurden nicht enger. Die separate vierfarbige Ergebniskopie wurde mit dem tatsächlichen Viewer-Importer erneut geöffnet und gegen den bearbeiteten Stand verglichen.
 
 Mobile Safari 26.3 auf dem iPhone-17-Pro-Simulator (iOS 26.3.1) markierte mit zwei Touchstrichen 2.021 Faces und hob 55 Punkte an. An fünf getrennten Messstellen sank die Tiefe um mindestens 0,002 mm. Beide Sicherungen enthielten alle 70 Blöcke mit beiden Farbständen. Nach Rückgängig entsprachen die GPU-Daten und das gerenderte Bild bitgenau dem Ausgangszustand. Die Prüfung am physischen Nutzertelefon steht aus.
+
+## V2.14 Beta R5 · Rundung am Scheinwerferbügel
+
+In Desktop-Chrome 159 mit WebGL2/SwiftShader wurde das vollständige Original mit 2.268.770 Dreiecken geöffnet. Zwei breite überlappende Striche entlang des Bügels wurden im Einfachmodus anhand des Fotos nachgezogen. Die exakten Face-IDs des Nutzer-iPhones sind unbekannt. Die bestätigte R5-Markierung umfasst 2.851 Faces. Ein Druck auf **Reparieren** füllte 14 Stellen. 936 ursprüngliche Faces wurden durch 660 ersetzt. Die exportierte 3MF enthält 2.268.494 Dreiecke und vier Farben.
+
+Die Tiefen sind Abstände zur unabhängig geschätzten Rundung aus 72 Schulterproben. Kamera, Beleuchtung, 2.608 ursprüngliche Messstrahlen und Referenzflächen blieben für den Vorher-Nachher-Vergleich identisch.
+
+| Messgröße | Original | R5 |
+|---|---:|---:|
+| Tiefste ursprüngliche Stelle am Anschluss | 0,08822 mm | 0 mm Resttiefe, 0,00247 mm über der Schätzung |
+| Zwei Messstrahlen im Krater am schlanken Schaft | 0,03093 / 0,04076 mm | 0,00655 / 0,01439 mm |
+| Mittlere Rinne | 0,03422 mm | 0,00889 mm |
+| Größte Resttiefe über alle Messstrahlen | 0,08822 mm | 0,05207 mm |
+| 95. Perzentil der Tiefen | 0,03491 mm | 0,02947 mm |
+
+261 Messstrahlen wurden um mehr als 0,002 mm flacher, zwei um mehr als 0,002 mm tiefer. Von den ursprünglich tiefsten zehn Prozent halbierte sich die Tiefe bei 81 von 261 Proben. Der größte gemessene Überstand zur geschätzten Schulter betrug 0,01106 mm. Zehn Schnittlagen zeigten keinen messbaren Verlust an Nachbarabstand. In den sieben ovalen Schnitten änderte sich die lange Breite um 0 mm und die kurze um höchstens 0,00603 mm. Das orientierte Volumen nahm um 0,00345 mm³ zu. Die mittlere Dreiecksqualität (Median) verbesserte sich von 0,826 auf 0,913. Das schmalste neue Dreieck fiel von 0,148 auf 0,077 auf der normierten Qualitätsskala. Alle 170 orientierten Randkanten schlossen exakt an. Es entstanden keine neuen Nullflächen oder gemessenen Kollisionen.
+
+An einer Restmulde enthält der vierte Nachbarring 118 Eckpunkte, 321 eindeutige Kanten und 200 Dreiecke mit drei Randkonturen. Das zusammenhängende orientierte Netzstück hat dort einen zusätzlichen Durchgang. Aus der Datei lässt sich seine gestalterische Absicht nicht sicher ableiten. Eine örtliche Ersatzfläche auf einer bestätigten Flanke hebt die mittlere Rinne an. Weitere Restmulden bleiben sichtbar.
+
+Eine zweite Markierung mit einem einzigen breiten Zickzackstrich erfasste 3.295 Dreiecke und füllte 16 Stellen. Sie halbierte ebenfalls 81 der 261 tiefsten Proben. Bei zehn Messstrahlen nahm die Tiefe um mehr als 0,002 mm zu. Daher ist das zuerst untersuchte Strichpaar die bereitgestellte Vergleichsdatei.
+
+Geometrie und beide Farbströme außerhalb der Reparatur waren bitgleich. Der reguläre 3MF-Download wurde vollständig erneut eingelesen. Positions- und RGB-Daten aller Eckpunkte sowie die unveränderten Archivteile einschließlich Filamentfarbkonfiguration wurden geprüft. Die vollständige Wiederherstellung aus IndexedDB stimmte mit den ursprünglichen GPU-Daten überein. Modell und Bildvergleiche liegen ausschließlich im lokalen Projekt. [Mobile-Safari-Prüfung](RepairValidation.md)

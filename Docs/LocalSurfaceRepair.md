@@ -55,3 +55,9 @@ Lässt sich über eine zusammenhängende Auswahl keine gemeinsame Sollfläche be
 Beim Streichen über ein gekrümmtes Teil verwendet der Pinsel die im Strich tatsächlich sichtbaren Dreiecke. Er verfolgt benachbarte Dreiecke auf derselben sichtbaren Seite und hält an scharfen Übergängen an. Eine quer zum Strich verlaufende Kraterwand kann dadurch auch weiter hinten im Strich zur Markierung gehören.
 
 **Reparieren** prüft innerhalb der Markierung mehrere kleine Vertiefungen. Bei unregelmäßiger Vernetzung nutzt die Anpassung zusätzlich Querschnitte mit Stützpunkten auf beiden Seiten des Kraters. Die Rückmeldung nennt nach der Übernahme die größte tatsächliche Anhebung. Kann die Geometrie keine Änderung stützen, bleibt die Markierung erhalten.
+
+## Bügel und gefaltete Krater im Einfachmodus (Beta R5)
+
+**Markieren** wählen, über die beschädigte Stelle streichen und **Reparieren** drücken. Die türkis angezeigte Fläche umfasst auch bestätigte Kraterwände unter dem Strich. Die Empfindlichkeit bestimmt, wie deutlich sich eine Vertiefung von ihrer Umgebung abheben muss. Die Rückmeldung nennt bei einer Rekonstruktion die Zahl der aufgefüllten Stellen. **Rückgängig** stellt Geometrie und Farben aus der Sicherung wieder her.
+
+Der Viewer schätzt die Rundung für jede Stelle aus den umliegenden Flächen. So kann er mehrere Krater an einem gebogenen oder breiter werdenden Bügel gemeinsam bearbeiten. Bei einem verdeckten, gefalteten Krater kann er dessen Wände und Boden durch eine neue zusammenhängende Fläche ersetzen. Das Ergebnis am Scheinwerferbügel ist mit verbleibenden Vertiefungen und der Messmethode dokumentiert. [Trike-Prüfung](TrikeValidation.md)

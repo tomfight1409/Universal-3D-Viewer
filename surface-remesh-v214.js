@@ -204,5 +204,216 @@ function hole(g,faces,opts){
   }
   result.patch=patchResult([],parents,positions);return result;
 }
-const api={refine,hole,unexpectedContact};root.SurfaceRemesh214=api;if(typeof module!=='undefined')module.exports=api;
+const add=(a,b)=>a.map((v,k)=>v+b[k]),mul=(a,t)=>a.map(v=>v*t);
+const centroid=t=>t[0].map((v,k)=>(v+t[1][k]+t[2][k])/3);
+function insist(value,message){if(!value)throw Error(message);}
+// Signed +X ray crossing with a half-open edge rule. Adjacent triangles
+// sharing a projected edge count it once. Parallel triangles contribute zero.
+function crossing(p,[a,b,c]){
+ const edge=(u,v,q)=>(v[1]-u[1])*(q[2]-u[2])-(v[2]-u[2])*(q[1]-u[1]);
+ const area=edge(a,b,c);if(!area)return 0;
+ const sign=Math.sign(area);
+ if(sign<0)[b,c]=[c,b];
+ const wa=edge(b,c,p),wb=edge(c,a,p),wc=edge(a,b,p);
+ const inside=(w,u,v)=>w>0||w===0&&(v[2]>u[2]||v[2]===u[2]&&v[1]<u[1]);
+ if(!inside(wa,b,c)||!inside(wb,c,a)||!inside(wc,a,b))return 0;
+ return wa*(a[0]-p[0])+wb*(b[0]-p[0])+wc*(c[0]-p[0])>0?sign:0;
+}
+function checkEnclosures(g,local,data,budget){
+ const {components,child,parents}=data,regions=new Map();
+ function include(id,t){
+   if(!regions.has(id))regions.set(id,[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity]);
+   const box=regions.get(id);
+   for(const p of t)for(let k=0;k<3;k++){box[k]=Math.min(box[k],p[k]);box[k+3]=Math.max(box[k+3],p[k]);}
+ }
+ for(const [f,id] of components)include(id,S.points(g,f));
+ child.forEach((tri,i)=>include(components.get(parents[i]),tri));
+ for(const [id,b] of regions){
+   // The old and new oriented sheets share an exact seam. Their difference
+   // bounds the swept volume. A small detached component entirely inside
+   // that volume need not touch the new surface or a source-center probe.
+   const ok=S.queryGroup(g,b,f=>{
+     if(components.has(f))return;
+     const p=centroid(S.points(g,f));
+     if(p.some((v,k)=>v<b[k]||v>b[k+3]))return;
+     const ray=[...p,b[3],p[1],p[2]];let winding=0;
+     const before=S.queryGroup(g,ray,j=>{if(components.get(j)===id)winding-=crossing(p,S.points(g,j));},budget);
+     const after=S.queryGroup(local,ray,j=>{if(components.get(parents[j])===id)winding+=crossing(p,child[j]);},budget);
+     insist(before&&after,'Prüflimit für benachbarte Teile erreicht.');
+     insist(winding===0,'Die Rundung würde ein benachbartes Teil einschließen.');
+   },budget);
+   insist(ok,'Prüflimit für benachbarte Teile erreicht.');
+ }
+}
+function validateMesh(g,data,opt){
+ const {replace,child,kind}=data,ids=[],xyz=[],corners=new Map(),edges=new Map(),expected=new Set(),seamIds=new Map();
+ const code=(a,b)=>a+'>'+b;
+ const vertex=p=>{
+   const name=p.join(',');
+   if(!corners.has(name)){corners.set(name,xyz.length/3);xyz.push(...p);}
+   return corners.get(name);
+ };
+ for(const f of replace)for(let k=0;k<3;k++){
+   if(replace.has(g.neighbors[3*f+k]))continue;
+   const a=g.idx[3*f+k],b=g.idx[3*f+(k+1)%3];
+   const av=vertex(Array.from(g.xyz.subarray(3*a,3*a+3))),bv=vertex(Array.from(g.xyz.subarray(3*b,3*b+3)));
+   expected.add(code(av,bv));seamIds.set(av,a);seamIds.set(bv,b);
+ }
+ // All intended repeats use the same point object: an original vertex from
+ // its ID cache, an indexed edge cut, or a single loft sample. A Float32
+ // coincidence between unrelated vertices must not become a legal joint.
+ const identities=new Map();
+ for(const tri of child){
+   const face=tri.map(p=>{
+     const v=vertex(p),prior=identities.get(v);
+     insist(!prior||prior===p,'Unverbundene Punkte des Ersatznetzes berühren sich.');
+     identities.set(v,p);return v;
+   });ids.push(...face);
+   for(let k=0;k<3;k++){
+     const a=face[k],b=face[(k+1)%3],h=a<b?a+'/'+b:b+'/'+a,old=edges.get(h);
+     if(old===undefined)edges.set(h,[a,b]);
+     else{insist(old&&old[0]===b&&old[1]===a,'Ersatznetz enthält eine mehrfach belegte oder gleichgerichtete Kante.');edges.set(h,null);}
+   }
+ }
+ for(const val of edges.values())if(val)insist(expected.delete(code(...val)),'Unerwartete offene Kante im Ersatznetz.');
+ insist(expected.size===0,'Offener Anschluss an die ursprüngliche Oberfläche.');
+ const p=Float32Array.from(xyz),ix=Uint32Array.from(ids),bounds=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+ for(let i=0;i<p.length;i++){
+   const k=i%3;bounds[k]=Math.min(bounds[k],p[i]);bounds[k+3]=Math.max(bounds[k+3],p[i]);
+ }
+ const local={xyz:p,idx:ix,bounds},budget={left:14000000};
+ const indexIds=(mesh,f)=>mesh.idx.subarray(3*f,3*f+3);
+ for(let i=0;i<child.length;i++){
+   const tri=child[i],box=S.faceBox(local,i),localIds=indexIds(local,i);
+   const originalIds=Array.from(localIds,v=>seamIds.get(v)??-1);
+   let conflict=false;
+   const completed=S.queryGroup(g,box,f=>{
+     if(replace.has(f))return;
+     if(unexpectedContact(tri,S.points(g,f),originalIds,indexIds(g,f))){conflict=true;return false;}
+   },budget);
+   insist(completed&&!conflict,'Ersatzfläche schneidet den Bestand oder erreicht das Prüflimit.');
+   const self=S.queryGroup(local,box,f=>{
+     if(f<=i)return;
+     // Keep pre-existing contacts in untouched collar fragments only when both
+     // fragments originated at an already intersecting source triangle pair.
+     if(unexpectedContact(tri,child[f],localIds,indexIds(local,f))){
+       const a=data.parents[i],b=data.parents[f];
+       if(kind[i]==='collar'&&kind[f]==='collar'&&a!==b){
+         const common=indexIds(g,a).filter(v=>indexIds(g,b).includes(v)).length;
+         if(common<2&&S.intersects(S.points(g,a),S.points(g,b),false))return;
+       }
+       conflict=true;return false;
+     }
+   },budget);
+   insist(self&&!conflict,'Ersatzfläche überschneidet sich oder erreicht das Prüflimit.');
+ }
+ const m=opt.maxMove*(1+1e-6);
+ function closest(p,t){
+   const [a,b,c]=t,ab=sub(b,a),ac=sub(c,a),ap=sub(p,a),d1=dot(ab,ap),d2=dot(ac,ap);
+   if(d1<=0&&d2<=0)return len(ap);
+   const bp=sub(p,b),d3=dot(ab,bp),d4=dot(ac,bp);if(d3>=0&&d4<=d3)return len(bp);
+   const vc=d1*d4-d3*d2;
+   if(vc<=0&&d1>=0&&d3<=0)return len(sub(ap,mul(ab,d1/(d1-d3))));
+   const cp=sub(p,c),d5=dot(ab,cp),d6=dot(ac,cp);if(d6>=0&&d5<=d6)return len(cp);
+   const vb=d5*d2-d1*d6;
+   if(vb<=0&&d2>=0&&d6<=0)return len(sub(ap,mul(ac,d2/(d2-d6))));
+   const va=d3*d6-d5*d4;
+   if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0)return len(sub(bp,mul(sub(c,b),(d4-d3)/((d4-d3)+(d5-d6)))));
+   return Math.abs(dot(ap,unit(cross(ab,ac))));
+ }
+ // Distance to one closed triangle is convex. If all three corners lie
+ // within m of that same witness, the entire source triangle is covered.
+ // Multiple witnesses can cover different subtriangles. Never infer a
+ // bound on a whole face from separate nearest points at its vertices.
+ function cover(tri,mesh,target,eligible,hint,depth=0){
+   insist(--budget.left>0,'Prüflimit für den Flächenabstand erreicht.');
+   const witness=t=>tri.every(p=>closest(p,t)<=m);
+   if(hint!==undefined&&witness(target(hint)))return;
+   const c=centroid(tri),r=Math.max(...tri.map(p=>len(sub(c,p))));
+   const box=c.map(v=>v-m).concat(c.map(v=>v+m));let inside=false,complete=false;
+   const ok=S.queryGroup(mesh,box,f=>{
+     if(!eligible(f))return;
+     const t=target(f),d=closest(c,t);if(d>m)return;
+     inside=true;
+     if(d+r<=m||witness(t)){complete=true;return false;}
+   },budget);
+   insist(ok&&inside,'Abstand zum Ausgangsnetz überschreitet das Limit oder blieb ungeprüft.');
+   if(complete)return;
+   insist(depth<16,'Flächenabstand konnte im Prüflimit nicht bestätigt werden.');
+   const lengths=tri.map((p,i)=>len(sub(p,tri[(i+1)%3]))),k=lengths.indexOf(Math.max(...lengths));
+   const a=tri[k],b=tri[(k+1)%3],opp=tri[(k+2)%3],mid=mul(add(a,b),.5);
+   cover([a,mid,opp],mesh,target,eligible,undefined,depth+1);
+   cover([mid,b,opp],mesh,target,eligible,undefined,depth+1);
+ }
+ const byParent=new Map();data.parents.forEach((f,i)=>byParent.set(f,i));
+ const samePart=(a,b)=>!data.components||data.components.get(a)===data.components.get(b);
+ for(const f of replace)cover(S.points(g,f),local,i=>child[i],i=>samePart(f,data.parents[i]),byParent.get(f));
+ for(let i=0;i<child.length;i++)if(kind[i]==='new'){
+   const parent=data.parents[i];
+   cover(child[i],g,f=>S.points(g,f),f=>replace.has(f)&&samePart(f,parent),replace.has(parent)?parent:undefined);
+ }
+ if(data.components)checkEnclosures(g,local,data,budget);
+ return {checks:14000000-budget.left};
+}
+// Validate the rounded output after quantization. Components retain their
+// original seams and current/import colors. Every generated face must belong
+// to the same connected sheet as its color source.
+function validateReplacement(g,faces,result,opt){
+ const patch=result.patch;
+ insist(patch&&patch.replace.length&&patch.parents.length&&patch.positions.length===9*patch.parents.length&&
+   !result.vertices.length&&patch.parents.length<=160000,'Unvollständige lokale Ersatzfläche.');
+ const replace=new Set(patch.replace),at=new Map(Array.from(faces,(f,i)=>[f,i]));
+ insist(replace.size===patch.replace.length&&replace.size<=faces.length,'Ungültige Ersatzauswahl.');
+ const components=new Map(),remaining=new Set(replace),seams=new Map(),anchor=new Map(),euler=new Map();
+ for(const start of remaining){
+   const queue=[start],ref=at.get(start);remaining.delete(start);
+   insist(ref!==undefined&&uniform(opt,ref),'Die Farbquelle der Rundung fehlt.');
+   const vertices=new Set();let boundaryEdges=0;
+   for(let j=0;j<queue.length;j++){
+     const f=queue[j],n=at.get(f);
+     insist(n!==undefined&&opt.current[n]===opt.current[ref]&&opt.original[n]===opt.original[ref],'Farbgrenze in der Ersatzfläche.');
+     components.set(f,start);
+     for(let k=0;k<3;k++){
+       vertices.add(g.idx[3*f+k]);
+       const other=g.neighbors[3*f+k];insist(other>=0,'Die Rundung berührt eine offene oder mehrdeutige Kante.');
+       if(remaining.delete(other)){queue.push(other);continue;}
+       if(replace.has(other))continue;
+       boundaryEdges++;
+       for(const v of [g.idx[3*f+k],g.idx[3*f+(k+1)%3]]){
+         const key=point(g,v).join(',');
+         if(!seams.has(key))seams.set(key,new Set());
+         seams.get(key).add(start);
+       }
+     }
+   }
+   euler.set(start,{original:vertices.size-(queue.length+boundaryEdges)/2,vertices:new Set(),edges:0,faces:0});
+ }
+ const child=[],pool=new Map(),links=new Map(),adj=Array.from({length:patch.parents.length},()=>[]);
+ for(let i=0;i<patch.parents.length;i++){
+   const part=components.get(patch.parents[i]);
+   insist(part!==undefined,'Die Farbquelle gehört nicht zur ersetzten Oberfläche.');
+   const tri=[],keys=[],topology=euler.get(part);topology.faces++;
+   for(let k=0;k<3;k++){
+     const xyz=Array.from(patch.positions.subarray(9*i+3*k,9*i+3*k+3)),key=xyz.join(',');
+     insist(xyz.every(Number.isFinite),'Ungültige Koordinate im Ersatznetz.');
+     if(!pool.has(key))pool.set(key,xyz);
+     tri.push(pool.get(key));keys.push(key);topology.vertices.add(key);
+     if(seams.get(key)?.has(part))anchor.set(part,i);
+   }
+   insist(len(normal(tri))>0,'Flächenloses Dreieck im Ersatznetz.');
+   child.push(tri);
+   for(let k=0;k<3;k++){
+     const a=keys[k],b=keys[(k+1)%3],edge=a<b?a+'|'+b:b+'|'+a,prior=links.get(edge);
+     if(prior===undefined){links.set(edge,i);topology.edges++;continue;}
+     insist(components.get(patch.parents[prior])===part,'Ersatz verbindet getrennte Bereiche.');
+     adj[i].push(prior);adj[prior].push(i);
+   }
+ }
+ const seen=new Set(anchor.values()),queue=[...seen];
+ for(let i=0;i<queue.length;i++)for(const j of adj[queue[i]])if(!seen.has(j)){seen.add(j);queue.push(j);}
+ insist(seen.size===child.length,'Eine Ersatzfläche ist nicht durchgehend mit ihrer Originalnaht verbunden.');
+ for(const t of euler.values())insist(t.vertices.size-t.edges+t.faces===t.original,'Die Ersatzfläche verändert die Topologie des Bauteils.');
+ return validateMesh(g,{replace,child,components,parents:patch.parents,kind:Array(child.length).fill('new')},opt);
+}
+const api={refine,hole,unexpectedContact,validateMesh,validateReplacement};root.SurfaceRemesh214=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

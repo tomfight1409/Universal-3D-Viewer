@@ -124,7 +124,7 @@ function visibleSide(g,view,seed){
   const start=side(seed);
   return face=>start!==0&&side(face)===start;
 }
-function select(g,{seed,radius,sensitivity=.5,mode='brush',allowed,surfaceView}){
+function select(g,{seed,radius,sensitivity=.5,mode='brush',allowed,surfaceView,footprint,previousFaces}){
   if(!validFace(g,seed)||!Number.isFinite(radius)||radius<=0||!Number.isFinite(sensitivity)||sensitivity<0||sensitivity>1)throw Error('Ungültiger Pinselstart oder Radius.');
   if(!['brush','detail','smart'].includes(mode))throw Error('Unbekannter Auswahlmodus.');
   const gate=allowed?checkedIDs(g,allowed):null;
@@ -145,7 +145,11 @@ function select(g,{seed,radius,sensitivity=.5,mode='brush',allowed,surfaceView})
       if(Math.hypot(c[0]-origin[0],c[1]-origin[1],c[2]-origin[2])>reach)continue;
       gate.delete(u);queue.push(u);
     }
-    return {faces:Uint32Array.from(queue).sort()};
+    const faces=Uint32Array.from(queue).sort();
+    if(!footprint)return {faces};
+    const previous=previousFaces?checkedIDs(g,previousFaces):null;
+    const footprintModule=root.SurfaceFootprint214||(typeof require==='function'&&require('./surface-footprint-v214.js'));
+    return footprintModule.complete(g,faces,previous,footprint,surfaceView,sameSide,edgeCos);
   }
   const distance=new Map([[seed,0]]),queue=new MinHeap();queue.add(seed,0);
   while(queue.items.length){

@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const analysis=require('../surface-analysis-v214.js'),{hole,refine}=require('../surface-remesh-v214.js');
+const analysis=require('../surface-analysis-v214.js'),{hole,refine,validateReplacement}=require('../surface-remesh-v214.js');
 const {materialize,colors}=require('../surface-rows-v214.js');require('../editor-core.js');
 function group(xyz,idx){
   const g=analysis.build({xyz:Float32Array.from(xyz),idx:Uint32Array.from(idx)}),p=new Float32Array(idx.length*3);
@@ -80,4 +80,44 @@ test('Kappe berührt eine freistehende Spitze in der Innenfläche',()=>{
   const conflict=group([...g.xyz,13.2,13.8,0,13,14,-1,14,14,-1],[...g.idx,n,n+1,n+2]);
   const fit=hole(conflict,roi,{targetSize:2,...colors(conflict,roi,PaintCore)});
   assert.equal(fit.patch,undefined);assert.match(fit.reason,/Konflikt/);
+});
+
+test('Rundung prüft die ganze Ersatzfläche, ihre Zuordnung, beide Farbströme und den Weg zur Originalnaht',()=>{
+  const {g}=sheet(()=>false),first=2*(16*32+16),faces=Uint32Array.of(first,first+1);
+  const a=[16,16,0],b=[17,16,0],c=[17,17,0],d=[16,17,0],p=[16.5,16.5,.125];
+  const cap=[[a,b,p],[b,c,p],[c,d,p],[d,a,p]],options={...colors(g,faces,PaintCore),maxMove:.2};
+  function result(triangles,parents=[first,first+1,first+1,first]){
+    return {...empty,patch:{replace:faces,parents:Uint32Array.from(parents),positions:Float32Array.from(triangles.flat(2))}};
+  }
+  assert.doesNotThrow(()=>validateReplacement(g,faces,result(cap),options));
+  assert.throws(()=>validateReplacement(g,faces,result(cap),{...options,maxMove:.1}),/Abstand/);
+  for(const key of ['current','original']){
+    const changed=options[key].slice();changed[1]++;
+    assert.throws(()=>validateReplacement(g,faces,result(cap),{...options,[key]:changed}),/Farbgrenze/);
+  }
+  assert.throws(()=>validateReplacement(g,faces,result(cap,[first,first+1,0,first]),options),/Farbquelle/);
+  assert.throws(()=>validateReplacement(g,faces,result([cap[0],cap[1],cap[2]],[first,first+1,first+1]),options),/Kante|Naht|Topologie/);
+  // An extra closed tetrahedron touches the cap at just one point. Its own
+  // valid edges and unchanged outer seam do not establish a surface joint.
+  const x=[16.4,16.6,.15],y=[16.6,16.6,.15],z=[16.5,16.7,.18];
+  const extra=[[p,x,y],[p,z,x],[p,y,z],[x,z,y]];
+  assert.throws(()=>validateReplacement(g,faces,result(cap.concat(extra),Array(8).fill(first)),options),/Originalnaht/);
+  // An unrelated tiny closed part between the original plane and the cap
+  // misses both original face centroids and all final triangles.
+  const n=g.vertices,ball=[[16.22,16.30,.02],[16.23,16.30,.02],[16.22,16.31,.02],[16.22,16.30,.03]];
+  const indices=[0,2,1,0,1,3,1,2,3,2,0,3].map(i=>n+i);
+  const obstacle=group([...g.xyz,...ball.flat()],[...g.idx,...indices]);
+  assert.throws(()=>validateReplacement(obstacle,faces,result(cap),options),/einschließen/);
+});
+
+test('Abstandslimit erfasst die Mitte einer gedrehten Diagonale zwischen geprüften Eckpunkten und Schwerpunkten',()=>{
+  const {g:flat}=sheet(()=>false),first=2*(16*32+16),faces=Uint32Array.of(first,first+1);
+  const xy=flat.xyz.slice();xy[3*(17*33+17)+2]=.4;
+  const g=group(xy,flat.idx),options={...colors(g,faces,PaintCore),maxMove:.15};
+  const a=[16,16,0],b=[17,16,0],c=[17,17,.4],d=[16,17,0];
+  const flipped={...empty,patch:{replace:faces,parents:faces,positions:Float32Array.from([...a,...b,...c,...a,...c,...d])}};
+  // All four corners match and all four centroids are within 0.134 of the
+  // other surface. At the middle of the diagonals the nearest face is >0.17 away.
+  assert.throws(()=>validateReplacement(g,faces,flipped,options),/Abstand/);
+  assert.doesNotThrow(()=>validateReplacement(g,faces,flipped,{...options,maxMove:.21}));
 });

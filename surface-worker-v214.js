@@ -1,6 +1,6 @@
 /* A worker owns one revision of one group. Cancel by terminating it. */
 'use strict';
-importScripts('./surface-spatial-v214.js','./surface-analysis-v214.js?v=214r4');
+importScripts('./surface-spatial-v214.js','./surface-footprint-v214.js?v=214r5','./surface-analysis-v214.js?v=214r5');
 let mesh=null;
 self.onmessage=async({data:m})=>{
   const id=m.id,progress=(progress,stage)=>self.postMessage({id,progress,stage});
@@ -39,17 +39,26 @@ self.onmessage=async({data:m})=>{
           result={blocked};break;
         }
         case 'preview':
-          if(['reconstruct','tube','tube-band','hole'].includes(m.options?.tool)&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js');
+          if((m.options?.restoreRounding||['reconstruct','tube','tube-band','hole'].includes(m.options?.tool))&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js?v=214r5');
           progress(.1,'Solloberfläche anpassen');
           if(m.options?.tool==='tube-band'){
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r4');
-            if(!self.SurfaceTubeBand214)importScripts('./surface-tube-band-v214.js');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r5');
+            if(!self.SurfaceTubeBand214)importScripts('./surface-tube-band-v214.js?v=214r5');
             result=SurfaceTubeBand214.rebuild(mesh,m.faces,m.options);
           }else if(m.options?.tool==='hole'){
             result=SurfaceRemesh214.hole(mesh,m.faces,m.options);
           }else{
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r4');
-            result=SurfaceFit214.preview(mesh,m.faces,m.options,(fraction,stage)=>progress(.1+.6*fraction,stage));
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r5');
+            if(m.options?.tool==='fill'&&m.options.restoreRounding){
+              if(!self.SurfaceRound214)importScripts('./surface-round-v214.js?v=214r5');
+              progress(.16,'Rundung an der gesunden Umgebung messen');
+              result=SurfaceRound214.rebuild(mesh,m.faces,{...m.options,strength:1});
+              if(result?.patch){
+                progress(.75,'Anschluss und Abstände der neuen Oberfläche prüfen');
+                SurfaceRemesh214.validateReplacement(mesh,m.faces,result,m.options);
+              }
+            }
+            if(!result)result=SurfaceFit214.preview(mesh,m.faces,m.options,(fraction,stage)=>progress(.2+.5*fraction,stage));
             if(result.stats.angleRejected&&m.options.tool!=='fill')throw Error(result.reason);
             if(['reconstruct','tube'].includes(m.options?.tool)){
               if(result.stats.uncertainPatches>0)throw Error('Mindestens eine Teilfläche hat keine sichere Sollform. Auswahl eingrenzen.');

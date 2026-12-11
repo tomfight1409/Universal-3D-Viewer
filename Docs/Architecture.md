@@ -190,3 +190,9 @@ Die UI zeigt temporäre VAOs für betroffene Grafikblöcke. CPU-Quellgeometrie, 
 Im Einfachmodus übergibt der Editor mit dem GPU-Abdruck die Blickrichtung oder bei perspektivischer Projektion die Kameraposition in Modellkoordinaten. Der Worker geht nur über gemeinsam orientierte Nachbarkanten innerhalb des sichtbaren Abdrucks und der räumlichen Reichweite. Er prüft die Kameraseite jedes Dreiecks. Der Startwinkel eines langen Strichs begrenzt dadurch die sichtbare Kraterwand nicht mehr. Die vorbereitete Markierung bleibt an die aktuelle Modellrevision gebunden.
 
 Der Füllpinsel ermittelt die Höhe aus umlaufenden Schultern. Bei unregelmäßiger Abtastung durch Netzpunkte kann er dafür die ursprünglichen Dreiecksflächen an gerichteten Querschnitten abtasten. Geprüfte Punkte durchlaufen vor der Übernahme dieselben Rand-, Farb-, Winkel-, Wand- und Schnittprüfungen wie die übrigen Füllvorschläge.
+
+## Lokale Rundung in V2.14 Beta R5
+
+Beim einfachen Pinsel zeichnet der Editor die Pixel-IDs und Projektionsmatrix desselben Pick-Durchgangs auf. Der Reparaturcontroller übersetzt den begrenzten RGBA-Ausschnitt im vorhandenen Speicher in gruppenlokale Face-IDs und übergibt den Puffer an den Worker. `surface-footprint-v214.js` untersucht eingeschlossene Lücken in der Strichmaske auf demselben Bauteil. Die vollständige Auswahl mit den dabei bestätigten Kratertaschen erscheint vor dem Reparaturklick. Bei Abwahl betroffener Faces verfällt der zugehörige Nachweis.
+
+`surface-round-v214.js` passt lokale Schultern an und erzeugt Ersatzdreiecke. Der Worker prüft die ausgegebenen Float32-Dreiecke und ihre Eltern über `surface-remesh-v214.js`. Fehlt eine geeignete Rundung, ist der bisherige lokale Füllpfad weiterhin erreichbar. Sicherung, Blockmaterialisierung beider Farbströme und Vergabe neuer Face-IDs laufen über die vorhandene Geometrietransaktion. [Bedienung](LocalSurfaceRepair.md) · [Prüfung der Neuvernetzung](Remeshing.md)
