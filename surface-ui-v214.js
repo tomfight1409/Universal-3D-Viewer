@@ -41,7 +41,7 @@ function request(type,payload){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r3');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r4');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -187,6 +187,7 @@ async function selectedStroke(s,token){
   if(s.view!==host.strokeViewKey())throw Error('Ansicht während der Auswahl geändert.');
   const mode=s.mode,lasso=mode==='lasso',strip=mode==='strip',detail=mode==='detail';
   const brushRadius=s.simple?28:number('Radius'),radius=brushRadius*(detail?.4:1);
+  const surfaceView=s.simple?host.surfaceView():undefined;
   const px=host.captureStroke({...s,radius:lasso||strip?1:radius,detail,gaps:false,erase:false});
   const first=px.points[0];
   let seed=host.findFace(host.detail.idAt(px.data,px.w,px.h,...first)),hits;
@@ -219,7 +220,7 @@ async function selectedStroke(s,token){
     }
     path=Uint32Array.from(touched);
   }
-  const req=strip?{type:'tubeStrip',path}:lasso?{type:'lasso',faces:allowed}:{type:'select',allowed,mode,sensitivity:s.simple ? 0.55 : number('Sensitivity')/100,
+  const req=strip?{type:'tubeStrip',path}:lasso?{type:'lasso',faces:allowed}:{type:'select',allowed,mode,surfaceView,sensitivity:s.simple ? 0.55 : number('Sensitivity')/100,
     radius:host.pixelSize()*(pathLength+brushRadius)*(detail?2.5:1)};
   const result=await request(req.type,{...req,seed:seed.local});check(token);
   const ids=new Set(selection.get(g)||[]);
@@ -317,20 +318,21 @@ function sweptBoxes(g,faces,fit){
 async function buildPlan(token,options){
   marking=false;proposal=null;compared=false;clearDisplay();
   const rows=new Map(),descriptions=[],regions=[];
-  let unchangedGroups=0;
-  let noChange='Hier ist keine sicher auffüllbare Vertiefung erkennbar. Du kannst um die Stelle herum etwas mehr Fläche markieren.';
+  let unchangedGroups=0,maxDisplacement=0;
+  const unchangedReasons=new Set();
   for(const [g,faces] of selection){
     await groupWorker(g,token);const color=SurfaceRows214.colors(g,faces,host.core);
     if(!options.colorProtection)color.lockedVertices=new Uint32Array();
     const fit=await request('preview',{faces,options:{...options,...color}});check(token);
     if(!fit.vertices.length&&!fit.patch?.parents.length){
       if(!token.simpleRepair)throw Error(g.label+' · '+fit.reason);
-      if(fit.stats?.sensitivitySkippedBasins)noChange='Die erkannten Vertiefungen sind für diese Einstellung zu flach. Empfindlichkeit erhöhen und erneut reparieren.';
+      unchangedReasons.add(fit.reasonCode);
       unchangedGroups++;continue;
     }
     if(host.groups.length>1)regions.push({g,boxes:sweptBoxes(g,faces,fit)});
     for(const [c,row] of SurfaceRows214.materialize(g,faces,fit))rows.set(c,row);
     const shift=fit.stats?.maxDisplacement||0;
+    maxDisplacement=Math.max(maxDisplacement,shift);
     const changes=[];
     if(fit.vertices.length)changes.push(count(fit.vertices.length)+' Punkte verschoben');
     if(shift)changes.push('max. '+host.formatDistance(shift));
@@ -349,8 +351,21 @@ async function buildPlan(token,options){
     await groupWorker(other,token);const r=await request('obstacles',{boxes});check(token);
     if(r.blocked)throw Error('Ein Nachbarobjekt liegt im Arbeitsraum. Bereich verkleinern.');
   }
-  if(!rows.size)throw Error(token.simpleRepair?noChange:'Keine Änderung in der Auswahl.');
-  check(token);return {rows,descriptions,unchangedGroups,epoch:token.epoch,revision:host.revision};
+  if(!rows.size){
+    if(!token.simpleRepair)throw Error('Keine Änderung in der Auswahl.');
+    const reasons={
+      fixed:'Alle Punkte in der Markierung liegen an einem geschützten Rand.',
+      sensitivity:'Für diese flachen Vertiefungen ist eine höhere Empfindlichkeit nötig.',
+      budget:'Die Prüfung konnte diese Markierung nicht vollständig auswerten.',
+      protection:'Die vorgeschlagene Füllung würde die geschützte Form verändern.',
+      reference:'Die ursprüngliche Form lässt sich an dieser Stelle nicht zuverlässig bestimmen.',
+      noDeficit:'Hier ließ sich keine Vertiefung zum Auffüllen bestätigen.'
+    };
+    const [reason]=unchangedReasons;
+    const detail=unchangedReasons.size===1?reasons[reason]:null;
+    throw Error((detail||'Für diese Markierung ließ sich keine sichere Füllung berechnen.')+' Das Modell ist unverändert.');
+  }
+  check(token);return {rows,descriptions,unchangedGroups,maxDisplacement,epoch:token.epoch,revision:host.revision};
 }
 el('Preview').onclick=()=>run(async token=>{
   const plan=await buildPlan(token,settings());
@@ -376,7 +391,7 @@ el('EasyRepair').onclick=()=>run(async token=>{
     colorProtection:true,wallProtection:true,fillSensitivity:number('EasySensitivity')/100});
   await commitPlan(token,plan);
   const partial=plan.unchangedGroups?' Einzelne markierte Objekte ergaben keine sichere Änderung.':'';
-  status('Vertiefungen aufgefüllt und Modell gespeichert.'+partial+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
+  status('Lokal aufgefüllt und gesichert. Größte Anhebung '+host.formatDistance(plan.maxDisplacement)+'.'+partial+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
 },'repair');
 el('EasyUndo').onclick=async()=>{
   if(activeJob||host.locked||!host.canUndoRepair())return;

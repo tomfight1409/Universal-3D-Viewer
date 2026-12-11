@@ -1044,6 +1044,13 @@ localSurface=window.mountSurfaceRepair214({
  get locked(){return busy||!!stroke||backupTask||backup?.saving;},
  restriction:()=>repairRestriction()||(colorGpuBroken?'Farbzustand neu laden.':''),
  pixelSize:()=>2*radius*(orth?(focusScale23??dist*.48):dist*Math.tan(Math.PI/8))/Math.max(1,canvas.clientHeight),
+ surfaceView(){
+  const {x,y,z}=orbitBasis();
+  if(orth)return {direction:z};
+  // Invert the translation in view() and undo the shader's model normalization.
+  const eye=Array.from(center,(origin,i)=>origin+radius*((focusPoint23?.[i]??0)+dist*z[i]-pan[0]*x[i]-pan[1]*y[i]));
+  return {eye};
+ },
  resumeNavigation(s){const p=s.points.at(-1);pts.set(s.id,{x:s.rect.left+p[0],y:s.rect.top+p[1],pan:false});},
  canUndoRepair:()=>!!repairUndo&&repairUndo.kind!=='refine'&&!!PB, undoRepair,
  setBusy:value=>{busy=value;ui();},

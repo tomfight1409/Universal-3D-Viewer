@@ -59,3 +59,9 @@ Im iPhone-17-Pro-Simulator mit iOS 26.3.1 und Mobile Safari 26.3 lief der Viewer
 56 Node-Tests bestanden. Bei identischer Auswahl und Stärke enthält der synthetische Test drei Vertiefungen. 100 % Empfindlichkeit erfasst alle drei, 70 % die mittlere und große und 0 % nur die große. 100 % und der bisherige Expertenpfad liefern dieselben Koordinaten. Alle bestehenden Form-, Wand- und Kollisionsprüfungen bleiben wirksam.
 
 Im WebGL2-Browsertest wurde eine Expertenmarkierung in den Einfachmodus übernommen. Ein absichtlich fehlgeschlagener Sicherungsvorgang ließ die Markierung für den nächsten Versuch nutzbar. Änderungen am Regler, direkte Übernahme und Rückkehr funktionierten. Nach einem neuen echten Touch-Pinselpunkt funktionierte die Reparatur auch mit im Hintergrund eingestelltem Experten-Rohrstreifen und aktivierter Subtraktion. Prüfbefehl `node tests/surface-browser-v214.cjs`. Vollmodell und Grenzen stehen im [Trike-Bericht](TrikeValidation.md).
+
+## Breite Markierung aus dem R3-Nutzerbericht
+
+Zwei anhand des iPhone-Fotos nachgezogene Strichpaare am realen Vierfarbenmodell reproduzierten in R3 die gemeldete Ablehnung. Die Wiederholungen verwenden denselben Bildausschnitt und dieselben Strichkoordinaten. GPU-Treffer, verbundene Auswahl und angehobene Punkte werden getrennt gezählt. Kratertiefen werden an festen Bildstrahlen im Vorher- und Nachhermodell gegen dieselbe umgebende Ausgangsgeometrie gemessen. Die tiefste Stelle im fixierten Rand geht gesondert in die Auswertung ein. [Messwerte und Grenzen](TrikeValidation.md)
+
+Im mobilen Browsertest bleibt nach einem Reparaturversuch auf einer ebenen Stelle die Auswahl erhalten. Der Status erklärt das Ergebnis neben der Schaltfläche. Die Liste gespeicherter Projektstände erhält bei dieser Nulländerung keinen zusätzlichen Eintrag.

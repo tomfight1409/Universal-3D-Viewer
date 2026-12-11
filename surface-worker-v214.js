@@ -1,6 +1,6 @@
 /* A worker owns one revision of one group. Cancel by terminating it. */
 'use strict';
-importScripts('./surface-spatial-v214.js','./surface-analysis-v214.js');
+importScripts('./surface-spatial-v214.js','./surface-analysis-v214.js?v=214r4');
 let mesh=null;
 self.onmessage=async({data:m})=>{
   const id=m.id,progress=(progress,stage)=>self.postMessage({id,progress,stage});
@@ -42,15 +42,15 @@ self.onmessage=async({data:m})=>{
           if(['reconstruct','tube','tube-band','hole'].includes(m.options?.tool)&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js');
           progress(.1,'Solloberfläche anpassen');
           if(m.options?.tool==='tube-band'){
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r3');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r4');
             if(!self.SurfaceTubeBand214)importScripts('./surface-tube-band-v214.js');
             result=SurfaceTubeBand214.rebuild(mesh,m.faces,m.options);
           }else if(m.options?.tool==='hole'){
             result=SurfaceRemesh214.hole(mesh,m.faces,m.options);
           }else{
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r3');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r4');
             result=SurfaceFit214.preview(mesh,m.faces,m.options,(fraction,stage)=>progress(.1+.6*fraction,stage));
-            if(result.stats.angleRejected)throw Error(result.reason);
+            if(result.stats.angleRejected&&m.options.tool!=='fill')throw Error(result.reason);
             if(['reconstruct','tube'].includes(m.options?.tool)){
               if(result.stats.uncertainPatches>0)throw Error('Mindestens eine Teilfläche hat keine sichere Sollform. Auswahl eingrenzen.');
               if(result.stats.uncertainPatches===0&&result.shape!=='unbestimmt'){

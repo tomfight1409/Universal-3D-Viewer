@@ -102,13 +102,51 @@ class MinHeap{
     }return first;
   }
 }
-function select(g,{seed,radius,sensitivity=.5,mode='brush',allowed}){
+// A visible crater can turn through more than 90° from one shoulder to the
+// other while every face still presents the same oriented side to the camera.
+// On perspective views the camera ray varies by face, even across one stroke.
+function visibleSide(g,view,seed){
+  if(!view||Boolean(view.direction)===Boolean(view.eye))throw Error('Eindeutige Pinselansicht erforderlich.');
+  const {direction,eye}=view,vector=direction||eye;
+  if(vector.length!==3||!Array.from(vector).every(Number.isFinite))throw Error('Ungültige Pinselansicht.');
+  const length=direction?Math.hypot(...direction):0;
+  if(direction&&!length)throw Error('Ungültige Blickrichtung.');
+  function side(face){
+    const i=3*face,n=g.normals;
+    let x=vector[0],y=vector[1],z=vector[2],dist=length;
+    if(eye){
+      const v=3*g.idx[i];
+      x-=g.xyz[v];y-=g.xyz[v+1];z-=g.xyz[v+2];dist=Math.hypot(x,y,z);
+    }
+    const facing=n[i]*x+n[i+1]*y+n[i+2]*z;
+    return Math.abs(facing)>1e-6*dist?Math.sign(facing):0;
+  }
+  const start=side(seed);
+  return face=>start!==0&&side(face)===start;
+}
+function select(g,{seed,radius,sensitivity=.5,mode='brush',allowed,surfaceView}){
   if(!validFace(g,seed)||!Number.isFinite(radius)||radius<=0||!Number.isFinite(sensitivity)||sensitivity<0||sensitivity>1)throw Error('Ungültiger Pinselstart oder Radius.');
   if(!['brush','detail','smart'].includes(mode))throw Error('Unbekannter Auswahlmodus.');
   const gate=allowed?checkedIDs(g,allowed):null;
+  if(surfaceView!==undefined&&(!gate||mode!=='brush'))throw Error('Kameragebundener Pinsel benötigt die sichtbar getroffenen Dreiecke.');
   if(!g.areas[seed]||(gate&&!gate.has(seed)))return {faces:new Uint32Array()};
   const reach=radius*(mode==='detail'?.4:1),angle=mode==='smart'?8+sensitivity*58:35+sensitivity*54;
   const edgeCos=Math.cos(angle*Math.PI/180),seedCos=mode==='smart'?Math.cos((25+60*sensitivity)*Math.PI/180):.02;
+  if(surfaceView!==undefined){
+    const sameSide=visibleSide(g,surfaceView,seed),origin=center(g,seed),queue=[seed];
+    gate.delete(seed);
+    // The raster gate already describes the swept brush. The old sum of
+    // triangle-centroid steps can exceed its physical reach even on a plane
+    // and leave visible holes in a stroke through irregular triangles.
+    for(let i=0;i<queue.length;i++)for(let e=0;e<3;e++){
+      const f=queue[i],u=g.neighbors[3*f+e];
+      if(u<0||!gate.has(u)||dotNormal(g,f,u)<edgeCos||!sameSide(u))continue;
+      const c=center(g,u);
+      if(Math.hypot(c[0]-origin[0],c[1]-origin[1],c[2]-origin[2])>reach)continue;
+      gate.delete(u);queue.push(u);
+    }
+    return {faces:Uint32Array.from(queue).sort()};
+  }
   const distance=new Map([[seed,0]]),queue=new MinHeap();queue.add(seed,0);
   while(queue.items.length){
     const [f,d]=queue.pop();if(distance.get(f)!==d)continue;
