@@ -285,3 +285,11 @@ Der Nutzer wünschte eine höhere Empfindlichkeit, nachdem die Reparatur am Büg
 Auf Nutzerwunsch wurde „Markieren“ mit dem Detailpinsel verknüpft und der gemeinsame Empfindlichkeitsregler auf 300 % erweitert. Eine zweite Taste sucht ohne Auswahlschritt geometrisch plausible Vertiefungen im gesamten Modell. Fortschritt, Abbruch und Wiederherstellung sind in den einfachen Bedienablauf integriert.
 
 Im vollständigen Trike wurden auf dem Desktop alle 98.399 erkannten Kandidaten geprüft. 2.420 Eckpunkte wurden bei 300 % tatsächlich angehoben. Derselbe Ablauf mit 300 % und Rückgängig funktionierte in Mobile Safari im Simulator. Die früh erprobte Kandidatengrenze wurde ersetzt. Eine Prüfung der örtlichen Sollhöhe und der tatsächlich vorhandenen Kraterböden schützt unter anderem die zwei am ersten Entwurf beanstandeten Punkte am schwarzen Anbauteil über der Vordergabel. [Messwerte](TrikeValidation.md) · [Prüfprotokoll](RepairValidation.md)
+
+## 11.12.2026 · R7 · Sichtbare Mündung, verdeckter Boden
+
+Die Nutzerfrage zum Markieren unzugänglicher Kraterböden wurde mit einem echten Ein-Strich-Versuch am Original beantwortet. Am festgelegten tiefsten Messstrahl wurde die geschätzte Rundung erreicht. Der Export mit vier Farben und Rückgängig sind geprüft. Ein separater Versuch ohne Kameramaske untersuchte Normaltreffer auf der bekannten Taschenwand sowie auf drei angrenzenden Faceringen. Empfehlungen für die automatische Suche, Messergebnisse sowie offene Durchgänge und Restmulden stehen im [Realmodellbericht](TrikeValidation.md) und im [Claude-Review](ClaudeReview.md).
+
+## 11.12.2026 · V2.14 Beta R8
+
+„Gesamtes Modell reparieren“ findet nun auch verdeckte, blinde Kratertaschen ohne Pinselstrich und vernetzt ihre Außenfläche anhand der gesunden Umgebung. Im Original-Trike schlossen Standard und 300 % die tiefste bekannte Tasche am Bügel. Beide rekonstruierten 27 Taschen. Eine frühe Version mit neuen scharfen Nahtwinkeln wurde vor der Freigabe korrigiert und erneut am vollständigen Modell geprüft. Die Öffnung mit nachgewiesenem Durchgang und zwei weitere sichtbare Messstellen im Bildvergleich blieben erhalten. [Abnahme](TrikeValidation.md) · [Review](ClaudeReview.md)

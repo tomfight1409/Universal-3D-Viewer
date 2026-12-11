@@ -101,3 +101,13 @@ Am Vierfarben-Trike lag eine neu erkannte Mulde zwischen den 2.608 festen Vergle
 ## Vollmodellsuche auf beschädigten Oberflächen (Beta R7)
 
 Eine lokale Reparaturmarkierung gibt einen Hinweis auf die Absicht des Nutzers. Bei der automatischen Suche auf allen Bauteilen fehlt dieser Hinweis. Zwei umlaufende Schulterprofile können auch über einer gewollten Bohrung oder feinen umlaufenden Fuge liegen. Am Vierfarben-Trike war bei zwei benachbarten Punkten am schwarzen Gehäuse über der Vordergabel eine Überschreitung der unabhängig geschätzten Schulterhöhe sichtbar. Im überarbeiteten Modell blieben beide Punkte unverändert. Die Tiefenprüfung eines vorhandenen Bodens, Gegenproben an geneigten Nuten und niedrig aufgelösten Kegelsenkungen sowie ein zweites Höhenprofil gehören deshalb zur Prüfung der automatischen Füllung. Modellweit ausgeführte Reparaturen an der früher manuell markierten Problemstelle gesondert messen. [Prüfergebnisse und Grenzen](TrikeValidation.md)
+
+## Sichttreffer und vollständige Kratertasche getrennt prüfen (R7)
+
+Für den Scheinwerferbügel wurden vier Mengen separat gemessen: die vom Pinsel tatsächlich getroffenen Originaldreiecke, das geometrisch vervollständigte Gebiet, die ersetzten Dreiecke und der Tiefengewinn am vorab festgelegten Messstrahl. Eine Tasche kann weitgehend verdeckt sein und trotzdem aus einem Außenstrich rekonstruiert werden. Ebenso kann die kameraunabhängige Vorauswahl bereits Punkte in dieser Tasche enthalten, während die anschließende Punktreparatur die gefaltete Innenwand beibehält. Zur Diagnose deshalb denselben Krater durch alle Bearbeitungsschritte verfolgen. [Messwerte und Grenzen](TrikeValidation.md)
+
+## Verdeckte Taschen und einzeln geprüfte Nahtkanten
+
+Am Trike mit 2.268.770 Dreiecken reduzierte der reine Gesamtmodell-Punktfüller R7 den tiefsten Messwert am Bügel nicht. Eine gefaltete Innenwand lässt sich über einen kurzen Kragen im Dreiecksgraphen lokalisieren. In R8 umfasst der automatisch rekonstruierte Teil der Bügelfläche alle 341 zuvor unabhängig dokumentierten Taschenfaces. Der digitale Nachweis vergleicht denselben Strahl vor und nach der Reparatur sowie die Restabweichung an weiteren 240 Strahlen.
+
+Eine geschlossene orientierte Naht und gute durchschnittliche Winkel genügen für die Freigabe einer neu vernetzten Rundung nicht. Im verworfenen Lauf verschlechterte sich eine einzelne Naht von rund 5° auf 179°. Daraufhin wurde jede neue Nahtfacette mit dem früheren Innenface an derselben originalen Außenkante verglichen. Im geprüften Stand kamen an 460 Nahtkanten keine neuen Übergänge über 60° hinzu. Angrenzende echte Durchgänge sowie offene und unklare Fälle benötigen weiterhin eigene Belege. [Prüfung und Grenzen](TrikeValidation.md)

@@ -135,3 +135,5 @@ Manuelle lokale Reparatur und rücknehmbare Geometrieübernahme sind als separat
 ## Nach Beta R5
 
 Für verbleibende Rinnen am Bügel ist ein Verfahren mit erhaltener Innenseite und mehreren fixierten Teilkonturen offen. Der Originalausschnitt an einer Rinne enthält einen echten Durchgang. Für künftige Varianten dieselben Messstellen vorab festlegen, auch die größte verbleibende Tiefe, Nahtwinkel und Querschnitte vergleichen und den einfachen Touchablauf mit dem vollständigen Trike wiederholen. [Prüfung am Referenzmodell](TrikeValidation.md)
+
+Die markierungsfreie Erkennung gefalteter, blinder Taschen ist in R8 am Originalbügel geprüft. Offen bleiben die sichere Wiederherstellung der übrigen Rinnen neben echten Durchgängen und der physische iPhone-Test. Bei künftigen Erweiterungen dieselben Messstellen sowie die verbliebenen Durchgänge vergleichen. [Referenzprüfung](TrikeValidation.md)

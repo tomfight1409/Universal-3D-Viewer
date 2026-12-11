@@ -163,3 +163,13 @@ Auf dem vollständigen Trike ergaben 100, 150 und 200 % auf derselben Desktop-Ma
 Der Einfachmodus verwendet den Detailpinsel für „Markieren“. Der Regler reicht bis 300 % und wirkt bei der Markierung, beim örtlichen Auffüllen und bei der neuen Taste „Gesamtes Modell reparieren“. Das Modell lässt sich ohne Auswahl prüfen und in einem rückgängig machbaren Schritt bearbeiten. Bei unsicherer Schulter oder möglichem Kontakt mit anderen Bauteilen wird die betreffende Reparatur ausgelassen.
 
 Auf dem vollständigen Trike erfassten zwei identische Detailstriche bei 100 % drei und bei 300 % elf reparierbare Stellen. Die Automatik bei 300 % untersuchte 2.268.770 Dreiecke und hob 2.420 Eckpunkte an. Die tiefste Vertiefung am Bügel blieb bei der Automatik bestehen. Desktop mit 3MF-Rückimport und Mobile Safari im iPhone-Simulator mit vollständiger Wiederherstellung geprüft. Private Belege liegen unter `.private-v214/detailpinsel/` und `.private-v214/gesamtmodell/`. [Realmodell und Messgrenzen](Docs/TrikeValidation.md) · [Claude-Review](Docs/ClaudeReview.md)
+
+## R7 · Praktischer Ein-Strich-Test an der verdeckten Tasche
+
+Bei 300 % reicht am bekannten Bügelkrater ein unterbrechungsfreier Zickzack über Mündung und gesunde Schultern. Nur 7 der 341 Taschenfaces wurden vom Pinsel unmittelbar getroffen, alle 341 wurden rekonstruiert. Die veröffentlichte Programmversion bleibt R7. Die getrennte Strahlprobe stützt eine kamerafreie Suche nach verdächtigen Innenwänden. Eine automatische Erkennung und Neuvernetzung dieser gefalteten Tasche ist als nächster Entwicklungsschritt offen. [Messwerte und Grenzen](Docs/TrikeValidation.md) · [Claude-Einschätzung](Docs/ClaudeReview.md)
+
+## V2.14 Beta R8 · Gesamtmodellreparatur für verdeckte Taschen
+
+Branch `feat/v214-automatische-kratertaschen`. Der bestehende Knopf sucht kamerafrei nach gefalteten Taschen und verbindet die bestätigten Ersatzflächen mit den bisherigen Punktkorrekturen. Am vollständigen Vierfarben-Trike war die bekannte 341-Dreiecke-Tasche ohne Auswahl im Standardmodus und bei 300 % im Ergebnis enthalten. Der frühere Tiefstwert 0,08822 mm erreicht die geschätzte Bügelrundung. Andere Rinnen und der echte Durchgang bleiben sichtbar.
+
+Bei weiteren Änderungen denselben markierungsfreien Browserdurchlauf, die festen Tiefenstrahlen und die Einzelprüfung jeder Nahtkante wiederholen. Die reproduzierbaren synthetischen Fälle liegen in `tests/`. Das Original und seine überprüfte, reparierte 3MF-Kopie sowie Vergleichsbilder bleiben lokal unter `.private-v214/gesamtkrater/` bzw. in der dort dokumentierten Originalquelle. [Trike-Prüfstand](Docs/TrikeValidation.md) · [Bedienung](Docs/LocalSurfaceRepair.md) · [Unabhängige Codeprüfung](Docs/ClaudeReview.md)

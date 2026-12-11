@@ -125,3 +125,38 @@ test('a pinched point between two closed fans remains stationary',()=>{
  const plan=Auto.scan(g,{fillSensitivity:3});
  assert.ok(!plan.moves.has(baseCenter));assert.ok(plan.moves.size>0);
 });
+
+test('combines a validated folded-pocket cap with a separate point repair and transfers both paint streams',()=>{
+ const {foldedCrater}=require('./surface-folded-fixture.cjs');
+ const {materialize}=require('../surface-rows-v214'),{g:a,selection,pocket}=foldedCrater();
+ const b=grid((x,y)=>-.35*Math.exp(-12*(x*x+y*y)));
+ const idx=Uint32Array.from([...a.idx,...b.idx.map(v=>v+a.vertices)]),xyz=new Float32Array(a.xyz.length+b.xyz.length);xyz.set(a.xyz);
+ for(let i=0;i<b.xyz.length;i++)xyz[a.xyz.length+i]=b.xyz[i]+(i%3===0?32:0);
+ const g=build({xyz,idx}),faces=Uint32Array.from({length:g.faces},(_,i)=>i),target=a.vertices+(b.vertices-1)/2;
+ const goals=new Map([[target,[g.xyz[3*target],g.xyz[3*target+1],Math.fround(g.xyz[3*target+2]+.025)]],[0,[0,0,-.50]]]);
+ const scan={moves:goals,faces,pockets:[{faces:Uint32Array.from(pocket),normal:[0,0,1],region:selection}],stats:{},options:{maxMove:1,sensitivity:3}};
+ const opt={fillSensitivity:3,maxMove:1,current:faces.map(f=>f<a.faces?0x671107:0x1486b7),original:faces.map(f=>f<a.faces?0x88140a:0x21768d)};
+ const result=Auto.repair(g,scan,opt);assert.equal(result.stats.pocketPatches,1);
+ assert.deepEqual([...result.fit.vertices],[target]);assert.equal(result.stats.pocketProtectedVertices,1);
+ assert.equal(result.fit.pocketBounds.length,6);assert.ok(result.fit.patch.replace.length>0);
+ assert.equal(result.faces.length,new Set(result.faces).size);
+ const chunk={local:0,n:faces.length,p:new Float32Array(g.faces*9),c:new Uint8Array(g.faces*9),original:new Uint8Array(g.faces*9)};
+ for(const f of faces)for(let k=0;k<3;k++){
+  const i=idx[3*f+k];chunk.p.set(xyz.subarray(3*i,3*i+3),9*f+3*k);
+  for(const [array,col] of [[chunk.c,opt.current[f]],[chunk.original,opt.original[f]]])array.set([col>>16,(col>>8)&255,col&255],9*f+3*k);
+ }
+ const row=materialize({top:g,chunks:[chunk],part:0,label:'Mischfall'},result.faces,result.fit).get(chunk);
+ const parents=new Map(),dropped=new Set(result.fit.patch.replace);
+ for(const f of result.fit.patch.parents)parents.set(f,1+(parents.get(f)||0));
+ let dest=0;
+ for(const f of faces){
+  for(let n=(dropped.has(f)?0:1)+(parents.get(f)||0);n-->0;dest++)
+   for(const key of ['c','original'])assert.deepEqual(row[key].subarray(9*dest,9*dest+9),chunk[key].subarray(9*f,9*f+9));
+ }
+ assert.equal(row.p.length,9*dest);
+ for(const stream of ['current','original']){
+  const color=opt[stream].slice();color[pocket[0]]=0xffffffff;
+  const blocked=Auto.repair(g,scan,{...opt,[stream]:color});
+  assert.equal(blocked.stats.pocketPatches,0);assert.ok(blocked.fit.vertices.includes(target));
+ }
+});

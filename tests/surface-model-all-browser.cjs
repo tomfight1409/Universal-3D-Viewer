@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 
 // Two independently colored object groups in an actual portable project. The
 // second instance can coincide with the first to test the cross-group veto.
-async function loadProject(flat,overlap,count){
+async function loadProject(flat,overlap,count,rowsOnly=false){
   const pb=window.ProjectBackup2135,rows=[];
   const vertex=(i,j,part)=>{
     const x=(i-32)*.25,y=(j-32)*.25;
@@ -21,6 +21,7 @@ async function loadProject(flat,overlap,count){
     for(let i=0;i<c.length;i+=3){c.set(part?[17,139,92]:[212,20,31],i);original.set(part?[20,54,164]:[198,108,31],i);}
     rows.push({p,c,original,part,label:'Fläche '+(part+1)});
   }
+  if(rowsOnly)return rows;
   const meta={version:1,name:'Gesamtmodell.u3dv',units:'millimeter',triangles:count*8192,count};
   await PaintEditor.openProjectFile(new File([pb.pack(meta,rows)],meta.name));
 }
@@ -136,6 +137,42 @@ module.exports=async function testModelScan({ev,wait,send,port}){
   await tap();await ready();
   assert.match(await status(),/Übernahme fehlgeschlagen.*Vorher-Stand wieder geladen.*Grafikprobe/);
   assert(await ev("modelScanGpu().then(g=>JSON.stringify(g)===JSON.stringify(modelScanRollbackBefore))"));
+  // The 21-sector mouth admits a smooth cap at a measured original shoulder.
+  const folded=require('./surface-folded-fixture.cjs').closedFoldedCrater(21);
+  const expanded=Array.from(folded.idx).flatMap(v=>Array.from(folded.xyz.subarray(3*v,3*v+3)));
+  async function loadFold(withNeighbor){
+    await ev(`(async()=>{
+      const folded=Float32Array.from(${JSON.stringify(expanded)}),sheet=(await (${loadProject.toString()})(false,false,1,true))[0].p;
+      const positions=new Float32Array(folded.length+sheet.length);positions.set(folded);
+      for(let i=0;i<sheet.length;i++)positions[folded.length+i]=sheet[i]+(i%3===0?32:0);
+      const buffers=[positions];
+      if(${withNeighbor})buffers.push(Float32Array.of(-.015,-.015,-.21,.015,-.015,-.21,0,.015,-.21));
+      const rows=buffers.map((p,part)=>{
+        const c=new Uint8Array(p.length),original=new Uint8Array(p.length);
+        for(let i=0;i<p.length;i+=3){const far=p[i]>12;c.set(far?[32,142,88]:[193,35,27],i);original.set(far?[77,68,124]:[141,73,25],i);}
+        return {p,c,original,part,label:part?'Nachbar':'Gefaltete Tasche'};
+      });
+      const name='Faltentasche.u3dv',meta={version:1,name,units:'millimeter',triangles:buffers.reduce((n,p)=>n+p.length/9,0),count:rows.length};
+      await PaintEditor.openProjectFile(new File([ProjectBackup2135.pack(meta,rows)],name));
+      if(!document.body.classList.contains('simple-mode'))$('expertToggle').click();
+      $('repairOpen').click();
+    })()`);
+    await ready();
+  }
+  await loadFold(false);
+  const original=await ev('modelScanGpu()'),oldFaces=await ev('tri');await tap();await ready();
+  const rebuilt=await status();assert.match(rebuilt,/\d+ Punkte angehoben, 1 Kratertasche rekonstruiert und gesichert/);
+  assert.notEqual(await ev('tri'),oldFaces);
+  assert(await ev(`(async()=>{const m=(await ProjectBackup2135.list()).find(r=>r.name==='Faltentasche_lokal.u3dv');
+    const row=(await ProjectBackup2135.load(m.id)).chunks[0];
+    return row.p.length===9*tri&&row.c.every((v,i)=>v===(row.p[i-i%3]>12?[32,142,88]:[193,35,27])[i%3])&&
+      row.original.every((v,i)=>v===(row.p[i-i%3]>12?[77,68,124]:[141,73,25])[i%3]);
+  })()`));
+  await ev("$('surfaceEasyUndo').click()");await wait("$('surfaceEasyUndo').hidden && !$('surfaceEasyAll').disabled");
+  assert.deepEqual(await ev('modelScanGpu()'),original);
+  await loadFold(true);const safelySaved=await countBackups();await tap();await ready();
+  assert.match(await status(),/1 Objekt wegen möglicher Berührung ausgelassen/);
+  assert.equal(await countBackups(),safelySaved);
   await send('Emulation.clearDeviceMetricsOverride');
-  return {applied,unchangedFlat:true,cancelled:true,readbackRestart:[0,0,1],overlapRejected:true,unaffectedGroups:partial,gpuFailureRollback:true,snapshots};
+  return {applied,rebuilt,foldNeighborVeto:true,unchangedFlat:true,cancelled:true,readbackRestart:[0,0,1],overlapRejected:true,unaffectedGroups:partial,gpuFailureRollback:true,snapshots};
 };

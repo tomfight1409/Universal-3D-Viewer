@@ -123,7 +123,7 @@ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 // Distinguish a rough depression from its raised geometric mirror. Fit the
 // visible shoulder independently of the unselected faces in a view-aligned
 // coordinate chart; a consistently raised or uncertain pocket stays unmarked.
-function lowerThanShoulder(g,faces,p,mask,view,bounds){
+function lowerThanShoulder(g,faces,p,mask,view,bounds,minDepth=.018){
   const n=direction(view,bounds.o),raw=cross(n,Math.abs(n[0])<.7?[1,0,0]:[0,1,0]);
   const u=raw.map(x=>x/Math.hypot(...raw)),v=cross(n,u);
   const local=q=>{const d=q.map((x,k)=>(x-bounds.o[k])/bounds.span);return [dot(d,u),dot(d,v),dot(d,n)];};
@@ -166,8 +166,8 @@ function lowerThanShoulder(g,faces,p,mask,view,bounds){
     coef=eq.map(row=>row[3]);
     noise=median(pts.map(([x,y,z])=>Math.abs(coef[0]+coef[1]*x+coef[2]*y-z)));
   }
-  const depths=faces.map(f=>{const [x,y,z]=local(center(g,f));return coef[0]+coef[1]*x+coef[2]*y-z;}).sort((a,b)=>a-b);
-  return depths[depths.length>>1]>Math.max(.018,.6*noise)&&depths[Math.floor(depths.length*.25)]>-.35*noise;
+  const depths=Array.from(faces,f=>{const [x,y,z]=local(center(g,f));return coef[0]+coef[1]*x+coef[2]*y-z;}).sort((a,b)=>a-b);
+  return depths[depths.length>>1]>Math.max(minDepth,.6*noise)&&depths[Math.floor(depths.length*.25)]>-.35*noise;
 }
 // A disk alone also describes an intentional blind bore or the far side of a
 // tube. For a self-occluding pocket require distributed sharp folds, an
@@ -256,5 +256,12 @@ function complete(g,base,previous,fp,view,sameSide,edgeCos=.43){
   }
   return {faces:extra.length?Uint32Array.from([...base,...extra]).sort():base,pockets};
 }
-const api={complete};root.SurfaceFootprint214=api;if(typeof module==='object')module.exports=api;
+// Shared between interactive picking and geometric whole-group discovery.
+function verifyBlindDisk(g,faces,allowed,normal,budget,minDepth=.018){
+  const mask=new Set(allowed);for(const f of faces)mask.delete(f);
+  const p=disk(g,faces,mask);if(!p)return false;
+  const bounds=localBounds(g,p.vertices),view={direction:normal};
+  return lowerThanShoulder(g,faces,p,mask,view,bounds,minDepth)&&supportedPocket(g,faces,p,view,bounds,budget);
+}
+const api={complete,verifyBlindDisk};root.SurfaceFootprint214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

@@ -1,6 +1,6 @@
 /* A worker owns one revision of one group. Cancel by terminating it. */
 'use strict';
-importScripts('./surface-spatial-v214.js?v=214r7','./surface-footprint-v214.js?v=214r7','./surface-analysis-v214.js?v=214r7');
+importScripts('./surface-spatial-v214.js?v=214r8','./surface-footprint-v214.js?v=214r8','./surface-analysis-v214.js?v=214r8');
 let mesh=null,scan=null,scanId=0;
 self.onmessage=async({data:m})=>{
   const id=m.id,progress=(progress,stage)=>self.postMessage({id,progress,stage});
@@ -24,14 +24,18 @@ self.onmessage=async({data:m})=>{
       switch(m.type){
         case 'scanModel':{
           scan=null;
-          if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r7');
-          if(!self.SurfaceAuto214)importScripts('./surface-auto-v214.js?v=214r7');
+          if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r8');
+          if(!self.SurfaceNeck214)importScripts('./surface-neck-v214.js?v=214r8');
+          if(!self.SurfacePockets214)importScripts('./surface-pockets-v214.js?v=214r8');
+          if(!self.SurfaceAuto214)importScripts('./surface-auto-v214.js?v=214r8');
           scan=SurfaceAuto214.scan(mesh,m.options,progress);
           result={id:++scanId,faces:scan.faces,stats:scan.stats};break;
         }
         case 'autoModel':{
           if(!scan||m.scanId!==scanId)throw Error('Die Modellsuche ist nicht mehr aktuell.');
           const current=scan;scan=null;
+          if(current.pockets.length&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js?v=214r8');
+          if(current.pockets.length&&!self.SurfaceRound214)importScripts('./surface-round-v214.js?v=214r8');
           result=SurfaceAuto214.repair(mesh,current,m.options,progress);break;
         }
         case 'analyze':result=SurfaceAnalysis214.analyze(mesh,m.faces,m.options,progress);break;
@@ -54,18 +58,18 @@ self.onmessage=async({data:m})=>{
           result={blocked};break;
         }
         case 'preview':
-          if((m.options?.restoreRounding||['reconstruct','tube','tube-band','hole'].includes(m.options?.tool))&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js?v=214r7');
+          if((m.options?.restoreRounding||['reconstruct','tube','tube-band','hole'].includes(m.options?.tool))&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js?v=214r8');
           progress(.1,'Solloberfläche anpassen');
           if(m.options?.tool==='tube-band'){
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r7');
-            if(!self.SurfaceTubeBand214)importScripts('./surface-tube-band-v214.js?v=214r7');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r8');
+            if(!self.SurfaceTubeBand214)importScripts('./surface-tube-band-v214.js?v=214r8');
             result=SurfaceTubeBand214.rebuild(mesh,m.faces,m.options);
           }else if(m.options?.tool==='hole'){
             result=SurfaceRemesh214.hole(mesh,m.faces,m.options);
           }else{
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r7');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r8');
             if(m.options?.tool==='fill'&&m.options.restoreRounding){
-              if(!self.SurfaceRound214)importScripts('./surface-round-v214.js?v=214r7');
+              if(!self.SurfaceRound214)importScripts('./surface-round-v214.js?v=214r8');
               progress(.16,'Rundung an der gesunden Umgebung messen');
               checkingFineGeometry=m.options.fillSensitivity>1&&m.options.fillSensitivity<=3;
               result=SurfaceRound214.rebuild(mesh,m.faces,{...m.options,strength:1});

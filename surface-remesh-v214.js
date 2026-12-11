@@ -206,7 +206,7 @@ function hole(g,faces,opts){
 }
 const add=(a,b)=>a.map((v,k)=>v+b[k]),mul=(a,t)=>a.map(v=>v*t);
 const centroid=t=>t[0].map((v,k)=>(v+t[1][k]+t[2][k])/3);
-function insist(value,message){if(!value)throw Error(message);}
+function insist(value,message){if(!value)throw Object.assign(Error(message),{geometryValidation:true});}
 // Signed +X ray crossing with a half-open edge rule. Adjacent triangles
 // sharing a projected edge count it once. Parallel triangles contribute zero.
 function crossing(p,[a,b,c]){
