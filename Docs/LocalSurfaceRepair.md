@@ -2,6 +2,14 @@
 
 Die [Beta](../viewer-v214-beta.html) arbeitet in der importierten Auflösung. Der Reparaturbereich enthält die bisherige automatische Reparatur und daneben manuelle Werkzeuge für beschädigte Oberflächen.
 
+## Einfachmodus ab Beta R3
+
+**Reparatur** öffnen, **Markieren** drücken und die Vertiefung antippen oder über den Bereich streichen. Weitere Striche ergänzen die Markierung. **Reparieren** füllt die geometrisch erkannten Vertiefungen in diesem Bereich und sichert Vorher- und Nachherstand. **Rückgängig** stellt den Ausgangsstand wieder her.
+
+**Empfindlichkeit** ist der einzige Regler. Bei 100 % kommen auch flache, ausreichend erkennbare Krater infrage. Ein niedrigerer Wert beschränkt die Reparatur auf deutlichere Vertiefungen. Die Einstellung wirkt auch auf eine bestehende Markierung. Absichtliche Öffnungen bleiben beim Auffüllen offen. Findet die Prüfung keine geeignete Vertiefung, bleibt die Markierung für weitere Striche oder einen anderen Reglerwert verfügbar.
+
+Die folgenden Werkzeuge sind unter **Experte** erreichbar.
+
 ## Einen Krater bearbeiten
 
 1. Datei öffnen oder auf die Ansicht ziehen. **Modell reparieren → Auffüllen → Bereich markieren** wählen. Über die Vertiefung malen und etwas unbeschädigte Oberfläche am Rand einbeziehen.

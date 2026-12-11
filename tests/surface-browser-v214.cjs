@@ -96,7 +96,7 @@ async function main(){
       const original=(rows-1)*cols*2;
       await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[fixture]});
       await wait('tri==='+original+' && !worker');
-      await ev("document.getElementById('repairOpen').click();document.querySelector('[data-view=top]').click();if(!orth)document.getElementById('ortho').click();");
+      await ev("if(document.body.classList.contains('simple-mode'))$('expertToggle').click();document.getElementById('repairOpen').click();document.querySelector('[data-view=top]').click();if(!orth)document.getElementById('ortho').click();");
       await ev(`(()=>{const tool=document.getElementById('surfaceTool');tool.value='tube-band';tool.dispatchEvent(new Event('input',{bubbles:true}));tool.dispatchEvent(new Event('change',{bubbles:true}));for(const [id,value] of [['surfaceStrength',100],['surfaceShift',.35],['surfaceSize',.17]]){const el=document.getElementById(id);el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));}})()`);
       assert.equal(await ev("document.getElementById('surfaceMode').value"),'strip');
       const gpuDigest=`(()=>{let pos=0xffffffff,rgb=0xffffffff;for(const m of meshes){const bytes=new Uint8Array(m.n*12);gl.bindBuffer(gl.ARRAY_BUFFER,m.p);gl.getBufferSubData(gl.ARRAY_BUFFER,0,bytes);pos=PaintCore.crcUpdate(pos,bytes);if(m.c){const colors=new Uint8Array(m.n*3);gl.bindBuffer(gl.ARRAY_BUFFER,m.c);gl.getBufferSubData(gl.ARRAY_BUFFER,0,colors);rgb=PaintCore.crcUpdate(rgb,colors);}}return {pos,rgb,faces:tri};})()`;
@@ -143,7 +143,7 @@ async function main(){
       const doc=await send('DOM.getDocument'),input=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'#file'});
       await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[file]});
       await wait('tri===32768 && !worker');
-      await ev("$('repairOpen').click();document.querySelector('[data-view=top]').click();if(!orth)$('ortho').click();$('surfaceRadius').value=110;$('surfaceMode').value='brush';$('surfaceSelect').click()");
+      await ev("$('expertToggle').click();$('repairOpen').click();document.querySelector('[data-view=top]').click();if(!orth)$('ortho').click();$('surfaceRadius').value=110;$('surfaceMode').value='brush';$('surfaceSelect').click()");
       await wait("$('surfaceSelect').getAttribute('aria-pressed')==='true' && !$('surfaceSelect').disabled");
       const tap=async pt=>{
         await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pt]});
@@ -172,7 +172,32 @@ async function main(){
       await wait("$('surfaceStatus').dataset.state==='ready' && !$('surfaceApply').disabled",30000);
       assert(await ev('window.__started'));assert.equal(await ev("$('surfaceCount').textContent"),chosen);
       assert(await ev("(()=>{const d=$('dockScroll').getBoundingClientRect();return $('surfaceStatus').getBoundingClientRect().top>=d.top-1 && $('surfaceApply').getBoundingClientRect().bottom<=d.bottom+1;})()"),'Vorschautext und Übernehmen sollen nach dem Tippen zusammen im Werkzeugdock sichtbar sein.');
-      return {selected:n,rejection,preview:await ev("$('surfaceStatus').textContent")};
+      const preview=await ev("$('surfaceStatus').textContent");
+      await tapButton('expertToggle');
+      assert(await ev("document.body.classList.contains('simple-mode') && !$('surfaceEasyRepair').disabled && getComputedStyle($('surfaceApply')).display==='none' && !$('surfaceTool').getClientRects().length"));
+      // Reuse the confirmed mask after switching to simple. A failed backup
+      // must leave it available for retry, without an extra preview or Apply.
+      await ev("const saveOriginal=ProjectBackup2135.save;ProjectBackup2135.save=async()=>{ProjectBackup2135.save=saveOriginal;throw Error('Speicherprobe fehlgeschlagen');}");
+      await tapButton('surfaceEasyRepair');
+      await wait("$('surfaceStatus').textContent.includes('Speicherprobe fehlgeschlagen') && !$('surfaceEasyRepair').disabled");
+      assert.equal(await ev("$('surfaceCount').textContent"),chosen);
+      await ev("$('surfaceEasySensitivity').value=75;$('surfaceEasySensitivity').dispatchEvent(new Event('input'))");
+      await tapButton('surfaceEasyRepair');
+      await wait("!$('surfaceEasyUndo').hidden && !$('surfaceEasyUndo').disabled && $('surfaceStatus').textContent.includes('aufgefüllt')");
+      const simpleResult=await ev("$('surfaceStatus').textContent");
+      assert(await ev("$('surfaceEasyValue').textContent==='75 %' && $('surfaceCount').textContent.startsWith('0 ')"));
+      await tapButton('surfaceEasyUndo');
+      await wait("$('surfaceStatus').textContent.includes('Vorher-Stand wiederhergestellt')");
+      // Start again from a fingertip on the model. Hidden expert controls
+      // must not leak the tube-strip, subtract or disabled-protection settings.
+      await ev("$('surfaceMode').value='strip';$('surfaceTool').value='tube-band';$('surfaceSubtract').setAttribute('aria-pressed','true');$('surfaceEasySensitivity').value=100;$('surfaceEasySensitivity').dispatchEvent(new Event('input'))");
+      await tapButton('surfaceSelect');
+      await wait("$('surfaceSelect').getAttribute('aria-pressed')==='true' && !$('surfaceSelect').disabled");
+      await tap(await ev("(()=>{const b=canvas.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2};})()"));
+      await wait("!$('surfaceEasyRepair').disabled && $('surfaceEasyUndo').hidden && $('surfaceStatus').textContent.includes('Bereich markiert')");
+      await tapButton('surfaceEasyRepair');
+      await wait("!$('surfaceEasyUndo').disabled && !$('surfaceEasyUndo').hidden && $('surfaceStatus').textContent.includes('aufgefüllt')");
+      return {selected:n,rejection,preview,simpleResult};
     }
     if(process.env.SURFACE_FEEDBACK_ONLY==='1'){
       const mobile=await mobilePreviewFeedback();assert.deepEqual(errors,[]);
@@ -190,7 +215,7 @@ async function main(){
       await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[file]});
       await wait('tri>0 && !worker',120000);
       const opened=performance.now();
-      await ev("document.getElementById('repairOpen').click();document.getElementById('surfaceAnalyze').click()");
+      await ev("if(document.body.classList.contains('simple-mode'))$('expertToggle').click();document.getElementById('repairOpen').click();document.getElementById('surfaceAnalyze').click()");
       await wait("document.getElementById('surfaceStatus').textContent.includes('Analyse abgeschlossen')",120000);
       const summary=await ev(`(()=>({faces:tri,groups:partInfo.size,palette:lastPalette.length,
         report:document.getElementById('surfaceReport').textContent,marked:meshes.some(m=>!!PaintEditor.surfaceMesh(m))}))()`);
@@ -201,7 +226,7 @@ async function main(){
     }
     await ev(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(fixture())}],'Krater.obj'));document.getElementById('stage').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));})()`);
     await wait('tri===2048');
-    await ev("document.getElementById('repairOpen').click();document.querySelector('[data-view=top]').click();document.getElementById('ortho').click();");
+    await ev("if(document.body.classList.contains('simple-mode'))$('expertToggle').click();document.getElementById('repairOpen').click();document.querySelector('[data-view=top]').click();document.getElementById('ortho').click();");
     await ev("document.getElementById('surfaceAnalyze').click();document.getElementById('surfaceCancel').click();");
     await wait("!document.getElementById('surfaceAnalyze').disabled");
     await ev("document.getElementById('surfaceAnalyze').click()");

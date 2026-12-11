@@ -2,6 +2,7 @@
 window.mountSurfaceRepair214=function(host){
 'use strict';
 const el=name=>document.getElementById('surface'+name);
+const simple=()=>document.body.classList.contains('simple-mode');
 const count=n=>n.toLocaleString('de-DE'), number=id=>{
   const field=el(id), value=field.valueAsNumber;
   if(!field.checkValidity()||!Number.isFinite(value)) throw Error('Ungültiger Wert für '+field.closest('label').textContent.trim()+'.');
@@ -18,10 +19,10 @@ function status(message,state=''){
 }
 function revealPreviewResult(ready){
   const dock=document.getElementById('dockScroll'),view=dock.getBoundingClientRect();
-  const button=el('Preview').getBoundingClientRect();
+  const button=el(simple()?'EasyRepair':'Preview').getBoundingClientRect();
   if(!view.height||button.bottom<=view.top||button.top>=view.bottom)return;
   const note=el('Status').getBoundingClientRect();
-  const end=ready?el('Apply').getBoundingClientRect().bottom:note.bottom;
+  const end=ready&&!simple()?el('Apply').getBoundingClientRect().bottom:note.bottom;
   // Keep the result and its next action in the tool viewport. For a long
   // multi-object report reveal its beginning and leave the rest scrollable.
   const shift=Math.min(end-view.bottom+4,note.top-view.top);
@@ -40,12 +41,15 @@ function request(type,payload){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r2');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r3');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
     if(worker!==w||!pending||pending.id!==data.id)return;
-    if(data.progress!==undefined){status(data.stage+' · '+Math.round(data.progress*100)+' %');return;}
+    if(data.progress!==undefined){
+      const stage=simple()?(activeJob?.simpleRepair?'Vertiefungen prüfen':'Markierung vorbereiten'):data.stage;
+      status(stage+' · '+Math.round(data.progress*100)+' %','working');return;
+    }
     const p=pending;pending=null;if(data.error)p.reject(Error(data.error));else p.resolve(data.result);
   };
   const top=g.top;
@@ -77,7 +81,7 @@ function markers(){
     }
   }
   for(const [g,zones] of zoneMaps){
-    paint(g,zones.fixed,0xffbf47);paint(g,zones.transition,0x2698ce);paint(g,zones.inner,0x00d7b4);
+    paint(g,zones.fixed,simple()?0x00d7b4:0xffbf47);paint(g,zones.transition,simple()?0x00d7b4:0x2698ce);paint(g,zones.inner,0x00d7b4);
   }
   for(const {g,kinds} of reports)for(const k of kinds)if(k.show)paint(g,k.faces,parseInt(k.color.replace('#',''),16));
   showRows(tint);
@@ -95,7 +99,14 @@ function refresh(){
   el('Compare').disabled=unavailable||!proposal;
   el('Compare').textContent=compared?'Nachher anzeigen':'Vorher anzeigen';
   el('Clear').disabled=unavailable||!n;
-  el('Select').textContent=marking?'Navigieren':'Bereich markieren';
+  el('Clear').classList.toggle('has-selection',!!n);
+  el('Clear').textContent=simple()?'Markierung löschen':'Auswahl leeren';
+  el('Select').textContent=simple()?(marking?'Markieren beenden':'Markieren'):(marking?'Navigieren':'Bereich markieren');
+  el('EasyRepair').disabled=unavailable||!n;
+  el('EasyRepair').textContent=activeJob?.simpleRepair?'Wird repariert …':'Reparieren';
+  el('EasyRepair').setAttribute('aria-busy',String(!!activeJob?.simpleRepair));
+  el('EasyUndo').hidden=!host.canUndoRepair();
+  el('EasyUndo').disabled=unavailable;
   el('Select').setAttribute('aria-pressed',String(marking));
   el('Cancel').hidden=!activeJob||activeJob.kind==='commit';
   for(const field of el('Controls').querySelectorAll('input,select'))field.disabled=!!activeJob||host.locked;
@@ -108,11 +119,14 @@ function invalidate(){
   refresh();
 }
 function clearMarks(){
-  selection.clear();zoneMaps.clear();marking=false;gesture=null;el('Path').replaceChildren();invalidate();
+  selection.clear();zoneMaps.clear();marking=false;gesture=null;el('Path').replaceChildren();
+  el('Subtract').setAttribute('aria-pressed','false');invalidate();
 }
 function reset(){
   if(activeJob)activeJob.cancelled=true;
   dropWorker();clearMarks();
+  el('Status').dataset.state='';
+  el('Status').textContent=simple()?'Am Modell die Stelle markieren, die du reparieren möchtest.':'Bereich markieren oder Modell untersuchen.';
 }
 function scopeChanged(){
   if(host.restriction()&&(selection.size||display.size||marking||activeJob)){
@@ -124,21 +138,22 @@ function check(token){
 }
 async function run(action,kind){
   if(activeJob||host.locked||host.restriction()||!host.triangles){status(host.restriction()||'Modell oder Werkzeug noch nicht bereit.');return;}
-  const token={epoch:host.epoch,kind};activeJob=token;
+  const token={epoch:host.epoch,kind,simpleRepair:kind==='repair'};activeJob=token;
   if(kind==='preview'){
     previewFailed=false;proposal=null;
     status('Vorschau für '+count(tally())+' ausgewählte Dreiecke wird berechnet …','working');
   }
+  if(token.simpleRepair)status('Markierten Bereich prüfen …','working');
   host.setBusy(true);
   try{
-    if(kind==='preview')await host.next();
+    if(kind==='preview'||token.simpleRepair)await host.next();
     check(token);await host.readback();check(token);await action(token);
   }
   catch(e){
-    if(token.epoch!==host.epoch)return;
+    if(token.epoch!==host.epoch&&!e.repairRecovery)return;
     const failed=kind==='preview'&&!token.cancelled;
     if(failed)previewFailed=true;
-    status(failed?'Keine Vorschau. '+e.message:e.message,failed?'error':'');
+    status(failed?'Keine Vorschau. '+e.message:e.message,failed||token.simpleRepair?'error':'');
     if(!proposal&&!host.restriction())try{markers();}catch(_){clearDisplay();}
   }
   finally{activeJob=null;host.setBusy(false);refresh();}
@@ -148,6 +163,7 @@ function settings(){
     sensitivity:number('Detection')/100,wallLimit:number('WallLimit'),edgeProtection:el('Edge').checked,
     formProtection:el('Form').checked,colorProtection:el('Color').checked,wallProtection:el('Wall').checked};
 }
+el('EasySensitivity').oninput=()=>{el('EasyValue').textContent=number('EasySensitivity')+' %';};
 function optionsChanged(){if(!proposal&&!previewFailed)return;invalidate();try{markers();}catch(e){status(e.message);}status('Einstellung geändert. Vorschau erneut berechnen.');}
 el('Tool').addEventListener('change',()=>{if(el('Tool').value==='tube-band')el('Mode').value='strip';});
 for(const id of ['Tool','Strength','Shift','Size','Detection','WallLimit','Edge','Form','Color','Wall']){
@@ -157,20 +173,20 @@ for(const id of ['Tool','Strength','Shift','Size','Detection','WallLimit','Edge'
 el('Select').onclick=()=>{
   if(!marking){
     host.prepareInput();if(proposal){invalidate();markers();}
-    if(!host.chunks.length){run(async token=>{check(token);marking=true;status('Netz bereit. Auf der Oberfläche zeichnen.');});return;}
+    if(!host.chunks.length){run(async token=>{check(token);marking=true;status('Über die gewünschte Stelle streichen oder sie antippen.');});return;}
     marking=true;
   }
   else marking=false;
   refresh();status(marking?'Auf der Oberfläche zeichnen. Hintergrund oder zweite Berührung zum Navigieren.':'Kamera frei beweglich. Die Auswahl bleibt am Modell.');
 };
 el('Subtract').onclick=()=>{const b=el('Subtract');b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));};
-el('Clear').onclick=el('Discard').onclick=()=>{clearMarks();dropWorker();status('Lokale Vorschau und Auswahl verworfen.');};
+el('Clear').onclick=el('Discard').onclick=()=>{clearMarks();dropWorker();status('Markierung gelöscht.');};
 el('Cancel').onclick=()=>{if(activeJob&&activeJob.kind!=='commit'){activeJob.cancelled=true;dropWorker();status('Berechnung abgebrochen.');}};
 el('Compare').onclick=()=>{compared=!compared;host.redraw();refresh();};
 async function selectedStroke(s,token){
   if(s.view!==host.strokeViewKey())throw Error('Ansicht während der Auswahl geändert.');
   const mode=s.mode,lasso=mode==='lasso',strip=mode==='strip',detail=mode==='detail';
-  const radius=number('Radius')*(detail?.4:1);
+  const brushRadius=s.simple?28:number('Radius'),radius=brushRadius*(detail?.4:1);
   const px=host.captureStroke({...s,radius:lasso||strip?1:radius,detail,gaps:false,erase:false});
   const first=px.points[0];
   let seed=host.findFace(host.detail.idAt(px.data,px.w,px.h,...first)),hits;
@@ -203,17 +219,18 @@ async function selectedStroke(s,token){
     }
     path=Uint32Array.from(touched);
   }
-  const req=strip?{type:'tubeStrip',path}:lasso?{type:'lasso',faces:allowed}:{type:'select',allowed,mode,sensitivity:number('Sensitivity')/100,
-    radius:host.pixelSize()*(pathLength+number('Radius'))*(detail?2.5:1)};
+  const req=strip?{type:'tubeStrip',path}:lasso?{type:'lasso',faces:allowed}:{type:'select',allowed,mode,sensitivity:s.simple ? 0.55 : number('Sensitivity')/100,
+    radius:host.pixelSize()*(pathLength+brushRadius)*(detail?2.5:1)};
   const result=await request(req.type,{...req,seed:seed.local});check(token);
   const ids=new Set(selection.get(g)||[]);
-  const subtract=el('Subtract').getAttribute('aria-pressed')==='true';
+  const subtract=!s.simple&&el('Subtract').getAttribute('aria-pressed')==='true';
   for(const f of result.faces)if(subtract)ids.delete(f);else ids.add(f);
   if(ids.size>100000)throw Error('Maximal 100.000 ausgewählte Dreiecke pro Objekt.');
   const sorted=Uint32Array.from(ids).sort();
   const zones=sorted.length?await request('zones',{faces:sorted}):null;check(token);
   if(zones){selection.set(g,sorted);zoneMaps.set(g,zones);}else{selection.delete(g);zoneMaps.delete(g);}
-  invalidate();markers();status(count(result.faces.length)+' Dreiecke getroffen · '+count(tally())+' ausgewählt.');
+  invalidate();markers();
+  status(s.simple?(result.faces.length?'Bereich markiert. Weiter markieren oder „Reparieren“ drücken.':'Keine Oberfläche getroffen. Die Stelle direkt am Modell antippen.'):count(result.faces.length)+' Dreiecke getroffen · '+count(tally())+' ausgewählt.');
 }
 const canvas=host.canvas,stage=canvas.parentElement;
 const xy=(e,r)=>[e.clientX-r.left,e.clientY-r.top];
@@ -223,17 +240,17 @@ function drawPath(s){
   const svg=el('Path'),p=document.createElementNS('http://www.w3.org/2000/svg','polyline');
   svg.setAttribute('viewBox','0 0 '+s.rect.width+' '+s.rect.height);
   p.setAttribute('points',s.points.map(p=>p.join(',')).join(' '));p.setAttribute('fill','none');p.setAttribute('stroke','#31e3c1');
-  p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-width',['lasso','strip'].includes(s.mode)?2:Math.max(3,Number(el('Radius').value)*(s.mode==='detail'?.8:2)));
+  p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-width',s.simple?56:['lasso','strip'].includes(s.mode)?2:Math.max(3,Number(el('Radius').value)*(s.mode==='detail'?.8:2)));
   p.setAttribute('opacity','.45');svg.replaceChildren(p);
 }
 stage.addEventListener('pointerdown',e=>{
   if(gesture){host.resumeNavigation(gesture);endGesture();return;}
   if(!marking||host.locked||host.restriction()||e.target!==canvas||e.button!==0||e.shiftKey||!e.isPrimary)return;
-  const mode=el('Mode').value;
+  const mode=simple()?'brush':el('Mode').value;
   if(!host.chunks.length){run(async token=>{check(token);status('Netz bereit. Bereich auf der Oberfläche markieren.');});return;}
   if(mode!=='lasso'&&!host.pickFace(e.clientX,e.clientY))return;
   stop(e);const r=canvas.getBoundingClientRect();
-  gesture={id:e.pointerId,mode,rect:{width:r.width,height:r.height,left:r.left,top:r.top},points:[xy(e,r)],view:host.strokeViewKey()};
+  gesture={id:e.pointerId,mode,simple:simple(),rect:{width:r.width,height:r.height,left:r.left,top:r.top},points:[xy(e,r)],view:host.strokeViewKey()};
   canvas.setPointerCapture(e.pointerId);drawPath(gesture);
 },true);
 stage.addEventListener('pointermove',e=>{
@@ -297,14 +314,20 @@ function sweptBoxes(g,faces,fit){
   }
   return Float32Array.from(boxes);
 }
-el('Preview').onclick=()=>run(async token=>{
+async function buildPlan(token,options){
   marking=false;proposal=null;compared=false;clearDisplay();
-  const options=settings(),rows=new Map(),descriptions=[],regions=[];
+  const rows=new Map(),descriptions=[],regions=[];
+  let unchangedGroups=0;
+  let noChange='Hier ist keine sicher auffüllbare Vertiefung erkennbar. Du kannst um die Stelle herum etwas mehr Fläche markieren.';
   for(const [g,faces] of selection){
     await groupWorker(g,token);const color=SurfaceRows214.colors(g,faces,host.core);
     if(!options.colorProtection)color.lockedVertices=new Uint32Array();
     const fit=await request('preview',{faces,options:{...options,...color}});check(token);
-    if(!fit.vertices.length&&!fit.patch?.parents.length)throw Error(g.label+' · '+fit.reason);
+    if(!fit.vertices.length&&!fit.patch?.parents.length){
+      if(!token.simpleRepair)throw Error(g.label+' · '+fit.reason);
+      if(fit.stats?.sensitivitySkippedBasins)noChange='Die erkannten Vertiefungen sind für diese Einstellung zu flach. Empfindlichkeit erhöhen und erneut reparieren.';
+      unchangedGroups++;continue;
+    }
     if(host.groups.length>1)regions.push({g,boxes:sweptBoxes(g,faces,fit)});
     for(const [c,row] of SurfaceRows214.materialize(g,faces,fit))rows.set(c,row);
     const shift=fit.stats?.maxDisplacement||0;
@@ -326,19 +349,47 @@ el('Preview').onclick=()=>run(async token=>{
     await groupWorker(other,token);const r=await request('obstacles',{boxes});check(token);
     if(r.blocked)throw Error('Ein Nachbarobjekt liegt im Arbeitsraum. Bereich verkleinern.');
   }
-  if(!rows.size)throw Error('Keine Änderung in der Auswahl.');
-  check(token);showRows(rows);proposal={rows,epoch:token.epoch,revision:host.revision};
-  status('Vorschau bereit. Mit „Vorher anzeigen“ vergleichen oder „Übernehmen“ wählen.\n'+descriptions.join('\n'),'ready');
+  if(!rows.size)throw Error(token.simpleRepair?noChange:'Keine Änderung in der Auswahl.');
+  check(token);return {rows,descriptions,unchangedGroups,epoch:token.epoch,revision:host.revision};
+}
+el('Preview').onclick=()=>run(async token=>{
+  const plan=await buildPlan(token,settings());
+  check(token);showRows(plan.rows);proposal=plan;
+  status('Vorschau bereit. Mit „Vorher anzeigen“ vergleichen oder „Übernehmen“ wählen.\n'+plan.descriptions.join('\n'),'ready');
 },'preview');
+async function commitPlan(token,plan){
+  check(token);
+  token.kind='commit';refresh();dropWorker();
+  status('Ausgangsstand und Reparatur werden gesichert …','working');
+  const rows=host.chunks.map(c=>plan.rows.get(c)||{p:c.p,c:c.c,original:c.original,part:c.group.part,label:c.group.label}).filter(r=>r.p.length);
+  await host.commit(rows,plan.epoch,plan.revision);
+}
 el('Apply').onclick=()=>{
   const plan=proposal;if(!plan||plan.epoch!==host.epoch||plan.revision!==host.revision)return;
   run(async token=>{
-    status('Vollständigen Vorher- und Nachher-Stand sichern …');check(token);dropWorker();
-    const rows=host.chunks.map(c=>plan.rows.get(c)||{p:c.p,c:c.c,original:c.original,part:c.group.part,label:c.group.label}).filter(r=>r.p.length);
-    await host.commit(rows,plan.epoch,plan.revision);
+    await commitPlan(token,plan);
     status('Lokale Reparatur übernommen und gesichert. „Vor Reparatur zurück“ stellt den Ausgangsstand wieder her.');
   },'commit');
 };
+el('EasyRepair').onclick=()=>run(async token=>{
+  const plan=await buildPlan(token,{tool:'fill',strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
+    colorProtection:true,wallProtection:true,fillSensitivity:number('EasySensitivity')/100});
+  await commitPlan(token,plan);
+  const partial=plan.unchangedGroups?' Einzelne markierte Objekte ergaben keine sichere Änderung.':'';
+  status('Vertiefungen aufgefüllt und Modell gespeichert.'+partial+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
+},'repair');
+el('EasyUndo').onclick=async()=>{
+  if(activeJob||host.locked||!host.canUndoRepair())return;
+  const message=await host.undoRepair();
+  if(message)status(message);
+};
+function modeChanged(){
+  marking=false;endGesture();invalidate();
+  if(selection.size)markers();
+  if(document.getElementById('repairPanel').open){
+    status(tally()?'Die Markierung bleibt erhalten.':simple()?'Am Modell die Stelle markieren, die du reparieren möchtest.':'Bereich markieren oder Modell untersuchen.');
+  }
+}
 // The preview is draw-only. Restore the source view before entering an editing tool.
 document.addEventListener('click',e=>{
   if(!marking&&!display.size&&!proposal)return;
@@ -363,5 +414,5 @@ function takeSelection(input,finish){
     status(count(tally())+' Dreiecke aus der geometrischen Formauswahl übernommen. Vorschau berechnen oder Auswahl mit Pinsel und Lasso anpassen.');
   });
 }
-return {takeSelection,hasWork:()=>!!proposal||!!tally(),displayMesh:m=>compared?null:display.get(m),reset,refresh,invalidate,scopeChanged};
+return {takeSelection,hasWork:()=>!!proposal||!!tally(),displayMesh:m=>compared?null:display.get(m),reset,refresh,invalidate,scopeChanged,modeChanged};
 };

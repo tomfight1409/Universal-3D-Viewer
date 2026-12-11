@@ -804,6 +804,53 @@ function separate(mesh,selected) {
  }
  return components;
 }
+// Keep or omit a complete depression, including its already verified skirt.
+// A pointwise depth cutoff would introduce a ledge partway up the crater.
+function filterFillBasins(mesh,patch,field,sensitivity,stats){
+ const active=[...field.keys()].filter(v=>field.get(v).weight>0);
+ const byDepth=(a,b)=>field.get(b).d-field.get(a).d || a-b;
+ active.sort(byDepth);
+ const owners=new Map(),peaks=[];
+ for(const v of active){
+  if(owners.has(v))continue;
+  const entry=field.get(v),plateau=[v];
+  // Assign an entire level floor together. Its face/vertex insertion order
+  // must not split an equal-depth crater into several tiny apparent basins.
+  owners.set(v,null);
+  let uphill=-1,steepest=0,noise=entry.noise;
+  for(let i=0;i<plateau.length;i++){
+   const current=field.get(plateau[i]);noise=Math.max(noise,current.noise);
+   for(const w of patch.neighbors.get(plateau[i])){
+    const other=field.get(w);if(!other || !other.weight)continue;
+    if(other.d===entry.d && !owners.has(w)){owners.set(w,null);plateau.push(w);}
+    if(other.d<=entry.d)continue;
+    const distance=length(sub(other.p,current.p));if(!distance)continue;
+    const slope=(other.d-current.d)/distance;
+    if(slope>steepest || (slope===steepest && w<uphill)){uphill=w;steepest=slope;}
+   }
+  }
+  let basin=owners.get(uphill);
+  if(!basin){basin={depth:entry.d,noise,area:0};peaks.push(basin);}
+  for(const w of plateau){
+   owners.set(w,basin);
+   if(entry.d<basin.depth*.5)continue;
+   // One third of the incident face areas estimates the physical area of the
+   // half-depth core independent of units and mesh density.
+   for(let j=mesh.offsets[w];j<mesh.offsets[w+1];j++){
+    const f=mesh.inc[j];basin.area+=(mesh.areas?mesh.areas[f]:length(normalAt(mesh,f))*.5)/3;
+   }
+  }
+ }
+ for(const basin of peaks){
+  const radius=Math.sqrt(basin.area/Math.PI);
+  // At low sensitivity a crater must stand out from both the surrounding
+  // surface-fit uncertainty and its own physical footprint.
+  basin.keep=basin.depth>(1-sensitivity)*Math.max(radius*.5,2.5*basin.noise);
+  if(basin.keep)stats.sensitivityAcceptedBasins++;
+  else stats.sensitivitySkippedBasins++;
+ }
+ for(const [v,basin] of owners)if(!basin.keep)field.delete(v);
+}
 function empty(reason) {
  return {vertices:new Uint32Array(),positions:new Float32Array(),zones:{inner:new Uint32Array(),transition:new Uint32Array(),fixed:new Uint32Array()},shape:'unbestimmt',stats:{moved:0},reason};
 }
@@ -815,6 +862,8 @@ function preview(group,selected,options={},progress) {
  report(0,'Zusammenhängende Reparaturzonen bestimmen');
  const tool=options.tool??'fill',strength=options.strength??0.85,maxMove=options.maxMove??0.5;
  if(!['fill','remove','smooth','reconstruct','tube'].includes(tool) || !Number.isFinite(strength) || strength<0 || strength>1 || !(maxMove>0 && Number.isFinite(maxMove))) throw Error('Ungültige Reparaturparameter.');
+ const fillSensitivity=tool==='fill'?(options.fillSensitivity??1):1;
+ if(!Number.isFinite(fillSensitivity)||fillSensitivity<0||fillSensitivity>1)throw Error('Füllempfindlichkeit muss zwischen 0 und 1 liegen.');
  if(!selected.length) return empty('Zuerst eine Reparaturzone auswählen.');
  if(selected.length>100000) throw Error('Maximal 100.000 Dreiecke pro lokaler Vorschau. Zone verkleinern.');
  const selection=new Set(selected);
@@ -823,6 +872,7 @@ function preview(group,selected,options={},progress) {
  const locked=new Set(options.lockedVertices??group.lockedVertices??[]),settings={...options,locked,budget:{support:2500000,charts:3000000}};
  const zones={inner:new Set(),transition:new Set(),fixed:new Set()},shapes=new Set();
  const moves=new Map(),localVertices=new Set(),stats={moved:0,wallBlocked:0,foldBlocked:0,reducedSteps:0,uncertainPatches:0,maxDisplacement:0,maxFitError:0,maxNoiseFloor:0,localChartsTried:0,localReferenceFits:0,localChartsAccepted:0,localFixedVertices:0,deepestDeficit:0,highestExcess:0};
+ if(fillSensitivity<1){stats.sensitivityAcceptedBasins=0;stats.sensitivitySkippedBasins=0;}
  let processed=0,allFixed=true;
  for(const faces of separate(mesh,selection)){
   const base=processed/selection.size,part=faces.length/selection.size;processed+=faces.length;
@@ -868,7 +918,7 @@ function preview(group,selected,options={},progress) {
     d*=0.5;
    }
    const taper=layer===1?0.35:layer===2?0.75:1;
-   field.set(v,{d,p,weight,taper,dir:sample.dir});
+   field.set(v,{d,p,weight,taper,dir:sample.dir,noise:Math.max(noise,sample.noise||0)});
   }
   // Spread evidence along a three-ring neighborhood only on the same side of
   // the fitted surface. Each receiving vertex keeps its own direction and
@@ -885,6 +935,7 @@ function preview(group,selected,options={},progress) {
    }
    for(const [v,w] of next)field.get(v).weight=w;
   }
+  if(fillSensitivity<1)filterFillBasins(mesh,patch,field,fillSensitivity,stats);
   for(const [v,entry] of field){
    const {p,d,weight,taper}=entry,sample=entry;if(weight===0)continue;
    let move=clamp(d*strength*taper*weight,-maxMove,maxMove);
@@ -929,6 +980,7 @@ function preview(group,selected,options={},progress) {
   if(stats.angleRejected)reason='Vorschau wegen neuer Knicke verworfen.';
   else if(tool==='fill'&&allFixed)reason='Alle Punkte liegen im fixierten Rand oder an geschützten Kanten. Die Auswahl rund um den Krater verbreitern, damit ein innerer Arbeitsbereich entsteht.';
   else if(stats.localBudgetLimited)reason='Prüfbudget für örtliche Referenzflächen erreicht. Einen kleineren Bereich um einen Krater markieren.';
+  else if(stats.sensitivitySkippedBasins>0 && !stats.sensitivityAcceptedBasins)reason='Die erkannten Vertiefungen liegen unter der eingestellten Füllempfindlichkeit. Empfindlichkeit erhöhen.';
   else if(stats.localChartsAccepted)reason='Vertiefungen erkannt. Die Schutzprüfungen erlauben hier keinen sicheren Hub.';
   else if(!shapes.size && stats.localReferenceFits)reason='Örtliche Sollflächen gefunden, aber kein sicherer positiver Hub. Einen einzelnen Krater mit umliegender gesunder Schulter markieren.';
   else if(!shapes.size && stats.localChartsTried)reason='Keine rundum belegte Sollfläche. Einen einzelnen Krater mit umliegender gesunder Schulter markieren.';
