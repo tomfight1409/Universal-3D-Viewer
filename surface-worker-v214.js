@@ -1,14 +1,14 @@
 /* A worker owns one revision of one group. Cancel by terminating it. */
 'use strict';
-importScripts('./surface-spatial-v214.js','./surface-footprint-v214.js?v=214r6','./surface-analysis-v214.js?v=214r6');
-let mesh=null;
+importScripts('./surface-spatial-v214.js?v=214r7','./surface-footprint-v214.js?v=214r7','./surface-analysis-v214.js?v=214r7');
+let mesh=null,scan=null,scanId=0;
 self.onmessage=async({data:m})=>{
   const id=m.id,progress=(progress,stage)=>self.postMessage({id,progress,stage});
   let checkingFineGeometry=false;
   try{
     let result;
     if(m.type==='init'){
-      mesh=null;
+      mesh=null;scan=null;
       let source=m;
       if(m.positions){
         const valid=Array.isArray(m.positions)&&m.positions.every(p=>p instanceof Float32Array&&p.length%9===0);
@@ -22,11 +22,25 @@ self.onmessage=async({data:m})=>{
     }else{
       if(!mesh)throw Error('Analysegruppe wurde noch nicht vorbereitet.');
       switch(m.type){
+        case 'scanModel':{
+          scan=null;
+          if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r7');
+          if(!self.SurfaceAuto214)importScripts('./surface-auto-v214.js?v=214r7');
+          scan=SurfaceAuto214.scan(mesh,m.options,progress);
+          result={id:++scanId,faces:scan.faces,stats:scan.stats};break;
+        }
+        case 'autoModel':{
+          if(!scan||m.scanId!==scanId)throw Error('Die Modellsuche ist nicht mehr aktuell.');
+          const current=scan;scan=null;
+          result=SurfaceAuto214.repair(mesh,current,m.options,progress);break;
+        }
         case 'analyze':result=SurfaceAnalysis214.analyze(mesh,m.faces,m.options,progress);break;
         case 'select':result=SurfaceAnalysis214.select(mesh,m);break;
         case 'tubeStrip':result=SurfaceAnalysis214.tubeStrip(mesh,m);break;
         case 'lasso':result=SurfaceAnalysis214.lasso(mesh,m);break;
         case 'zones':result=SurfaceAnalysis214.zones(mesh,m.faces);break;
+        case 'sweptContact':
+          result={blocked:SurfaceSpatial214.sweptContact(m.first,m.second)};break;
         case 'obstacles':{
           const {boxes}=m,budget={left:3000000};
           if(!(boxes instanceof Float32Array)||boxes.length%6||boxes.length>960000)throw Error('Ungültiger Prüfumfang für Nachbargruppen.');
@@ -40,20 +54,20 @@ self.onmessage=async({data:m})=>{
           result={blocked};break;
         }
         case 'preview':
-          if((m.options?.restoreRounding||['reconstruct','tube','tube-band','hole'].includes(m.options?.tool))&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js?v=214r6');
+          if((m.options?.restoreRounding||['reconstruct','tube','tube-band','hole'].includes(m.options?.tool))&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js?v=214r7');
           progress(.1,'Solloberfläche anpassen');
           if(m.options?.tool==='tube-band'){
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r6');
-            if(!self.SurfaceTubeBand214)importScripts('./surface-tube-band-v214.js?v=214r6');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r7');
+            if(!self.SurfaceTubeBand214)importScripts('./surface-tube-band-v214.js?v=214r7');
             result=SurfaceTubeBand214.rebuild(mesh,m.faces,m.options);
           }else if(m.options?.tool==='hole'){
             result=SurfaceRemesh214.hole(mesh,m.faces,m.options);
           }else{
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r6');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r7');
             if(m.options?.tool==='fill'&&m.options.restoreRounding){
-              if(!self.SurfaceRound214)importScripts('./surface-round-v214.js?v=214r6');
+              if(!self.SurfaceRound214)importScripts('./surface-round-v214.js?v=214r7');
               progress(.16,'Rundung an der gesunden Umgebung messen');
-              checkingFineGeometry=m.options.fillSensitivity>1&&m.options.fillSensitivity<=2;
+              checkingFineGeometry=m.options.fillSensitivity>1&&m.options.fillSensitivity<=3;
               result=SurfaceRound214.rebuild(mesh,m.faces,{...m.options,strength:1});
               // At 100% a selection without a rounded patch uses the point
               // filler. A newly detected small patch must not displace that

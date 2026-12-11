@@ -133,3 +133,24 @@ Die Desktop-Prüfung verwendete für alle drei Stufen dasselbe vollständige Vie
 Der Nullwert bezeichnet die erreichte geschätzte Schulterhöhe an einem festen Messstrahl. Ein weiter außen gewählter Schulterbereich ergibt dort bei 200 % eine Resttiefe von 0,00103 mm. Im festen Raster über den gesamten Bügel wurden zwei von 2.608 Proben gegenüber 100 % um mehr als 0,002 mm flacher. Keine wurde um diesen Betrag tiefer. Die größte Resttiefe blieb bei 0,05207 mm. An den zehn Querschnitten blieben die Nachbarabstände erhalten. Die größte Änderung der kleinen Querschnittsweite gegenüber dem Original betrug 0,00603 mm. Alle 214 äußeren Nahtkanten schlossen exakt an. Es entstanden keine neuen Nullflächen, festgestellten Überschneidungen oder Nahtwinkel über 60°.
 
 Bei der Mobilprüfung wurde eine eigene Markierung aus zwei Pinselstrichen auf 2.937 Dreiecken festgehalten. Bei 100 % füllte der Einfachmodus 12 Stellen (834 → 470 Dreiecke), bei 200 % waren es 20 (917 → 553). Unabhängige lokale Normalprofile bestätigten bei den acht zusätzlichen Stellen eine um 0,00116 bis 0,00710 mm geringere Tiefe. Im festen Raster wurden fünf Proben um mehr als 0,002 mm flacher, keine um diesen Betrag tiefer. Die größte Resttiefe betrug auch hier 0,05207 mm. Die ursprüngliche unbeschädigte Modelloberfläche ist unbekannt. [Browser- und Exportprüfung](RepairValidation.md)
+
+## Beta R7 · Detailpinsel bei 100 und 300 %
+
+Im Einfachmodus wurden die beiden gespeicherten Pinselstriche mit derselben Kamera auf dem vollständigen Vierfarben-Trike wiederholt. Pro Strich lieferte das GPU-Picking bei beiden Einstellungen dieselben 719 bzw. 732 sichtbaren Dreiecke innerhalb des Pinselradius von 11,2 CSS-Pixeln. Der höhere Winkelspielraum des Pinsels und die Prüfung verdeckter Kraterflächen ergaben auf diesen Wegen unterschiedliche Markierungen.
+
+| Gemeinsamer Regler | Markierte Originaldreiecke | Aufgefüllte Stellen |
+|---|---:|---:|
+| 100 % | 821 | 3 |
+| 300 % | 1.236 | 11 |
+
+Die 300-%-Kopie enthält 2.268.866 Dreiecke. Projektsicherung, Rückgängig und Rückimport des regulären 3MF-Exports wurden bei beiden Stufen im Browser geprüft. Positionen und vier Farben stimmten beim Rückimport mit der jeweiligen gesicherten Reparatur überein. Mit der Breite des Pinsels ändert sich die sichtbare Abdeckung gegenüber den älteren R6-Vergleichen.
+
+### Gesamtmodell ohne Markierung bei 300 %
+
+Desktop-Chrome untersuchte alle 2.268.770 Originaldreiecke. Von 98.399 erkannten geometrischen Kandidaten wurden alle ausgewertet. Die gesicherte Reparatur bewegte 2.420 Eckpunkte in 307 zusammenhängenden Punktgruppen. 7.655 Dreiecke waren betroffen. Die anderen 2.261.115 Dreiecke waren bitgleich. Der Median der Verschiebung betrug 0,00338 mm, das Maximum 0,02374 mm. Die Oberfläche meldete den Abschluss rund 10,7 Sekunden nach dem Klick auf dem Test-Mac. Die höchste beobachtete Summe des residenten Speichers der Headless-Chrome-Prozesse betrug rund 1.855 MiB in 21 Stichproben mit Software-Rendering.
+
+An den zehn geprüften Bügelquerschnitten ergab sich kein messbarer Verlust an Breite oder Nachbarabstand. Am Bügel lagen neun bewegte Eckpunkte, und einer der 2.608 festen Messstrahlen wurde um mehr als 0,002 mm flacher. Die Tiefen am schwer beschädigten Anschluss (0,08822 mm) und an der mittleren Rinne (0,03422 mm) blieben bestehen. Der gezielte Reparaturpinsel erfasst dort zusätzlich gefaltete Kraterflächen.
+
+Das unabhängige Prüfprogramm fand an den 7.655 betroffenen Faces keine neue Überschneidung, Nullfläche, Orientierungsumkehr oder neue Kante über 60°. Alle vier Farben, der vollständige 3MF-Rückimport und die Wiederherstellung aus der Sicherung wurden geprüft. 118.649 ursprünglich fast ebene Eckpunkte blieben unverändert. Von 260 untersuchten Punktbewegungen ließen sich 90 zusätzlich mit zwei unabhängigen Schultermaßen bestätigen. Bei den übrigen 170 reichte die gesunde Umgebung für diesen unabhängigen Vergleich nicht aus. Die ursprüngliche Designabsicht bleibt bei einzelnen Kerben offen.
+
+Mobile Safari 26.3 auf dem iPhone-17-Pro-Simulator (iOS 26.3.1) lud das vollständige Vierfarbenmodell. Die unmarkierte Ein-Knopf-Reparatur bei 300 % meldete ebenfalls 2.268.770 untersuchte Dreiecke und 2.420 angehobene Punkte. Rückgängig stellte die Geometrie aller ursprünglichen GPU-Blöcke wieder her. Ein physisches iPhone wurde für R7 nicht geprüft.

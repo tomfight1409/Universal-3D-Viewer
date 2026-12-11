@@ -130,6 +130,41 @@ function rayTriangle(origin,dir,tri){
   if(u<0||v<0||u+v>1)return Infinity;
   const d=dot(ac,q)/det;return d>0?d:Infinity;
 }
-const api={prepare,queryGroup,faceBox,points,intersects,rayTriangle};
+// Check the swept boxes of two proposed group edits. Start events precede
+// coincident ends so a point or edge contact counts. A bounded unresolved
+// search prevents simultaneous edits, just as a confirmed contact does.
+function sweptContact(first,second){
+  const boxes=[first,second],bounds=box();
+  for(const a of boxes){
+    if(!(a instanceof Float32Array)||a.length%6)throw Error('Ungültige Bewegungsräume.');
+    if(a.length>960000)return true;
+    for(let i=0;i<a.length;i+=6)for(let k=0;k<3;k++){
+      if(!Number.isFinite(a[i+k])||!Number.isFinite(a[i+k+3])||a[i+k]>a[i+k+3])throw Error('Ungültiger Bewegungsraum.');
+      bounds[k]=Math.min(bounds[k],a[i+k]);bounds[k+3]=Math.max(bounds[k+3],a[i+k+3]);
+    }
+  }
+  if(!first.length||!second.length)return false;
+  const split=first.length/6,events=new Uint32Array(2*(split+second.length/6));
+  for(let i=0;i<events.length;i++)events[i]=i;
+  let axis=0;
+  for(let k=1;k<3;k++)if(bounds[k+3]-bounds[k]>bounds[axis+3]-bounds[axis])axis=k;
+  const coord=e=>{
+    const f=e>>>1,side=f>=split?1:0;
+    return boxes[side][6*(side?f-split:f)+axis+(e%2)*3];
+  };
+  events.sort((i,j)=>coord(i)-coord(j)||(i%2)-(j%2));
+  const active=[new Set(),new Set()];let checks=0;
+  for(const event of events){
+    const f=event>>>1,side=f>=split?1:0,i=6*(side?f-split:f),a=boxes[side],b=boxes[1-side];
+    if(event%2){active[side].delete(i);continue;}
+    for(const j of active[1-side]){
+      if(++checks>500000)return true;
+      if(a[i]<=b[j+3]&&b[j]<=a[i+3]&&a[i+1]<=b[j+4]&&b[j+1]<=a[i+4]&&a[i+2]<=b[j+5]&&b[j+2]<=a[i+5])return true;
+    }
+    active[side].add(i);
+  }
+  return false;
+}
+const api={prepare,queryGroup,faceBox,points,intersects,rayTriangle,sweptContact};
 root.SurfaceSpatial214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

@@ -1059,7 +1059,7 @@ function fineFillBasins(mesh,patch,field,fit,ref,sensitivity){
  errors.sort((a,b)=>a-b);
  const uncertainty=Math.max(fit.error*2.7,errors[Math.floor(.90*(errors.length-1))]*2);
  if(uncertainty>=fit.noise)return;
- const threshold=Math.max(uncertainty,fit.noise*.5),candidates=new Set();
+ const threshold=Math.max(uncertainty,fit.noise/(sensitivity>2?3:2)),candidates=new Set();
  for(const [v,s] of field){
   if(s.weight>0||s.d<=threshold)continue;
   const quantization=2**-22*s.p.reduce((sum,x,k)=>sum+Math.abs(x*s.dir[k]),0);
@@ -1128,7 +1128,7 @@ function preview(group,selected,options={},progress) {
  const tool=options.tool??'fill',strength=options.strength??0.85,maxMove=options.maxMove??0.5;
  if(!['fill','remove','smooth','reconstruct','tube'].includes(tool) || !Number.isFinite(strength) || strength<0 || strength>1 || !(maxMove>0 && Number.isFinite(maxMove))) throw Error('Ungültige Reparaturparameter.');
  const fillSensitivity=tool==='fill'?(options.fillSensitivity??1):1;
- if(!Number.isFinite(fillSensitivity)||fillSensitivity<0||fillSensitivity>2)throw Error('Füllempfindlichkeit muss zwischen 0 und 2 liegen.');
+ if(!Number.isFinite(fillSensitivity)||fillSensitivity<0||fillSensitivity>3)throw Error('Füllempfindlichkeit muss zwischen 0 und 3 liegen.');
  if(!selected.length) return empty('Zuerst eine Reparaturzone auswählen.');
  if(selected.length>100000) throw Error('Maximal 100.000 Dreiecke pro lokaler Vorschau. Zone verkleinern.');
  const selection=new Set(selected);
@@ -1156,7 +1156,7 @@ function preview(group,selected,options={},progress) {
    const showFit=t=>report(.04+.46*(base+part*(.2+.8*t)),'Örtliche Kraterränder und Gegenproben prüfen');
    local=localFillCharts(mesh,patch,stats,settings,showFit);
    if(fillSensitivity>1&&!local.size&&settings.budget.charts>0)
-    local=localFillCharts(mesh,patch,stats,settings,showFit,fillSensitivity-1);
+    local=localFillCharts(mesh,patch,stats,settings,showFit,Math.min(1,fillSensitivity-1));
    if(local.size)shapes.add('lokal abgestützte Vertiefungen');
   }
   if(fit){
@@ -1204,7 +1204,12 @@ function preview(group,selected,options={},progress) {
    for(const [v,w] of next)field.get(v).weight=w;
   }
   if(fillSensitivity<1)filterFillBasins(mesh,patch,field,fillSensitivity,stats);
-  if(fillSensitivity>1&&fit)fineFillBasins(mesh,patch,field,fit,ref,fillSensitivity);
+  if(fillSensitivity>1&&fit){
+   fineFillBasins(mesh,patch,field,fit,ref,Math.min(2,fillSensitivity));
+   // Preserve the published 200% solution before testing even shallower
+   // connected basins against the same independently measured collar error.
+   if(fillSensitivity>2)fineFillBasins(mesh,patch,field,fit,ref,fillSensitivity);
+  }
   for(const [v,entry] of field){
    const {p,d,weight,taper}=entry,sample=entry;if(weight===0)continue;
    let move=clamp(d*strength*taper*weight,-maxMove,maxMove);

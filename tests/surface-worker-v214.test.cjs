@@ -32,6 +32,9 @@ test('Worker indexes expanded chunks, keeps canonical buffers, and drops prior g
     assert.deepEqual([...(await ask('select',{seed:0,radius:2})).faces],[0]);
     assert.deepEqual(await ask('obstacles',{boxes:new Float32Array([0,0,0,1,1,0])}),{blocked:true});
     assert.deepEqual(await ask('obstacles',{boxes:new Float32Array([0,0,2,1,1,3])}),{blocked:false});
+    const first=Float32Array.of(0,0,0,1,1,1, 4,0,0,5,1,1);
+    assert.deepEqual(await ask('sweptContact',{first,second:Float32Array.of(2,0,0,3,1,1)}),{blocked:false});
+    assert.deepEqual(await ask('sweptContact',{first,second:Float32Array.of(1,1,1,2,2,2)}),{blocked:true});
     await assert.rejects(ask('init',{xyz:new Float32Array(3),idx:new Uint32Array([0,1,2])}));
     await assert.rejects(ask('select',{seed:0,radius:1}),/vorbereitet/);
   }finally{await worker.terminate();}
@@ -86,4 +89,23 @@ test('a newly recognized fine patch preserves the point repair available at 100 
   assert.equal(await preview(),round);assert.deepEqual(calls,[1,'validate']);
   calls.length=0;round.stats.baselineRoundPatches=1;
   assert.equal(await preview(),round);assert.deepEqual(calls,['validate']);
+});
+
+test('automatic geometry search is group-bound, checks color evidence, and consumes each plan once',async()=>{
+ const {ask,worker}=makeWorker();
+ const source={xyz:new Float32Array([0,0,0,1,0,0,0,1,0]),idx:new Uint32Array([0,1,2])};
+ const options={fillSensitivity:3,maxMove:.1},colors={current:new Uint32Array(),original:new Uint32Array()};
+ try{
+  await ask('init',source);
+  const old=await ask('scanModel',{options});
+  assert.equal(old.stats.scannedFaces,1);assert.equal(old.stats.remainingCandidates,0);
+  await ask('init',source);
+  await assert.rejects(ask('autoModel',{scanId:old.id,options:{...options,...colors}}),/nicht mehr aktuell/);
+  const second=await ask('scanModel',{options});
+  await assert.rejects(ask('autoModel',{scanId:second.id,options}),/Farbbelege/);
+  const fresh=await ask('scanModel',{options});
+  const result=await ask('autoModel',{scanId:fresh.id,options:{...options,...colors}});
+  assert.equal(result.fit.vertices.length,0);assert.equal(result.stats.acceptedVertices,0);
+  await assert.rejects(ask('autoModel',{scanId:fresh.id,options:{...options,...colors}}),/nicht mehr aktuell/);
+ }finally{await worker.terminate();}
 });

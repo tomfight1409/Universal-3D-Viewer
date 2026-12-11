@@ -279,3 +279,9 @@ Der Einfachmodus rekonstruiert gefaltete Krater innerhalb der angezeigten Markie
 Der Nutzer wünschte eine höhere Empfindlichkeit, nachdem die Reparatur am Bügel besser funktionierte. Der Regler im Einfachmodus reicht jetzt von 0 bis 200 %. Der neue Bereich prüft feinere Vertiefungen mit weiteren Schulterprofilen und erhält bereits bestätigte Reparaturen. Eine Gegenprobe mit einem isolierten tiefen Eckpunkt führte zu einer zusätzlichen Prüfung der räumlichen Ausdehnung.
 
 81 automatisierte Tests und der WebGL2-Browsertest bestanden. Am echten Trike stieg die Zahl gefüllter Stellen auf derselben Desktop-Markierung von 14 auf 21, im iPhone-Simulator von 12 auf 20. Beide Browser konnten das reparierte Vierfarbenmodell exportieren, erneut öffnen und das Original aus der Projektsicherung wiederherstellen. [Messwerte und Grenzen](TrikeValidation.md) · [Zwei Leserunden mit Claude](ClaudeReview.md)
+
+## 11.12.2026 · V2.14 Beta R7
+
+Auf Nutzerwunsch wurde „Markieren“ mit dem Detailpinsel verknüpft und der gemeinsame Empfindlichkeitsregler auf 300 % erweitert. Eine zweite Taste sucht ohne Auswahlschritt geometrisch plausible Vertiefungen im gesamten Modell. Fortschritt, Abbruch und Wiederherstellung sind in den einfachen Bedienablauf integriert.
+
+Im vollständigen Trike wurden auf dem Desktop alle 98.399 erkannten Kandidaten geprüft. 2.420 Eckpunkte wurden bei 300 % tatsächlich angehoben. Derselbe Ablauf mit 300 % und Rückgängig funktionierte in Mobile Safari im Simulator. Die früh erprobte Kandidatengrenze wurde ersetzt. Eine Prüfung der örtlichen Sollhöhe und der tatsächlich vorhandenen Kraterböden schützt unter anderem die zwei am ersten Entwurf beanstandeten Punkte am schwarzen Anbauteil über der Vordergabel. [Messwerte](TrikeValidation.md) · [Prüfprotokoll](RepairValidation.md)

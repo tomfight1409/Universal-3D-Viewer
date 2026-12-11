@@ -11,7 +11,7 @@ const count=n=>n.toLocaleString('de-DE'), number=id=>{
 let selection=new Map(), zoneMaps=new Map(), reports=[], proposal=null, gesture=null, marking=false;
 const pockets=new Map();
 let previewFailed=false;
-let display=new Map(), compared=false, activeJob=null, serial=0, worker=null, workerGroup=null, pending=null;
+let display=new Map(), compared=false, activeJob=null, serial=0, worker=null, workerGroup=null, workerBounds=null, pending=null;
 function status(message,state=''){
   el('Status').dataset.state=state;
   el('Status').textContent=message;
@@ -20,7 +20,7 @@ function status(message,state=''){
 }
 function revealPreviewResult(ready){
   const dock=document.getElementById('dockScroll'),view=dock.getBoundingClientRect();
-  const button=el(simple()?'EasyRepair':'Preview').getBoundingClientRect();
+  const button=el(simple()?(activeJob?.wholeModel?'EasyAll':'EasyRepair'):'Preview').getBoundingClientRect();
   if(!view.height||button.bottom<=view.top||button.top>=view.bottom)return;
   const note=el('Status').getBoundingClientRect();
   const end=ready&&!simple()?el('Apply').getBoundingClientRect().bottom:note.bottom;
@@ -30,7 +30,7 @@ function revealPreviewResult(ready){
   if(shift>0)dock.scrollTop+=shift;
 }
 function dropWorker(){
-  worker?.terminate();worker=null;workerGroup=null;
+  worker?.terminate();worker=null;workerGroup=null;workerBounds=null;
   if(pending){pending.reject(Error('Berechnung abgebrochen.'));pending=null;}
 }
 function request(type,payload,transfer=[]){
@@ -42,12 +42,15 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r6');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r7');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
     if(worker!==w||!pending||pending.id!==data.id)return;
     if(data.progress!==undefined){
+      if(activeJob?.wholeModel){
+        status(activeJob.stage+' · '+Math.round(Math.max(0,Math.min(1,data.progress))*100)+' %','working');return;
+      }
       const stage=simple()?(activeJob?.simpleRepair?'Vertiefungen prüfen':'Markierung vorbereiten'):data.stage;
       status(stage+' · '+Math.round(data.progress*100)+' %','working');return;
     }
@@ -57,7 +60,7 @@ async function groupWorker(g,token){
   };
   const top=g.top;
   const r=await request('init',top?{xyz:top.xyz,idx:top.idx}:{positions:g.chunks.map(c=>c.p)});
-  check(token);if(!top)g.top={xyz:r.xyz,idx:r.idx,degenerate:r.degenerate??0};workerGroup=g;
+  check(token);if(!top)g.top={xyz:r.xyz,idx:r.idx,degenerate:r.degenerate??0};workerGroup=g;workerBounds=r.bounds;
 }
 function clearDisplay(){
   for(const m of display.values()) host.freeMesh(m);
@@ -104,10 +107,12 @@ function refresh(){
   el('Clear').disabled=unavailable||!n;
   el('Clear').classList.toggle('has-selection',!!n);
   el('Clear').textContent=simple()?'Markierung löschen':'Auswahl leeren';
-  el('Select').textContent=simple()?(marking?'Markieren beenden':'Markieren'):(marking?'Navigieren':'Bereich markieren');
+  el('Select').textContent=simple()?'Markieren':(marking?'Navigieren':'Bereich markieren');
   el('EasyRepair').disabled=unavailable||!n;
   el('EasyRepair').textContent=activeJob?.simpleRepair?'Wird repariert …':'Reparieren';
   el('EasyRepair').setAttribute('aria-busy',String(!!activeJob?.simpleRepair));
+  el('EasyAll').disabled=unavailable;
+  el('EasyAll').setAttribute('aria-busy',String(!!activeJob?.wholeModel));
   el('EasyUndo').hidden=!host.canUndoRepair();
   el('EasyUndo').disabled=unavailable;
   el('Select').setAttribute('aria-pressed',String(marking));
@@ -138,28 +143,37 @@ function scopeChanged(){
 }
 function check(token){
   if(!token||token.cancelled||activeJob!==token||token.epoch!==host.epoch||host.restriction())throw Error('Bearbeitung abgebrochen oder Modellstand geändert.');
+  if(token.wholeModel&&token.hasRevision&&token.revision!==host.revision)throw Error('Modellstand während der Prüfung geändert. Erneut starten.');
 }
 async function run(action,kind){
   if(activeJob||host.locked||host.restriction()||!host.triangles){status(host.restriction()||'Modell oder Werkzeug noch nicht bereit.');return;}
-  const token={epoch:host.epoch,kind,simpleRepair:kind==='repair'};activeJob=token;
+  const token={epoch:host.epoch,kind,simpleRepair:kind==='repair',wholeModel:kind==='all'};activeJob=token;
   if(kind==='preview'){
     previewFailed=false;proposal=null;
     status('Vorschau für '+count(tally())+' ausgewählte Dreiecke wird berechnet …','working');
   }
   if(token.simpleRepair)status('Markierten Bereich prüfen …','working');
+  if(token.wholeModel)status('Gesamtes Modell wird vorbereitet …','working');
   host.setBusy(true);
   try{
-    if(kind==='preview'||token.simpleRepair)await host.next();
-    check(token);await host.readback();check(token);await action(token);
+    if(kind==='preview'||token.simpleRepair||token.wholeModel)await host.next();
+    check(token);
+    await host.readback(token.wholeModel?(done,total)=>{
+      check(token);status('Originalgeometrie einlesen · '+Math.round(100*done/total)+' %','working');
+    }:undefined);check(token);
+    if(token.wholeModel){token.revision=host.revision;token.hasRevision=true;}
+    await action(token);
   }
   catch(e){
     if(token.epoch!==host.epoch&&!e.repairRecovery)return;
     const failed=kind==='preview'&&!token.cancelled;
+    const cancelled=token.cancelled&&!e.repairRecovery;
     if(failed)previewFailed=true;
-    status(failed?'Keine Vorschau. '+e.message:e.message,failed||token.simpleRepair?'error':'');
+    status(cancelled?'Berechnung abgebrochen.':failed?'Keine Vorschau. '+e.message:e.message,
+      !cancelled&&(failed||token.simpleRepair||token.wholeModel||e.repairRecovery)?'error':'');
     if(!proposal&&!host.restriction())try{markers();}catch(_){clearDisplay();}
   }
-  finally{activeJob=null;host.setBusy(false);refresh();}
+  finally{if(token.wholeModel)dropWorker();activeJob=null;host.setBusy(false);refresh();}
 }
 function settings(){
   return {tool:el('Tool').value,strength:number('Strength')/100,maxMove:number('Shift'),targetSize:number('Size'),
@@ -203,7 +217,7 @@ function brushFootprint(px,s,g,radius,projection){
 async function selectedStroke(s,token){
   if(s.view!==host.strokeViewKey())throw Error('Ansicht während der Auswahl geändert.');
   const mode=s.mode,lasso=mode==='lasso',strip=mode==='strip',detail=mode==='detail';
-  const brushRadius=s.simple?28:number('Radius'),radius=brushRadius*(detail?.4:1);
+  const radius=s.radius;
   const surfaceView=s.simple?host.surfaceView():undefined;
   const projection=s.simple?host.surfaceProjection():null;
   const px=host.captureStroke({...s,radius:lasso||strip?1:radius,detail,gaps:false,erase:false});
@@ -238,10 +252,12 @@ async function selectedStroke(s,token){
     }
     path=Uint32Array.from(touched);
   }
-  const req=strip?{type:'tubeStrip',path}:lasso?{type:'lasso',faces:allowed}:{type:'select',allowed,mode,surfaceView,sensitivity:s.simple ? 0.55 : number('Sensitivity')/100,
-    radius:host.pixelSize()*(pathLength+brushRadius)*(detail?2.5:1)};
+  // The worker scales detail reach by 0.4. Keep the full length of a dragged stroke.
+  const reach=host.pixelSize()*(pathLength+(s.simple?radius:s.baseRadius));
+  const req=strip?{type:'tubeStrip',path}:lasso?{type:'lasso',faces:allowed}:{type:'select',allowed,mode,surfaceView,sensitivity:s.sensitivity,
+    radius:detail?reach/.4:reach};
   if(s.simple){
-    req.footprint=brushFootprint(px,s,g,brushRadius,projection);
+    req.footprint=brushFootprint(px,s,g,radius,projection);
     req.previousFaces=selection.get(g);
   }
   const result=await request(req.type,{...req,seed:seed.local},s.simple?[req.footprint.front.ids.buffer]:[]);check(token);
@@ -275,17 +291,21 @@ function drawPath(s){
   const svg=el('Path'),p=document.createElementNS('http://www.w3.org/2000/svg','polyline');
   svg.setAttribute('viewBox','0 0 '+s.rect.width+' '+s.rect.height);
   p.setAttribute('points',s.points.map(p=>p.join(',')).join(' '));p.setAttribute('fill','none');p.setAttribute('stroke','#31e3c1');
-  p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-width',s.simple?56:['lasso','strip'].includes(s.mode)?2:Math.max(3,Number(el('Radius').value)*(s.mode==='detail'?.8:2)));
+  p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-width',['lasso','strip'].includes(s.mode)?2:Math.max(3,2*s.radius));
   p.setAttribute('opacity','.45');svg.replaceChildren(p);
 }
 stage.addEventListener('pointerdown',e=>{
   if(gesture){host.resumeNavigation(gesture);endGesture();return;}
   if(!marking||host.locked||host.restriction()||e.target!==canvas||e.button!==0||e.shiftKey||!e.isPrimary)return;
-  const mode=simple()?'brush':el('Mode').value;
+  const easy=simple(),mode=easy?'detail':el('Mode').value;
   if(!host.chunks.length){run(async token=>{check(token);status('Netz bereit. Bereich auf der Oberfläche markieren.');});return;}
   if(mode!=='lasso'&&!host.pickFace(e.clientX,e.clientY))return;
   stop(e);const r=canvas.getBoundingClientRect();
-  gesture={id:e.pointerId,mode,simple:simple(),rect:{width:r.width,height:r.height,left:r.left,top:r.top},points:[xy(e,r)],view:host.strokeViewKey()};
+  const baseRadius=easy?28:number('Radius'),level=number('EasySensitivity')/100;
+  // 100% keeps the original angle tolerance. Higher levels can follow
+  // steeper hit faces within the same visible, connected detail stroke.
+  const sensitivity=easy ? .55*Math.min(1,level)+.225*Math.max(0,level-1) : number('Sensitivity')/100;
+  gesture={id:e.pointerId,mode,simple:easy,sensitivity,baseRadius,radius:mode==='detail'?baseRadius*.4:baseRadius,rect:{width:r.width,height:r.height,left:r.left,top:r.top},points:[xy(e,r)],view:host.strokeViewKey()};
   canvas.setPointerCapture(e.pointerId);drawPath(gesture);
 },true);
 stage.addEventListener('pointermove',e=>{
@@ -349,21 +369,98 @@ function sweptBoxes(g,faces,fit){
   }
   return Float32Array.from(boxes);
 }
+function envelope(boxes){
+  const b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<boxes.length;i+=6)for(let k=0;k<3;k++){
+    b[k]=Math.min(b[k],boxes[i+k]);b[k+3]=Math.max(b[k+3],boxes[i+k+3]);
+  }
+  return b;
+}
+function boxContact(a,i,b,j){
+  for(let k=0;k<3;k++)if(a[i+k]>b[j+k+3]||b[j+k]>a[i+k+3])return false;
+  return true;
+}
+async function safeRegions(token,regions,groupBounds){
+  const blocked=new Set();
+  for(const [index,other] of host.groups.entries()){
+    const bounds=groupBounds.get(other);
+    const nearby=regions.filter(r=>r.g!==other&&!blocked.has(r)&&(!bounds||boxContact(r.bounds,0,bounds,0)));
+    if(!nearby.length)continue;
+    if(token.wholeModel){
+      token.stage='Abstände zu Objekt '+count(index+1)+' von '+count(host.groups.length)+' prüfen';status(token.stage,'working');
+    }
+    await groupWorker(other,token);check(token);
+    for(const r of nearby){
+      try{
+        if(r.boxes.length>960000)throw Object.assign(Error('Prüflimit für Nachbargruppen erreicht.'),{retryAtDefault:true});
+        const found=await request('obstacles',{boxes:r.boxes});check(token);
+        if(found.blocked)throw Object.assign(Error('Ein Nachbarobjekt liegt im Arbeitsraum. Bereich verkleinern.'),{retryAtDefault:true});
+      }catch(err){
+        check(token);
+        if(!token.wholeModel||!err.retryAtDefault)throw err;
+        blocked.add(r);
+      }
+    }
+  }
+  // Each candidate left here clears even those original neighbors that will
+  // stay put. Apply only mutually disjoint edits from this checked subset.
+  const kept=[];
+  for(const r of regions){
+    if(blocked.has(r))continue;
+    let contact=false;
+    for(const prior of kept){
+      if(!boxContact(prior.bounds,0,r.bounds,0))continue;
+      const result=await request('sweptContact',{first:prior.boxes,second:r.boxes});check(token);
+      if(result.blocked){contact=true;break;}
+    }
+    if(contact){
+      if(!token.wholeModel)throw Object.assign(Error('Arbeitsräume überlappen sich. Objekte einzeln prüfen.'),{retryAtDefault:true});
+      blocked.add(r);
+    }else kept.push(r);
+  }
+  return blocked;
+}
 async function buildPlan(token,options){
   marking=false;proposal=null;compared=false;clearDisplay();
-  const rows=new Map(),descriptions=[],regions=[];
+  const rows=new Map(),descriptions=[],regions=[],groupBounds=new Map();
   let unchangedGroups=0,maxDisplacement=0,roundPatches=0,usedDefaultSensitivity=false;
+  const scanReport={groups:0,faces:0,limited:0,blocked:0,moved:0};
   const unchangedReasons=new Set();
-  for(const [g,faces] of selection){
-    await groupWorker(g,token);const color=SurfaceRows214.colors(g,faces,host.core);
-    if(!options.colorProtection)color.lockedVertices=new Uint32Array();
-    const fit=await request('preview',{faces,options:{...options,...color,pockets:options.restoreRounding?pockets.get(g):undefined}});check(token);
+  const work=token.wholeModel?host.groups.map(g=>[g,null]):selection;
+  for(const [g,marked] of work){
+    let faces=marked,fit;
+    if(token.wholeModel){
+      const part='Objekt '+count(scanReport.groups+1)+' von '+count(host.groups.length);
+      token.stage=part+' · Netz vorbereiten';status(token.stage,'working');
+      await groupWorker(g,token);check(token);
+      groupBounds.set(g,workerBounds);
+      token.stage=part+' · Oberfläche untersuchen';status(token.stage,'working');
+      const scan=await request('scanModel',{options});check(token);
+      scanReport.groups++;scanReport.faces+=scan.stats.scannedFaces;
+      if(scan.stats.limited)scanReport.limited++;
+      if(!scan.faces.length){unchangedGroups++;continue;}
+      const color=SurfaceRows214.colors(g,scan.faces,host.core);
+      token.stage=part+' · Vertiefungen und Abstände prüfen';status(token.stage,'working');
+      const result=await request('autoModel',{scanId:scan.id,options:{...options,...color}},
+        [color.current.buffer,color.original.buffer,color.lockedVertices.buffer]);check(token);
+      faces=result.faces;fit=result.fit;
+      if(result.stats.limited&&!scan.stats.limited)scanReport.limited++;
+    }else{
+      await groupWorker(g,token);groupBounds.set(g,workerBounds);
+      const color=SurfaceRows214.colors(g,faces,host.core);
+      if(!options.colorProtection)color.lockedVertices=new Uint32Array();
+      fit=await request('preview',{faces,options:{...options,...color,pockets:options.restoreRounding?pockets.get(g):undefined}});check(token);
+    }
     if(!fit.vertices.length&&!fit.patch?.parents.length){
-      if(!token.simpleRepair)throw Error(g.label+' · '+fit.reason);
+      if(!token.simpleRepair&&!token.wholeModel)throw Error(g.label+' · '+fit.reason);
       unchangedReasons.add(fit.reasonCode);
       unchangedGroups++;continue;
     }
-    if(host.groups.length>1)regions.push({g,boxes:sweptBoxes(g,faces,fit)});
+    if(host.groups.length>1){
+      const boxes=sweptBoxes(g,faces,fit);regions.push({g,boxes,bounds:envelope(boxes),fit,faces});
+      if(token.wholeModel)continue;
+    }
+    if(token.wholeModel)scanReport.moved+=fit.vertices.length;
     for(const [c,row] of SurfaceRows214.materialize(g,faces,fit))rows.set(c,row);
     if(fit.stats?.usedDefaultSensitivity)usedDefaultSensitivity=true;
     const shift=fit.stats?.maxDisplacement||0;
@@ -377,17 +474,17 @@ async function buildPlan(token,options){
     if(Number.isFinite(fit.stats?.maxGaugeChange))changes.push('größte gemessene Querschnittsänderung '+(fit.stats.maxGaugeChange*100).toLocaleString('de-DE',{maximumFractionDigits:2})+' %');
     descriptions.push([g.label,fit.shape,...changes].join(' · '));
   }
-  // An overlap between the swept envelopes of two simultaneous group edits is ambiguous.
-  const bounds=regions.map(({boxes:b})=>{
-    const v=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
-    for(let i=0;i<b.length;i+=6)for(let k=0;k<3;k++){v[k]=Math.min(v[k],b[i+k]);v[k+3]=Math.max(v[k+3],b[i+3+k]);}return v;
-  });
-  for(let i=0;i<bounds.length;i++)for(let j=0;j<i;j++)if([0,1,2].every(k=>bounds[i][k]<=bounds[j][k+3]&&bounds[j][k]<=bounds[i][k+3]))throw Object.assign(Error('Arbeitsräume überlappen sich. Objekte einzeln prüfen.'),{retryAtDefault:true});
-  for(const {g,boxes} of regions)for(const other of host.groups)if(g!==other){
-    await groupWorker(other,token);const r=await request('obstacles',{boxes});check(token);
-    if(r.blocked)throw Object.assign(Error('Ein Nachbarobjekt liegt im Arbeitsraum. Bereich verkleinern.'),{retryAtDefault:true});
+  const blocked=await safeRegions(token,regions,groupBounds);
+  if(token.wholeModel){
+    scanReport.blocked=blocked.size;
+    for(const region of regions){
+      if(blocked.has(region))continue;
+      const {g,faces,fit}=region;
+      for(const [c,row] of SurfaceRows214.materialize(g,faces,fit))rows.set(c,row);
+      scanReport.moved+=fit.vertices.length;
+    }
   }
-  if(!rows.size){
+  if(!rows.size&&!token.wholeModel){
     if(!token.simpleRepair)throw Error('Keine Änderung in der Auswahl.');
     const reasons={
       fixed:'Alle Punkte in der Markierung liegen an einem geschützten Rand.',
@@ -401,7 +498,7 @@ async function buildPlan(token,options){
     const detail=unchangedReasons.size===1?reasons[reason]:null;
     throw Error((detail||'Für diese Markierung ließ sich keine sichere Füllung berechnen.')+' Das Modell ist unverändert.');
   }
-  check(token);return {rows,descriptions,unchangedGroups,maxDisplacement,roundPatches,usedDefaultSensitivity,epoch:token.epoch,revision:host.revision};
+  check(token);return {rows,descriptions,unchangedGroups,maxDisplacement,roundPatches,usedDefaultSensitivity,scanReport,epoch:token.epoch,revision:host.revision};
 }
 el('Preview').onclick=()=>run(async token=>{
   const plan=await buildPlan(token,settings());
@@ -422,9 +519,24 @@ el('Apply').onclick=()=>{
     status('Lokale Reparatur übernommen und gesichert. „Vor Reparatur zurück“ stellt den Ausgangsstand wieder her.');
   },'commit');
 };
-el('EasyRepair').onclick=()=>run(async token=>{
-  const options={tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
+function simpleOptions(){
+  return {tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
     colorProtection:true,wallProtection:true,fillSensitivity:number('EasySensitivity')/100};
+}
+el('EasyAll').onclick=()=>run(async token=>{
+  const plan=await buildPlan(token,simpleOptions()),scan=plan.scanReport;
+  const summary=count(scan.faces)+' Dreiecke in '+count(scan.groups)+(scan.groups===1?' Objekt':' Objekten')+' untersucht.';
+  const limit=(scan.limited?' Prüfgrenze bei '+count(scan.limited)+(scan.limited===1?' Objekt':' Objekten')+' erreicht. Weitere Stellen können bestehen bleiben.':'')+
+    (scan.blocked?' '+count(scan.blocked)+(scan.blocked===1?' Objekt wegen möglicher Berührung ausgelassen.':' Objekte wegen möglicher Berührung ausgelassen.'):'');
+  if(!plan.rows.size){
+    if(tally())markers();
+    status(summary+' Keine sichere Änderung gefunden.'+limit,'ready');return;
+  }
+  await commitPlan(token,plan);
+  status(summary+' '+count(scan.moved)+' Punkte angehoben und gesichert.'+limit+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
+},'all');
+el('EasyRepair').onclick=()=>run(async token=>{
+  const options=simpleOptions();
   let plan,usedDefault=false;
   try{plan=await buildPlan(token,options);}catch(error){
     check(token);
