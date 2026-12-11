@@ -136,6 +136,8 @@ async function main(){
     async function mobilePreviewFeedback(){
       await send('Page.navigate',{url:'http://127.0.0.1:'+port+'/viewer-v214-beta.html'});
       await wait('!!window.PaintEditor');
+      assert.equal(await ev("$('surfaceMode').value"),'detail');
+      assert.equal(await ev("$('surfaceSelect').textContent"),'Markieren');
       await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
       await send('Emulation.setTouchEmulationEnabled',{enabled:true});
       const file=path.join(temp,'Pinsel-Krater.obj');
@@ -157,10 +159,16 @@ async function main(){
       // explain the outcome beside the tapped button and preserve its selection.
       await ev("$('surfaceTool').value='hole';$('surfaceTool').dispatchEvent(new Event('input'))");
       const tapButton=async id=>{
-        const pt=await ev(`(async()=>{const el=$(${JSON.stringify(id)});el.scrollIntoView({block:'center',behavior:'instant'});
-          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-          const b=el.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
-          if(document.elementFromPoint(x,y)!==el)throw Error('Taste verdeckt');return {x,y};})()`);
+        const pt=await ev(`(async()=>{const el=$(${JSON.stringify(id)});
+          let covering;
+          for(let frame=0;frame<60;frame++){
+            el.scrollIntoView({block:'center',behavior:'instant'});
+            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+            const b=el.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+            covering=document.elementFromPoint(x,y);
+            if(!el.disabled&&covering===el)return {x,y};
+          }
+          throw Error('Taste '+el.id+' nicht erreichbar, Treffer '+(covering?.id||covering?.tagName));})()`);
         await tap(pt);
       };
       await tapButton('surfaceAnalyze');
@@ -181,7 +189,7 @@ async function main(){
       const preview=await ev("$('surfaceStatus').textContent");
       await tapButton('expertToggle');
       assert(await ev("document.body.classList.contains('simple-mode') && !$('surfaceEasyRepair').disabled && getComputedStyle($('surfaceApply')).display==='none' && !$('surfaceTool').getClientRects().length"));
-      assert(await ev("$('surfaceEasySensitivity').value==='100' && $('surfaceEasySensitivity').max==='200'"));
+      assert(await ev("$('surfaceEasySensitivity').value==='100' && $('surfaceEasySensitivity').max==='300'"));
       // Reuse the confirmed mask after switching to simple. A failed backup
       // must leave it available for retry, without an extra preview or Apply.
       await ev("const saveOriginal=ProjectBackup2135.save;ProjectBackup2135.save=async()=>{ProjectBackup2135.save=saveOriginal;throw Error('Speicherprobe fehlgeschlagen');}");
@@ -197,12 +205,25 @@ async function main(){
       await wait("$('surfaceStatus').textContent.includes('Vorher-Stand wiederhergestellt')");
       // Start again from a fingertip on the model. Hidden expert controls
       // must not leak the tube-strip, subtract or disabled-protection settings.
-      await ev("$('surfaceMode').value='strip';$('surfaceTool').value='tube-band';$('surfaceSubtract').setAttribute('aria-pressed','true');$('surfaceEasySensitivity').value=200;$('surfaceEasySensitivity').dispatchEvent(new Event('input'))");
-      assert(await ev("$('surfaceEasyValue').textContent==='200 %'"));
+      await ev("$('surfaceMode').value='strip';$('surfaceTool').value='tube-band';$('surfaceSubtract').setAttribute('aria-pressed','true');$('surfaceEasySensitivity').value=300;$('surfaceEasySensitivity').dispatchEvent(new Event('input'))");
+      assert(await ev("$('surfaceEasyValue').textContent==='300 %'"));
       await tapButton('surfaceSelect');
       await wait("$('surfaceSelect').getAttribute('aria-pressed')==='true' && !$('surfaceSelect').disabled");
-      await tap(await ev("(()=>{const b=canvas.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2};})()"));
+      assert.equal(await ev("$('surfaceSelect').textContent"),'Markieren');
+      await ev(`(()=>{const post=Worker.prototype.postMessage;
+        Worker.prototype.postMessage=function(m,...args){
+          if(m.type==='select'){window.__detailPick={mode:m.mode,radius:m.footprint.radius,sensitivity:m.sensitivity};Worker.prototype.postMessage=post;}
+          return post.call(this,m,...args);
+        };})()`);
+      const centerTap=await ev("(()=>{const b=canvas.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2};})()");
+      await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[centerTap]});
+      const width=await ev("Number($('surfacePath').firstElementChild.getAttribute('stroke-width'))");
+      await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       await wait("!$('surfaceEasyRepair').disabled && $('surfaceEasyUndo').hidden && $('surfaceStatus').textContent.includes('Bereich markiert')");
+      const detail=await ev('window.__detailPick');
+      assert.equal(detail.mode,'detail');
+      assert.equal(detail.sensitivity,1);
+      assert(Math.abs(detail.radius-11.2)<1e-6 && Math.abs(2*detail.radius-width)<1e-6);
       // Simulate the end validator vetoing only the extra detail. The same
       // selection must run through the whole baseline plan before one commit.
       await ev(`(()=>{window.__repairLevels=[];const post=Worker.prototype.postMessage;
@@ -218,8 +239,8 @@ async function main(){
         };})()`);
       await tapButton('surfaceEasyRepair');
       await wait("!$('surfaceEasyUndo').disabled && !$('surfaceEasyUndo').hidden && $('surfaceStatus').textContent.includes('aufgefüllt')");
-      assert.deepEqual(await ev('window.__repairLevels'),[2,1]);
-      assert(await ev("$('surfaceStatus').textContent.includes('100 %') && $('surfaceEasyValue').textContent==='200 %'"));
+      assert.deepEqual(await ev('window.__repairLevels'),[3,1]);
+      assert(await ev("$('surfaceStatus').textContent.includes('100 %') && $('surfaceEasyValue').textContent==='300 %'"));
       const savedCount=()=>ev("ProjectBackup2135.list().then(items=>items.length)");
       const saved=await savedCount();
       await tapButton('surfaceSelect');
@@ -239,6 +260,10 @@ async function main(){
       assert.equal(await ev("$('surfaceCount').textContent"),flatMark);
       assert.equal(await savedCount(),saved);
       return {selected:n,rejection,preview,simpleResult,flatResult};
+    }
+    const wholeModel=()=>require('./surface-model-all-browser.cjs')({ev,wait,send,port});
+    if(process.env.SURFACE_WHOLE_ONLY==='1'){
+      console.log(await wholeModel());assert.deepEqual(errors,[]);return;
     }
     if(process.env.SURFACE_FEEDBACK_ONLY==='1'){
       const mobile=await mobilePreviewFeedback();assert.deepEqual(errors,[]);
@@ -406,9 +431,10 @@ async function main(){
     await send('Emulation.clearDeviceMetricsOverride');
     const tube=await tubeStripAcceptance();
     const mobileFeedback=await mobilePreviewFeedback();
+    const whole=await wholeModel();
     assert.deepEqual(errors,[]);
     const version=await send('Browser.getVersion');
-    console.log(JSON.stringify({browser:version.product,platform:process.platform,selection,preview,measure,restored,reconstructed,brushCount,restCount,imports,tube,mobileFeedback,simulatedSaveFailures:2,cacheAssets,layout},null,2));
+    console.log(JSON.stringify({browser:version.product,platform:process.platform,selection,preview,measure,restored,reconstructed,brushCount,restCount,imports,tube,mobileFeedback,whole,simulatedSaveFailures:2,cacheAssets,layout},null,2));
   }catch(e){
     if(ev)try{responseText=await ev("['status','surfaceStatus','surfaceCount','repairStatus'].map(id=>document.getElementById(id)?.textContent).join(' | ')");}catch{}
     throw Error(e.message+' '+responseText);

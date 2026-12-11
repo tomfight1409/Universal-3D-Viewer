@@ -185,10 +185,10 @@ test('higher sensitivity can resolve a shallow crater while every detected heigh
   assert.equal(heightAt(mid.patch.positions,0,0),z);
   assert.ok(validateReplacement(g,faces,high,opt).checks>0);
 });
-test('a single grid outlier next to a real crater stays fixed at double sensitivity', () => {
+test('a single grid outlier next to a real crater stays fixed at maximum sensitivity', () => {
   const x0=1.6,pitch=.2;
   const {g,faces,opt}=grid((x,y)=>[x,y,-pit(x,y)-(Math.abs(x-x0)<.01&&Math.abs(y)<.01?.1*pitch:0)]);
-  const result=rebuild(g,faces,{...opt,fillSensitivity:2});
+  const result=rebuild(g,faces,{...opt,fillSensitivity:3});
   assert.ok(result?.patch);
   assert.equal(heightAt(result.patch.positions,x0,0),-Infinity);
 });
@@ -197,7 +197,7 @@ test('supplementary detection retains a nearby groove and through-hole with slop
     const profile=hole?(x,y)=>-.36*Math.max(0,1-Math.hypot(x-1.6,y)/.8):x=>-.6*Math.max(0,1-Math.abs(x-1.6)/.55);
     const omit=hole?(x,y)=>Math.hypot(x-1.6,y)<.4:()=>false;
     const {g,faces,opt}=grid((x,y)=>[x,y,profile(x,y)-pit(x,y)],omit);
-    const base=rebuild(g,faces,opt),result=rebuild(g,faces,{...opt,fillSensitivity:2});
+    const base=rebuild(g,faces,opt),result=rebuild(g,faces,{...opt,fillSensitivity:3});
     const old=new Set(base?.patch.replace||[]);
     for(const f of result?.patch.replace||[])if(!old.has(f))
       for(const v of g.idx.subarray(f*3,f*3+3))assert.ok(g.xyz[v*3]<.95,'changed manufactured shoulder');

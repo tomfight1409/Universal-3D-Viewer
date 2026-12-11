@@ -65,3 +65,11 @@ Der Viewer schätzt die Rundung für jede Stelle aus den umliegenden Flächen. S
 ## Empfindlichkeit bis 200 % (Beta R6)
 
 Im Einfachmodus den Bügel markieren, die **Empfindlichkeit** einstellen und **Reparieren** drücken. **100 %** bleibt die Standardeinstellung. Oberhalb davon prüft der Viewer zusätzliche Größen von Kraterschultern und kleinere zusammenhängende Vertiefungen. Die Sollhöhe leitet sich weiterhin von der Umgebung der einzelnen Stelle ab. An gesunden oder mehrdeutigen Flächen können mehrere Einstellungen dasselbe Ergebnis liefern. Falls die zusätzlichen Flächen bei der abschließenden Geometrieprüfung ausscheiden, prüft der Viewer die Markierung bei 100 % erneut und nennt die verwendete Einstellung bei der Übernahme.
+
+## Detailpinsel und Gesamtmodell im Einfachmodus (Beta R7)
+
+„Markieren“ aktiviert den Detailpinsel. Der sichtbare Strich hat 11,2 CSS-Pixel Radius. Derselbe Radius begrenzt die Pixeltreffer und die Prüfung verdeckter Kraterflächen. Ein zweiter Druck auf „Markieren“ schaltet zurück zur Navigation. Der Tastenzustand wird farblich und mit `aria-pressed` angezeigt. Im Expertenmenü können andere Auswahlwerkzeuge gewählt werden.
+
+Ein gemeinsamer Regler von 0 bis 300 % steuert die manuelle und die automatische Reparatur. Beim Zeichnen legt er fest, wie stark sich zwei benachbarte, sichtbar getroffene Flächen gegeneinander neigen dürfen. Bei 100 % gilt der bisherige Winkel, bei 300 % folgt die Markierung auch steileren Flanken innerhalb des Detailstrichs. Beim Reparieren prüft eine höhere Einstellung zusätzlich flachere geschlossene Vertiefungen. Dafür müssen die Referenzbereiche um den Krater genügend übereinstimmen.
+
+„Gesamtes Modell reparieren“ benötigt keine Markierung. Die Taste durchsucht die Objektgruppen in Originalauflösung nach Vertiefungen und sichert übernommene Füllungen zusammen in einem rückgängig machbaren Schritt. „Reparieren“ bearbeitet weiter nur die eigene Markierung.

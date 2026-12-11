@@ -54,6 +54,14 @@ test('A visible brush follows changes of local slope across the start normal hem
   assert.throws(()=>A.select(g,{...brush,allowed:undefined,surfaceView:view}));
   assert.throws(()=>A.select(g,{...brush,surfaceView:{direction:[0,0,0]}}));
 });
+test('visible detail strokes can include a steeper hit at maximum sensitivity',()=>{
+  const a=82*Math.PI/180;
+  const g=mesh([0,0,0,1,0,0,0,1,0,0,-Math.cos(a),Math.sin(a)], [0,1,2,1,0,3]);
+  const stroke={seed:0,radius:10,mode:'detail',allowed:new Uint32Array([0,1]),surfaceView:{direction:[0,0,1]}};
+  assert.deepEqual([...A.select(g,{...stroke,sensitivity:.775}).faces],[0]);
+  assert.deepEqual([...A.select(g,{...stroke,sensitivity:1}).faces],[0,1]);
+  assert.deepEqual([...A.select(g,{...stroke,allowed:new Uint32Array([0]),sensitivity:1}).faces],[0]);
+});
 test('A raster-hit brush reaches both axial faces within a planar disk regardless of triangle diagonals',()=>{
   const g=grid(5),allowed=Uint32Array.from({length:g.faces},(_,f)=>f);
   const brush={seed:0,allowed,radius:2.1,mode:'brush'},view={direction:[0,0,1]};

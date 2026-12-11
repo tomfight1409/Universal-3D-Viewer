@@ -824,6 +824,7 @@ function rebuild(g,faces,opt={}){
  }
  const ctx={g,point,locked,fixed,allowed,used,result,selected,work:1200000,probes:22000000,audit:5000000,contact:{left:5000000}};
  const boost=Number.isFinite(opt.fillSensitivity)?Math.max(0,Math.min(1,opt.fillSensitivity-1)):0;
+ const finer=Number.isFinite(opt.fillSensitivity)?Math.max(0,Math.min(1,opt.fillSensitivity-2)):0;
  const cache=new Map(),seeds=[],extraSeeds=[];
  for(const v of hits.keys()){
   if(fixed.has(v)||locked.has(v))continue;
@@ -834,7 +835,7 @@ function rebuild(g,faces,opt={}){
   }
   const n=unit(sum),ds=[...nei].map(w=>sub(point(w),point(v))),slope=ds.reduce((a,d)=>a+dot(n,unit(d)),0)/ds.length;
   if(slope>.018)seeds.push({v,slope,pitch:quantile(ds.map(len),.5)});
-  else if(boost>0&&slope>.018-.009*boost)extraSeeds.push({v,slope,pitch:quantile(ds.map(len),.5)});
+  else if(boost>0&&slope>.018-.009*boost-.003*finer)extraSeeds.push({v,slope,pitch:quantile(ds.map(len),.5)});
  }
  seeds.sort((a,b)=>b.slope-a.slope||a.v-b.v);
  const seen=new Set();let max=0,depth=0;
@@ -869,6 +870,14 @@ function rebuild(g,faces,opt={}){
    fillNearby(g,ctx,opt,level,seen,commit);
    if(level===boost)break;
   }
+ }
+ if(finer>0){
+  // Additional shoulder radii come after every 200% pass. Keep the same
+  // multi-point, held-out sector and displacement checks for new candidates.
+  const candidates=seeds.concat(extraSeeds);
+  const sizes=finer<=.5?[3.05,7.9]:[3.05,7.9,5.15,9.8];
+  const bounded={...ctx,work:360000,probes:7000000,audit:1200000,contact:{left:1600000}};
+  discover(g,candidates,bounded,opt,seen,commit,sizes,.32,12);
  }
  if(!result.length)return null;
  return {vertices:new Uint32Array(),positions:new Float32Array(),reason:'',shape:'Lokal rekonstruierte Rundung',

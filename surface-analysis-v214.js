@@ -128,7 +128,7 @@ function select(g,{seed,radius,sensitivity=.5,mode='brush',allowed,surfaceView,f
   if(!validFace(g,seed)||!Number.isFinite(radius)||radius<=0||!Number.isFinite(sensitivity)||sensitivity<0||sensitivity>1)throw Error('Ungültiger Pinselstart oder Radius.');
   if(!['brush','detail','smart'].includes(mode))throw Error('Unbekannter Auswahlmodus.');
   const gate=allowed?checkedIDs(g,allowed):null;
-  if(surfaceView!==undefined&&(!gate||mode!=='brush'))throw Error('Kameragebundener Pinsel benötigt die sichtbar getroffenen Dreiecke.');
+  if(surfaceView!==undefined&&(!gate||mode==='smart'))throw Error('Kameragebundener Pinsel benötigt die sichtbar getroffenen Dreiecke.');
   if(!g.areas[seed]||(gate&&!gate.has(seed)))return {faces:new Uint32Array()};
   const reach=radius*(mode==='detail'?.4:1),angle=mode==='smart'?8+sensitivity*58:35+sensitivity*54;
   const edgeCos=Math.cos(angle*Math.PI/180),seedCos=mode==='smart'?Math.cos((25+60*sensitivity)*Math.PI/180):.02;
