@@ -92,3 +92,9 @@ Die vier Regler unter **Reparaturstärken** gelten für die Markierung und für 
 | Rekonstruktion | Erlaubt einen lokalen Neuaufbau. Je höher die Stärke, desto größer darf die Abweichung zwischen altem Netz und rekonstruierter Rundung sein. Die neue Haut muss vollständig an den ursprünglichen Rand passen. |
 
 Auffüllen und Rekonstruktion sind anfangs voll aktiviert. Glätten und Abtragen lassen sich bei Bedarf zuschalten. Der separate Regler **Empfindlichkeit** steuert die Erkennung. Die vier Werkzeugstärken bestimmen die Bearbeitung einer gefundenen Stelle. Die Bestätigung im Einfachmodus nennt die tatsächlich angewandten Änderungen. **Rückgängig** holt den gesicherten Stand vor dem gesamten Durchlauf zurück.
+
+## R10 · Suchumfang und zweite Rinnenflanke
+
+**Gesamtes Modell reparieren** untersucht jede geladene Objektgruppe in Originalauflösung. Dafür kann die Auswahl leer sein. Auch mit einer vorhandenen Markierung läuft die Suche modellweit. Die Zahl der untersuchten Dreiecke bezieht sich auf diese erste Prüfung. Der Worker untersucht örtliche Verdachtsstellen genauer und kann in einem Durchgang mehrere Krater und Rinnen auf verschiedenen Bauteilen reparieren. Wo eine zuverlässige Form, Farbzuordnung oder ein freier Arbeitsraum fehlt, lässt er die Stelle aus. Die Meldung „Prüfgrenze“ weist auf begrenzte Detailsuchen hin. Für eine gezielte Reparatur innerhalb einer Markierung gibt es **Reparieren**.
+
+R10 sucht im Umfeld einer bestätigten Kratertasche auch an der gegenüberliegenden Rinnenflanke eine eigene gekrümmte Außenfläche. Am vierfarbigen Trike genügt die Standardeinstellung. [Messwerte, Durchgang und Grenzen](TrikeValidation.md)

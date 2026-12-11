@@ -210,3 +210,7 @@ Der Gesamtmodell-Worker verbindet die vorhandene lokale Punktkorrektur mit der g
 ## R9 · Gemeinsame Werkzeugstärken
 
 Die UI übergibt die vier unabhängigen Stärken als Teil des Auftrags. `surface-tools-v214.js` sucht auf dem indizierten Originalnetz nach räumlich begrenzten, rauen Formabweichungen. Der Gesamtmodellscanner nutzt dafür bei aktivem Füllwerkzeug denselben Durchgang über die Punktnachbarschaften. Die lokale Variante beschränkt bewegliche Punkte auf vollständige, markierte Dreiecksfächer. Die spätere Prüfung beider Farbströme und der physischen Bewegungsräume gilt bei jeder Stärke. In einer Übernahme können disjunkte Ersatzflächen, Anhebungen, Abtrag und Glättung gemeinsam gesichert werden. Die Vorschau bindet die Stärken an den zugehörigen Suchlauf.
+
+## R10 · Unabhängige Flanke im Gesamtmodell
+
+Der Worker baut einen zusätzlichen, topologisch verbundenen Suchbereich um geometrisch erkannte Taschen auf. Die erste Stufe liest die beiden Farbströme für sämtliche benötigten Quellfaces ein. In `surface-flank-v214.js` sucht die zweite Stufe nach nach innen geknickten Punktfächern und einer eigenständig belegten gesunden Schulter. Das gewählte Ersatznetz meldet die tatsächlich benötigten Rückwand- und Schulterfaces an die Zusammenführung zurück. Dort erhalten diese Flächen Vorrang gegenüber weiteren Änderungen. Alle aktiven Werkzeuge werden wie bisher in einer Geometrietransaktion zusammengeführt. [Verfahren](Remeshing.md)

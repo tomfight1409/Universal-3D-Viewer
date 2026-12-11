@@ -9,3 +9,5 @@ Rekonstruktionsgüte am tiefsten Krater, an Querschnitten und freien Zwischenrä
 Bei der Rekonstruktion gefalteter Flächen dürfen neu bestätigte Innenfaces schon beim Markieren sichtbar in die Auswahl aufgenommen werden. Ein geschlossener Körper kann sowohl poröse Krater als auch tatsächliche Durchgänge enthalten. Orientierte Quellnaht und lokale Topologie vor jedem Ersatz vergleichen. [R5-Prüfmethode](Docs/Remeshing.md)
 
 Für die Bewertung einer erweiterten Reparatur zusätzlich die zuletzt geprüfte Reparatur mit derselben Kamera und demselben Tiefenstrahlenfeld vergleichen. Sowohl lokale Verbesserungen als auch mögliche Verschlechterungen an bereits gefüllten Flanken festhalten. [Erfahrungen am Bügel](Docs/LessonsLearned.md)
+
+Bei einem durch die Reparatur entfallenden Luftabschnitt den räumlichen Zusammenhang der Luft und ihre ursprünglichen Begrenzungsflächen prüfen. Eine gefaltete Kraterlippe und ein dahinter verlaufender Durchgang können am selben Blickstrahl auftreten. [Digitaler Nachweis](Docs/LessonsLearned.md)
