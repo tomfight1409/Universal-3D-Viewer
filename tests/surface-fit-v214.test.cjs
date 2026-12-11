@@ -273,6 +273,8 @@ test('large one-sided mixed brush selection fills supported craters and fixes it
   return [p[0]-d*Math.cos(t)*Math.cos(a),p[1]-d*Math.sin(t),p[2]+d*Math.cos(t)*Math.sin(a)];
  },{...options,omit:(i,j)=>hole(i,j)||options.omit(i,j)});
  assert.equal(preview(machined,machined.roi,{tool:'fill',maxMove:.27}).vertices.length,0,'V-channel and conical hole stay open');
+ for(const model of [groove,machined])
+  assert.equal(preview(model,model.roi,{tool:'fill',maxMove:.27,fillSensitivity:2}).vertices.length,0,'fine fill preserves the channel and opening');
  // Narrow pits can be independently supported by several angular sections
  // even when very few original vertices are on their floor.
  const sparsePits=[[24,53],[51,58],[59,44]];
@@ -307,10 +309,33 @@ test('fill sensitivity selects whole basins by depth relative to their footprint
   assert.ok(result.stats.angles.p95After<=result.stats.angles.p95Before+.5);
  }
  assert.equal(low.stats.sensitivitySkippedBasins,2);assert.equal(low.stats.sensitivityAcceptedBasins,1);
- for(const s of [-1,1.1,NaN])assert.throws(()=>apply(s),/Füllempfindlichkeit/);
+ for(const s of [-1,2.01,Infinity,NaN])assert.throws(()=>apply(s),/Füllempfindlichkeit/);
  const shallow=grid(n,n,(i,j)=>[j*.4,i*.4,-.035*taper(i,j,21,21,4)],{select:(i,j)=>i>=7&&i<34&&j>=7&&j<34});
  const none=preview(shallow,shallow.roi,{...options,fillSensitivity:0});
  assert.equal(none.vertices.length,0);assert.match(none.reason,/Empfindlichkeit erhöhen/);assert.equal(none.reasonCode,'sensitivity');
  const closed=Uint32Array.from({length:mesh.xyz.length/3},(_,v)=>v);
  assert.equal(preview(mesh,mesh.roi,{...options,fillSensitivity:1,lockedVertices:closed}).vertices.length,0);
+});
+
+test('Fine sensitivity adds resolved shallow basins while keeping the deeper fill and an isolated low sample intact',()=>{
+ const n=61,select=(i,j)=>i>=6&&i<54&&j>=6&&j<54;
+ const make=height=>grid(n,n,(i,j)=>[j*.4,i*.4,height(i,j)],{select});
+ const run=(g,s)=>preview(g,g.roi,{tool:'fill',strength:.85,maxMove:.1,fillSensitivity:s});
+ const plane=make(()=>0),floor=run(plane,1).stats.maxNoiseFloor;
+ assert(floor>0);
+ const g=make((i,j)=>-floor*(.80*taper(i,j,30,16,5)+.60*taper(i,j,30,31,5)+
+  12*taper(i,j,30,46,5)+(i===16&&j===16?.85:0)));
+ const levels=[1,1.5,2].map(s=>run(g,s)),pointAt=(i,j)=>i*n+j;
+ for(const [k,r] of levels.entries()){
+  const after=validate(g,r);
+  assert.equal(after(pointAt(30,16))[2]>point(g,pointAt(30,16))[2],k>=1);
+  assert.equal(after(pointAt(30,31))[2]>point(g,pointAt(30,31))[2],k===2);
+  assert.deepEqual(after(pointAt(16,16)),point(g,pointAt(16,16)));
+  const deep=r.vertices.indexOf(pointAt(30,46)),first=levels[0].vertices.indexOf(pointAt(30,46));
+  assert(deep>=0&&first>=0);assert.deepEqual(r.positions.subarray(3*deep,3*deep+3),levels[0].positions.subarray(3*first,3*first+3));
+  if(k){const last=levels[k-1];assert(last.vertices.every(v=>r.vertices.includes(v)));}
+ }
+ assert.equal(run(plane,2).vertices.length,0);
+ const noise=make((i,j)=>((i+j)%2?1:-1)*floor*.8);
+ assert.deepEqual(run(noise,2).vertices,run(noise,1).vertices);
 });

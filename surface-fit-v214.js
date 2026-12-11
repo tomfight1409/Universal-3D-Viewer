@@ -378,7 +378,7 @@ function shoulderProfiles(mesh,faces,chart,normals,normal,u,vaxis,budget,stretch
  }
  return {models,noise};
 }
-function localFillCharts(mesh,patch,stats,options,report) {
+function localFillCharts(mesh,patch,stats,options,report,fine=0) {
  const budget=options.budget,conflicts=new Set();
  const normals=new Map(),seeds=[],protectedVertices=new Set(patch.locked),field=new Map();
  for(const v of patch.boundary)protectedVertices.add(v);
@@ -478,7 +478,7 @@ function localFillCharts(mesh,patch,stats,options,report) {
   if(!(checked++%24))report(checked/Math.max(1,seeds.length));
   // Try the same isolated basin against a nearby collar first, then a wider
   // collar for defects covering several edges. Both need their own holdout.
-  for(const size of [5,9,3.5,2.4,6.8]){
+  for(const size of (fine?[3,4.2,5.8,8]:[5,9,3.5,2.4,6.8])){
    stats.localChartsTried++;
    const radius=seed.pitch*size,region=gather(seed.v,radius*1.95);
    if(!region || region.ids.length<12)continue;
@@ -571,11 +571,11 @@ function localFillCharts(mesh,patch,stats,options,report) {
      const distance=Math.hypot(x,y);if(!distance)continue;
      const row=[1,x,y,x*x,x*y,y*y];
      const rise=Math.min(z-valueAt(c0,row)+c0[0],z-valueAt(c1,row)+c1[0])/distance;
-     slopes.push(rise);if(rise>.10)directions.push(Math.atan2(y,x));
+     slopes.push(rise);if(rise>.10-.025*fine)directions.push(Math.atan2(y,x));
     }
     directions.sort((a,b)=>a-b);
     const gaps=directions.map((a,i)=>i? a-directions[i-1]:a+2*Math.PI-directions.at(-1));
-    const floor=directions.length>=3&&robustMedian(slopes)>=.12&&Math.max(...gaps)<Math.PI-.03;
+    const floor=directions.length>=3&&robustMedian(slopes)>=.12-.03*fine&&Math.max(...gaps)<Math.PI-.03;
     if(!floor){
      // A broad crater can have a sampled floor instead of one isolated low
      // vertex. Require enclosure of the deficit on a measured inner contour
@@ -1046,6 +1046,79 @@ function filterFillBasins(mesh,patch,field,sensitivity,stats){
 function empty(reason) {
  return {vertices:new Uint32Array(),positions:new Float32Array(),zones:{inner:new Uint32Array(),transition:new Uint32Array(),fixed:new Uint32Array()},shape:'unbestimmt',stats:{moved:0},reasonCode:'selection',reason};
 }
+// On well-fitted surfaces the old depth threshold includes a scale-dependent
+// floor. A finer setting can resolve a compact depression below this floor if
+// the measured reference error is smaller. Classify the same basins at all
+// fine settings, then threshold their peaks so an accepted basin stays whole.
+function fineFillBasins(mesh,patch,field,fit,ref,sensitivity){
+ const errors=[];
+ for(const p of sampleLimit(ref.points,4096)){
+  const q=fit.project(p);if(q&&Number.isFinite(q.d))errors.push(Math.abs(q.d));
+ }
+ if(errors.length<12)return;
+ errors.sort((a,b)=>a-b);
+ const uncertainty=Math.max(fit.error*2.7,errors[Math.floor(.90*(errors.length-1))]*2);
+ if(uncertainty>=fit.noise)return;
+ const threshold=Math.max(uncertainty,fit.noise*.5),candidates=new Set();
+ for(const [v,s] of field){
+  if(s.weight>0||s.d<=threshold)continue;
+  const quantization=2**-22*s.p.reduce((sum,x,k)=>sum+Math.abs(x*s.dir[k]),0);
+  if(s.d>quantization)candidates.add(v);
+ }
+ const rest=new Set(candidates);
+ for(const seed of rest){
+  rest.delete(seed);const region=[seed],rim=new Set();let peak=seed,closed=true;
+  for(let i=0;i<region.length;i++){
+   const v=region[i];if(field.get(v).d>field.get(peak).d)peak=v;
+   for(const w of patch.neighbors.get(v)){
+    if(rest.delete(w)){region.push(w);continue;}
+    const adjacent=field.get(w);
+    if(patch.layers.get(w)===0||patch.locked.has(w)||adjacent?.weight>0||
+       adjacent?.d>threshold&&!candidates.has(w))closed=false;
+    if(!adjacent||adjacent.d<=threshold)rim.add(w);
+   }
+  }
+  const bottom=field.get(peak);
+  if(!closed||region.length<3||bottom.d<=Math.max(uncertainty,fit.noise/sensitivity))continue;
+  const resolved=region.some(w=>{
+   for(let j=mesh.offsets[w];j<mesh.offsets[w+1];j++)
+    if(triangle(mesh,mesh.inc[j]).every(id=>candidates.has(id)))return true;
+   return false;
+  });
+  if(!resolved)continue;
+  const [u,v]=axes(bottom.dir),angles=[];
+  let maxRadius=0,minRadius=Infinity;
+  for(const w of rim){
+   const p=patch.points.get(w),q=fit.project(p);
+   if(!q||dot(q.dir,bottom.dir)<.90){closed=false;break;}
+   const d=sub(p,bottom.p),x=dot(d,u),y=dot(d,v),r=Math.hypot(x,y);
+   maxRadius=Math.max(maxRadius,r);minRadius=Math.min(minRadius,r);angles.push(Math.atan2(y,x));
+  }
+  if(!closed||angles.length<6||maxRadius>3.5*minRadius)continue;
+  angles.sort((a,b)=>a-b);
+  if(angles.some((a,i)=>a-(i?angles[i-1]:angles.at(-1)-2*Math.PI)>Math.PI*.6))continue;
+  for(const w of region){const s=field.get(w);s.weight=1-(threshold/s.d)**2;}
+ }
+}
+// Validate the quantized point proposal in place. Simple fine-detail filling
+// and the normal point tools share wall, crease and intersection checks.
+function guardLift(mesh,moves,stats,{wallProtection=true,localVertices,report=()=>{}}={}){
+ if(!moves.size)return;
+ const budget={left:12000000,angles:4000000};
+ if(!spatial)throw Error('Räumliche Reparaturprüfung fehlt.');
+ report(.53,'Wandstärken und Abstände prüfen');
+ if(wallProtection) guardWalls(mesh,moves,budget,stats);
+ report(.65,'Lokale Kantenwinkel prüfen');
+ const goals=new Map(moves);
+ if(localVertices?.size)scaleLocalBasins(mesh,moves,localVertices,budget);
+ limitCreases(mesh,moves,stats,budget);relaxSafeSteps(mesh,moves,goals);
+ limitCreases(mesh,moves,stats,budget);
+ report(.82,'Gemeinsame Verschiebungen auf Überschneidungen prüfen');
+ guardFaces(mesh,moves,budget,stats);
+ report(.95,'Endgültige Winkel und Verschiebungen messen');
+ const audit=edgeAngles(mesh,moves,budget);stats.angles=audit.report;
+ if(audit.reject.size){moves.clear();stats.angleRejected=true;}
+}
 function preview(group,selected,options={},progress) {
  let previous=-Infinity;
  function report(fraction,stage){
@@ -1055,7 +1128,7 @@ function preview(group,selected,options={},progress) {
  const tool=options.tool??'fill',strength=options.strength??0.85,maxMove=options.maxMove??0.5;
  if(!['fill','remove','smooth','reconstruct','tube'].includes(tool) || !Number.isFinite(strength) || strength<0 || strength>1 || !(maxMove>0 && Number.isFinite(maxMove))) throw Error('Ungültige Reparaturparameter.');
  const fillSensitivity=tool==='fill'?(options.fillSensitivity??1):1;
- if(!Number.isFinite(fillSensitivity)||fillSensitivity<0||fillSensitivity>1)throw Error('Füllempfindlichkeit muss zwischen 0 und 1 liegen.');
+ if(!Number.isFinite(fillSensitivity)||fillSensitivity<0||fillSensitivity>2)throw Error('Füllempfindlichkeit muss zwischen 0 und 2 liegen.');
  if(!selected.length) return empty('Zuerst eine Reparaturzone auswählen.');
  if(selected.length>100000) throw Error('Maximal 100.000 Dreiecke pro lokaler Vorschau. Zone verkleinern.');
  const selection=new Set(selected);
@@ -1080,7 +1153,10 @@ function preview(group,selected,options={},progress) {
   const fit=tool==='tube'?fitTube(mesh,patch,ref):fitSurface(ref,settings);
   let local;
   if(!fit && tool==='fill'){
-   local=localFillCharts(mesh,patch,stats,settings,t=>report(.04+.46*(base+part*(.2+.8*t)),'Örtliche Kraterränder und Gegenproben prüfen'));
+   const showFit=t=>report(.04+.46*(base+part*(.2+.8*t)),'Örtliche Kraterränder und Gegenproben prüfen');
+   local=localFillCharts(mesh,patch,stats,settings,showFit);
+   if(fillSensitivity>1&&!local.size&&settings.budget.charts>0)
+    local=localFillCharts(mesh,patch,stats,settings,showFit,fillSensitivity-1);
    if(local.size)shapes.add('lokal abgestützte Vertiefungen');
   }
   if(fit){
@@ -1128,6 +1204,7 @@ function preview(group,selected,options={},progress) {
    for(const [v,w] of next)field.get(v).weight=w;
   }
   if(fillSensitivity<1)filterFillBasins(mesh,patch,field,fillSensitivity,stats);
+  if(fillSensitivity>1&&fit)fineFillBasins(mesh,patch,field,fit,ref,fillSensitivity);
   for(const [v,entry] of field){
    const {p,d,weight,taper}=entry,sample=entry;if(weight===0)continue;
    let move=clamp(d*strength*taper*weight,-maxMove,maxMove);
@@ -1143,23 +1220,8 @@ function preview(group,selected,options={},progress) {
  }
  // Contacts between disconnected fans at a single vertex are never movable.
  for(const v of zones.fixed){moves.delete(v);zones.inner.delete(v);zones.transition.delete(v);}
- const budget={left:12000000,angles:4000000};
  const proposedMoves=moves.size;
- if(moves.size){
-  if(!spatial)throw Error('Räumliche Reparaturprüfung fehlt.');
-  report(.53,'Wandstärken und Abstände prüfen');
-  if(options.wallProtection!==false) guardWalls(mesh,moves,budget,stats);
-  report(.65,'Lokale Kantenwinkel prüfen');
-  const goals=new Map(moves);
-  if(localVertices.size)scaleLocalBasins(mesh,moves,localVertices,budget);
-  limitCreases(mesh,moves,stats,budget);relaxSafeSteps(mesh,moves,goals);
-  limitCreases(mesh,moves,stats,budget);
-  report(.82,'Gemeinsame Verschiebungen auf Überschneidungen prüfen');
-  guardFaces(mesh,moves,budget,stats);
-  report(.95,'Endgültige Winkel und Verschiebungen messen');
-  const audit=edgeAngles(mesh,moves,budget);stats.angles=audit.report;
-  if(audit.reject.size){moves.clear();stats.angleRejected=true;}
- }
+ guardLift(mesh,moves,stats,{wallProtection:options.wallProtection!==false,localVertices,report});
  const vertices=Uint32Array.from([...moves.keys()].sort((a,b)=>a-b)),positions=new Float32Array(vertices.length*3);
  for(let j=0;j<vertices.length;j++){
   const v=vertices[j],p=moves.get(v);positions.set(p,j*3);
@@ -1193,5 +1255,5 @@ function tubeModel(group,selected,options={}){
  const patch=makePatch(mesh,regions[0],s,settings);
  return fitTube(mesh,patch,support(mesh,patch,s,settings));
 }
-const api={preview,tubeModel};root.SurfaceFit214=api;if(typeof module==='object')module.exports=api;
+const api={preview,tubeModel,guardLift};root.SurfaceFit214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

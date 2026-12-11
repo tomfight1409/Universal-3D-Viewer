@@ -156,7 +156,13 @@ async function main(){
       // A chosen interior patch has no open rim. Rejecting the hole tool must
       // explain the outcome beside the tapped button and preserve its selection.
       await ev("$('surfaceTool').value='hole';$('surfaceTool').dispatchEvent(new Event('input'))");
-      const tapButton=async id=>tap(await ev("(()=>{const el=$("+JSON.stringify(id)+");el.scrollIntoView({block:'center'});const b=el.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;if(document.elementFromPoint(x,y)!==el)throw Error('Taste verdeckt');return {x,y};})()"));
+      const tapButton=async id=>{
+        const pt=await ev(`(async()=>{const el=$(${JSON.stringify(id)});el.scrollIntoView({block:'center',behavior:'instant'});
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+          const b=el.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+          if(document.elementFromPoint(x,y)!==el)throw Error('Taste verdeckt');return {x,y};})()`);
+        await tap(pt);
+      };
       await tapButton('surfaceAnalyze');
       await wait("$('surfaceStatus').textContent.includes('Analyse abgeschlossen')");
       const startWatch=()=>ev("window.__started=false;$('surfacePreview').addEventListener('click',()=>{window.__started=$('surfacePreview').getAttribute('aria-busy')==='true'&&$('surfaceStatus').textContent.includes('wird berechnet');},{once:true})");
@@ -175,6 +181,7 @@ async function main(){
       const preview=await ev("$('surfaceStatus').textContent");
       await tapButton('expertToggle');
       assert(await ev("document.body.classList.contains('simple-mode') && !$('surfaceEasyRepair').disabled && getComputedStyle($('surfaceApply')).display==='none' && !$('surfaceTool').getClientRects().length"));
+      assert(await ev("$('surfaceEasySensitivity').value==='100' && $('surfaceEasySensitivity').max==='200'"));
       // Reuse the confirmed mask after switching to simple. A failed backup
       // must leave it available for retry, without an extra preview or Apply.
       await ev("const saveOriginal=ProjectBackup2135.save;ProjectBackup2135.save=async()=>{ProjectBackup2135.save=saveOriginal;throw Error('Speicherprobe fehlgeschlagen');}");
@@ -190,13 +197,29 @@ async function main(){
       await wait("$('surfaceStatus').textContent.includes('Vorher-Stand wiederhergestellt')");
       // Start again from a fingertip on the model. Hidden expert controls
       // must not leak the tube-strip, subtract or disabled-protection settings.
-      await ev("$('surfaceMode').value='strip';$('surfaceTool').value='tube-band';$('surfaceSubtract').setAttribute('aria-pressed','true');$('surfaceEasySensitivity').value=100;$('surfaceEasySensitivity').dispatchEvent(new Event('input'))");
+      await ev("$('surfaceMode').value='strip';$('surfaceTool').value='tube-band';$('surfaceSubtract').setAttribute('aria-pressed','true');$('surfaceEasySensitivity').value=200;$('surfaceEasySensitivity').dispatchEvent(new Event('input'))");
+      assert(await ev("$('surfaceEasyValue').textContent==='200 %'"));
       await tapButton('surfaceSelect');
       await wait("$('surfaceSelect').getAttribute('aria-pressed')==='true' && !$('surfaceSelect').disabled");
       await tap(await ev("(()=>{const b=canvas.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2};})()"));
       await wait("!$('surfaceEasyRepair').disabled && $('surfaceEasyUndo').hidden && $('surfaceStatus').textContent.includes('Bereich markiert')");
+      // Simulate the end validator vetoing only the extra detail. The same
+      // selection must run through the whole baseline plan before one commit.
+      await ev(`(()=>{window.__repairLevels=[];const post=Worker.prototype.postMessage;
+        Worker.prototype.postMessage=function(m,...args){
+          if(m.type==='preview'&&m.options.restoreRounding){
+            window.__repairLevels.push(m.options.fillSensitivity);
+            if(window.__repairLevels.length===1){
+              queueMicrotask(()=>this.dispatchEvent(new MessageEvent('message',{data:{id:m.id,error:'Farbgrenze in der Ersatzfläche.',retryAtDefault:true}})));return;
+            }
+            Worker.prototype.postMessage=post;
+          }
+          return post.call(this,m,...args);
+        };})()`);
       await tapButton('surfaceEasyRepair');
       await wait("!$('surfaceEasyUndo').disabled && !$('surfaceEasyUndo').hidden && $('surfaceStatus').textContent.includes('aufgefüllt')");
+      assert.deepEqual(await ev('window.__repairLevels'),[2,1]);
+      assert(await ev("$('surfaceStatus').textContent.includes('100 %') && $('surfaceEasyValue').textContent==='200 %'"));
       const savedCount=()=>ev("ProjectBackup2135.list().then(items=>items.length)");
       const saved=await savedCount();
       await tapButton('surfaceSelect');

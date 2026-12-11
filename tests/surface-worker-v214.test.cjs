@@ -61,3 +61,29 @@ test('Reconstruction refines a fitted plane even with zero moved vertices; a sec
     await assert.rejects(prep([0,...roi]),/Teilfläche/);
   }finally{await worker.terminate();}
 });
+
+test('a newly recognized fine patch preserves the point repair available at 100 percent',async()=>{
+  const fs=require('node:fs'),vm=require('node:vm');
+  const replies=[],calls=[],round={vertices:[],patch:{parents:[1]},stats:{baselineRoundPatches:0}};
+  let baselineVertices=[42];
+  const worker={
+    importScripts(){},
+    postMessage(m){if(m.result||m.error)replies.push(m);},
+    SurfaceAnalysis214:{build:()=>({faces:8,vertices:6,bounds:[]})},
+    SurfaceRound214:{rebuild:()=>round},
+    SurfaceFit214:{preview(mesh,faces,options){
+      calls.push(options.fillSensitivity);return {vertices:baselineVertices,stats:{}};
+    }},
+    SurfaceRemesh214:{validateReplacement(){calls.push('validate');}}
+  };
+  worker.self=worker;
+  vm.runInNewContext(fs.readFileSync(require.resolve('../surface-worker-v214.js'),'utf8'),worker);
+  await worker.onmessage({data:{id:1,type:'init'}});
+  const preview=async()=>{await worker.onmessage({data:{id:2,type:'preview',faces:[1],options:{tool:'fill',restoreRounding:true,fillSensitivity:2}}});return replies.at(-1).result;};
+  const retained=await preview();
+  assert.deepEqual(retained.vertices,[42]);assert.equal(retained.stats.usedDefaultSensitivity,true);
+  assert.deepEqual(calls,[1]);calls.length=0;baselineVertices=[];
+  assert.equal(await preview(),round);assert.deepEqual(calls,[1,'validate']);
+  calls.length=0;round.stats.baselineRoundPatches=1;
+  assert.equal(await preview(),round);assert.deepEqual(calls,['validate']);
+});

@@ -1,9 +1,10 @@
 /* A worker owns one revision of one group. Cancel by terminating it. */
 'use strict';
-importScripts('./surface-spatial-v214.js','./surface-footprint-v214.js?v=214r5','./surface-analysis-v214.js?v=214r5');
+importScripts('./surface-spatial-v214.js','./surface-footprint-v214.js?v=214r6','./surface-analysis-v214.js?v=214r6');
 let mesh=null;
 self.onmessage=async({data:m})=>{
   const id=m.id,progress=(progress,stage)=>self.postMessage({id,progress,stage});
+  let checkingFineGeometry=false;
   try{
     let result;
     if(m.type==='init'){
@@ -34,25 +35,33 @@ self.onmessage=async({data:m})=>{
             const b=boxes.subarray(i,i+6);
             if(!b.every(Number.isFinite)||b[0]>b[3]||b[1]>b[4]||b[2]>b[5])throw Error('Ungültiger Prüfraum.');
             const complete=SurfaceSpatial214.queryGroup(mesh,b,()=>{blocked=true;return false;},budget);
-            if(!complete)throw Error('Prüflimit für Nachbargruppen erreicht.');
+            if(!complete)throw Object.assign(Error('Prüflimit für Nachbargruppen erreicht.'),{retryAtDefault:true});
           }
           result={blocked};break;
         }
         case 'preview':
-          if((m.options?.restoreRounding||['reconstruct','tube','tube-band','hole'].includes(m.options?.tool))&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js?v=214r5');
+          if((m.options?.restoreRounding||['reconstruct','tube','tube-band','hole'].includes(m.options?.tool))&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js?v=214r6');
           progress(.1,'Solloberfläche anpassen');
           if(m.options?.tool==='tube-band'){
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r5');
-            if(!self.SurfaceTubeBand214)importScripts('./surface-tube-band-v214.js?v=214r5');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r6');
+            if(!self.SurfaceTubeBand214)importScripts('./surface-tube-band-v214.js?v=214r6');
             result=SurfaceTubeBand214.rebuild(mesh,m.faces,m.options);
           }else if(m.options?.tool==='hole'){
             result=SurfaceRemesh214.hole(mesh,m.faces,m.options);
           }else{
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r5');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r6');
             if(m.options?.tool==='fill'&&m.options.restoreRounding){
-              if(!self.SurfaceRound214)importScripts('./surface-round-v214.js?v=214r5');
+              if(!self.SurfaceRound214)importScripts('./surface-round-v214.js?v=214r6');
               progress(.16,'Rundung an der gesunden Umgebung messen');
+              checkingFineGeometry=m.options.fillSensitivity>1&&m.options.fillSensitivity<=2;
               result=SurfaceRound214.rebuild(mesh,m.faces,{...m.options,strength:1});
+              // At 100% a selection without a rounded patch uses the point
+              // filler. A newly detected small patch must not displace that
+              // existing repair of a larger depression.
+              if(checkingFineGeometry&&result?.patch&&result.stats.baselineRoundPatches===0){
+                const baseline=SurfaceFit214.preview(mesh,m.faces,{...m.options,fillSensitivity:1});
+                if(baseline.vertices.length){baseline.stats.usedDefaultSensitivity=true;result=baseline;}
+              }
               if(result?.patch){
                 progress(.75,'Anschluss und Abstände der neuen Oberfläche prüfen');
                 SurfaceRemesh214.validateReplacement(mesh,m.faces,result,m.options);
@@ -75,6 +84,6 @@ self.onmessage=async({data:m})=>{
     }
     self.postMessage({id,result});
   }catch(err){
-    self.postMessage({id,error:err?.message||String(err)});
+    self.postMessage({id,error:err?.message||String(err),retryAtDefault:err?.retryAtDefault===true||checkingFineGeometry&&err?.name==='Error'});
   }
 };

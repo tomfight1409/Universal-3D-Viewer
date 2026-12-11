@@ -273,3 +273,9 @@ Der Nutzer meldete im veröffentlichten R3 eine abgelehnte Füllung bei voller E
 ## 11.12.2026 · V2.14 Beta R5
 
 Der Einfachmodus rekonstruiert gefaltete Krater innerhalb der angezeigten Markierung. Eine 341-Face-Falte im Original erklärte, warum R4 am tiefsten Messstrahl des Scheinwerferbügels keine Wirkung hatte. Auswahl, Schulteranpassung, Neuvernetzung und Übernahme sind nun zusammen am vollständigen Modell geprüft. Die finale Desktop-Kopie erreicht am ursprünglich tiefsten Strahl die geschätzte Rundung. Eine zusätzliche, zusammenhängende Ersatzfläche auf der Flanke senkte die mittlere Rinne von 0,03422 auf 0,00889 mm. Der größte gemessene Rückstand über den gesamten Ausschnitt beträgt 0,05207 mm. Regulärer 3MF-Export, vollständiger Reimport und Wiederherstellung wurden getrennt verifiziert. Synthetische Gegenproben und der Mobile-Safari-Simulator ergänzen die Desktopmessung. [Realmodell](TrikeValidation.md) · [Tests](RepairValidation.md) · [Claude und Codex](ClaudeReview.md)
+
+## 11.12.2026 · V2.14 Beta R6
+
+Der Nutzer wünschte eine höhere Empfindlichkeit, nachdem die Reparatur am Bügel besser funktionierte. Der Regler im Einfachmodus reicht jetzt von 0 bis 200 %. Der neue Bereich prüft feinere Vertiefungen mit weiteren Schulterprofilen und erhält bereits bestätigte Reparaturen. Eine Gegenprobe mit einem isolierten tiefen Eckpunkt führte zu einer zusätzlichen Prüfung der räumlichen Ausdehnung.
+
+81 automatisierte Tests und der WebGL2-Browsertest bestanden. Am echten Trike stieg die Zahl gefüllter Stellen auf derselben Desktop-Markierung von 14 auf 21, im iPhone-Simulator von 12 auf 20. Beide Browser konnten das reparierte Vierfarbenmodell exportieren, erneut öffnen und das Original aus der Projektsicherung wiederherstellen. [Messwerte und Grenzen](TrikeValidation.md) · [Zwei Leserunden mit Claude](ClaudeReview.md)
