@@ -73,3 +73,9 @@ Im Einfachmodus den Bügel markieren, die **Empfindlichkeit** einstellen und **R
 Ein gemeinsamer Regler von 0 bis 300 % steuert die manuelle und die automatische Reparatur. Beim Zeichnen legt er fest, wie stark sich zwei benachbarte, sichtbar getroffene Flächen gegeneinander neigen dürfen. Bei 100 % gilt der bisherige Winkel, bei 300 % folgt die Markierung auch steileren Flanken innerhalb des Detailstrichs. Beim Reparieren prüft eine höhere Einstellung zusätzlich flachere geschlossene Vertiefungen. Dafür müssen die Referenzbereiche um den Krater genügend übereinstimmen.
 
 „Gesamtes Modell reparieren“ benötigt keine Markierung. Die Taste durchsucht die Objektgruppen in Originalauflösung nach Vertiefungen und sichert übernommene Füllungen zusammen in einem rückgängig machbaren Schritt. „Reparieren“ bearbeitet weiter nur die eigene Markierung.
+
+## Verdeckte Kratertaschen im Gesamtmodell ab Beta R8
+
+Datei öffnen, **Reparatur** öffnen und **Gesamtes Modell reparieren** drücken. Die Standardeinstellung beträgt 100 %. Der Regler bis 300 % lässt zusätzlich schwächere Vertiefungen zur Prüfung zu. Die Kamera kann beliebig stehen. Die Taste durchsucht auch die verdeckten Innenflächen. Sind eine blinde Tasche und die Rundung ihres Randes geometrisch belegt, ersetzt der Viewer die gefaltete Innenwand durch eine an den Rand angeschlossene Oberfläche. Eine gewöhnliche Mulde kann er weiterhin durch das Anheben einzelner Punkte füllen.
+
+Der Abschluss nennt die tatsächlich rekonstruierten Taschen und angehobenen Punkte. Eine zusätzlich gemeldete Prüfgrenze bedeutet, dass für einzelne Kandidaten der Rechenaufwand zu groß war. Bereits bestätigte Reparaturen sind gesichert. **Rückgängig** stellt das Modell vor diesem Durchlauf wieder her. Mehrdeutige Öffnungen können sichtbar bleiben. [Beispiel am Trike](TrikeValidation.md)

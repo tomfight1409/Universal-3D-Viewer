@@ -36,20 +36,21 @@ function dropWorker(){
 function request(type,payload,transfer=[]){
   if(!worker||pending)throw Error('Reparaturworker nicht bereit.');
   return new Promise((resolve,reject)=>{
-    const id=++serial;pending={id,resolve,reject};
+    const id=++serial;pending={id,type,resolve,reject};
     try{worker.postMessage({id,type,...payload},transfer);}catch(e){pending=null;reject(e);}
   });
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r7');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r8');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
     if(worker!==w||!pending||pending.id!==data.id)return;
     if(data.progress!==undefined){
       if(activeJob?.wholeModel){
-        status(activeJob.stage+' · '+Math.round(Math.max(0,Math.min(1,data.progress))*100)+' %','working');return;
+        const detail=data.stage&&['scanModel','autoModel'].includes(pending.type)?activeJob.part+' · '+data.stage:activeJob.stage;
+        status(detail+' · '+Math.round(Math.max(0,Math.min(1,data.progress))*100)+' %','working');return;
       }
       const stage=simple()?(activeJob?.simpleRepair?'Vertiefungen prüfen':'Markierung vorbereiten'):data.stage;
       status(stage+' · '+Math.round(data.progress*100)+' %','working');return;
@@ -367,6 +368,10 @@ function sweptBoxes(g,faces,fit){
     for(const i of add.get(f)||[])for(let k=0;k<9;k+=3)point(fit.patch.positions,i+k);
     boxes.push(...b);
   }
+  // Some folded floor faces have no child of their own. Protect the entire
+  // old-to-new pocket volume against other object groups, including an
+  // isolated strut that would lie between the floor and the cap.
+  if(fit.pocketBounds)for(const value of fit.pocketBounds)boxes.push(value);
   return Float32Array.from(boxes);
 }
 function envelope(boxes){
@@ -424,13 +429,14 @@ async function buildPlan(token,options){
   marking=false;proposal=null;compared=false;clearDisplay();
   const rows=new Map(),descriptions=[],regions=[],groupBounds=new Map();
   let unchangedGroups=0,maxDisplacement=0,roundPatches=0,usedDefaultSensitivity=false;
-  const scanReport={groups:0,faces:0,limited:0,blocked:0,moved:0};
+  const scanReport={groups:0,faces:0,limited:0,blocked:0,moved:0,pockets:0};
   const unchangedReasons=new Set();
   const work=token.wholeModel?host.groups.map(g=>[g,null]):selection;
   for(const [g,marked] of work){
     let faces=marked,fit;
     if(token.wholeModel){
       const part='Objekt '+count(scanReport.groups+1)+' von '+count(host.groups.length);
+      token.part=part;
       token.stage=part+' · Netz vorbereiten';status(token.stage,'working');
       await groupWorker(g,token);check(token);
       groupBounds.set(g,workerBounds);
@@ -460,7 +466,7 @@ async function buildPlan(token,options){
       const boxes=sweptBoxes(g,faces,fit);regions.push({g,boxes,bounds:envelope(boxes),fit,faces});
       if(token.wholeModel)continue;
     }
-    if(token.wholeModel)scanReport.moved+=fit.vertices.length;
+    if(token.wholeModel){scanReport.moved+=fit.vertices.length;scanReport.pockets+=fit.stats.pocketPatches;}
     for(const [c,row] of SurfaceRows214.materialize(g,faces,fit))rows.set(c,row);
     if(fit.stats?.usedDefaultSensitivity)usedDefaultSensitivity=true;
     const shift=fit.stats?.maxDisplacement||0;
@@ -482,6 +488,7 @@ async function buildPlan(token,options){
       const {g,faces,fit}=region;
       for(const [c,row] of SurfaceRows214.materialize(g,faces,fit))rows.set(c,row);
       scanReport.moved+=fit.vertices.length;
+      scanReport.pockets+=fit.stats.pocketPatches;
     }
   }
   if(!rows.size&&!token.wholeModel){
@@ -533,7 +540,10 @@ el('EasyAll').onclick=()=>run(async token=>{
     status(summary+' Keine sichere Änderung gefunden.'+limit,'ready');return;
   }
   await commitPlan(token,plan);
-  status(summary+' '+count(scan.moved)+' Punkte angehoben und gesichert.'+limit+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
+  const changes=[];
+  if(scan.moved)changes.push(count(scan.moved)+(scan.moved===1?' Punkt angehoben':' Punkte angehoben'));
+  if(scan.pockets)changes.push(count(scan.pockets)+(scan.pockets===1?' Kratertasche rekonstruiert':' Kratertaschen rekonstruiert'));
+  status(summary+' '+changes.join(', ')+' und gesichert.'+limit+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
 },'all');
 el('EasyRepair').onclick=()=>run(async token=>{
   const options=simpleOptions();
