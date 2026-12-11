@@ -263,3 +263,9 @@ Die ursprüngliche Vorschau an einer vergleichbaren Auswahl am Scheinwerferbüge
 ## 11.12.2026 · Beta R3 · Markieren und Reparieren
 
 Nutzerrückmeldung zur Verwechslung der Auswahl- und Lochrandwerkzeuge aufgenommen. Der einfache Ablauf bietet direktes Markieren, einen Empfindlichkeitsregler und die gesicherte Reparatur. Im Expertenmodus bleiben die getrennten Vorschau- und Übernahmeschritte verfügbar. Die Empfindlichkeit filtert ganze Vertiefungen anhand ihrer Tiefe, Fläche und Messunsicherheit. 100 % ergibt die bisherige Füllgeometrie. Synthetische Gegenproben, Wiederholung nach einem Sicherungsfehler, Moduswechsel mit vorhandener Markierung und Vollmodelltests in Chrome und im iPhone-Simulator durchgeführt. [Tests](RepairValidation.md) · [Realmodell](TrikeValidation.md)
+
+## 11.12.2026 · R4 · Breite Markierung im Einfachmodus
+
+Der Nutzer meldete im veröffentlichten R3 eine abgelehnte Füllung bei voller Empfindlichkeit. Zwei am Foto orientierte Strichpaare am unverkleinerten Vierfarben-Trike erzeugten dieselbe Ablehnung. R4 korrigiert die Auswahl auf gekrümmten Flächen, prüft Kraterschultern auf dem Originalnetz und unterscheidet die Gründe für eine Nulländerung. Der Winkel- und Kollisionscheck läuft auf dem kombinierten Ergebnis. Vorher- und Nachherstand werden vor dem Wechsel der Geometrie vollständig gespeichert.
+
+59 automatisierte Tests bestanden. Der Browsertest deckt die einfache Übernahme, Rückgängig, eine ebene Stelle ohne Änderung, Speicherfehler, Expertenvorschau, mobile Bedienung und Service-Worker-Cache ab. Auf zwei fotoähnlichen breiten Markierungen ergab sich ein messbarer Tiefengewinn an mehreren getrennten Stellen. [Trike-Bericht](TrikeValidation.md) · [Claude-Review und Schutz konstruierter Nuten](ClaudeReview.md)

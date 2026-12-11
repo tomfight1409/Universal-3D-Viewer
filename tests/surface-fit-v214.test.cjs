@@ -91,7 +91,7 @@ test('small bump smooths, repair refuses an unsupported isolated triangle',()=>{
  const out=preview(mesh,mesh.roi,{tool:'smooth',strength:1,maxMove:1});
  assert.ok(Math.abs(validate(mesh,out)(7*15+7)[2]-.075)<1e-4);
  const empty=preview(mesh,new Uint32Array([0]),{tool:'fill'});
- assert.equal(empty.vertices.length,0);assert.match(empty.reason,/fixierten Rand.*geschützten Kanten/);
+ assert.equal(empty.vertices.length,0);assert.match(empty.reason,/fixierten Rand.*geschützten Kanten/);assert.equal(empty.reasonCode,'fixed');
 });
 test('full bent tube, healed cross sections follow the curved axis and varying radius',()=>{
  const rows=49,cols=80,R=4;
@@ -257,6 +257,36 @@ test('large one-sided mixed brush selection fills supported craters and fixes it
  const clean=grid(rows,cols,(i,j)=>profile(i,j,false),options);
  const unchanged=preview(clean,clean.roi,{tool:'fill',maxMove:.27});
  assert.equal(unchanged.vertices.length,0,'smooth tube, collar and aperture have no fill deficit');
+ // Continuous manufactured groove with a rounded bottom along the tube.
+ const groove=grid(rows,cols,(i,j)=>{
+  const p=profile(i,j,false),a=2.35*(i-centerI)/(rows-1),t=2*Math.PI*(j-54)/cols;
+  const d=.12*Math.max(0,1-((j-48)/3.3)**2)**2;
+  return [p[0]-d*Math.cos(t)*Math.cos(a),p[1]-d*Math.sin(t),p[2]+d*Math.cos(t)*Math.sin(a)];
+ },options);
+ assert.equal(preview(groove,groove.roi,{tool:'fill',maxMove:.27}).vertices.length,0,'regular channel stays open');
+ // A faceted V-channel and a conical countersink around an actual opening.
+ const hole=(i,j)=>Math.hypot(i+.5-48,j+.5-60)<2.4;
+ const machined=grid(rows,cols,(i,j)=>{
+  const p=profile(i,j,false),a=2.35*(i-centerI)/(rows-1),t=2*Math.PI*(j-54)/cols;
+  const countersink=.38*Math.max(0,1-Math.hypot(i-48,j-60)/6);
+  const d=.16*Math.max(0,1-Math.abs(j-42)/3)+countersink;
+  return [p[0]-d*Math.cos(t)*Math.cos(a),p[1]-d*Math.sin(t),p[2]+d*Math.cos(t)*Math.sin(a)];
+ },{...options,omit:(i,j)=>hole(i,j)||options.omit(i,j)});
+ assert.equal(preview(machined,machined.roi,{tool:'fill',maxMove:.27}).vertices.length,0,'V-channel and conical hole stay open');
+ // Narrow pits can be independently supported by several angular sections
+ // even when very few original vertices are on their floor.
+ const sparsePits=[[24,53],[51,58],[59,44]];
+ const sparse=grid(rows,cols,(i,j)=>{
+  const p=profile(i,j,false),a=2.35*(i-centerI)/(rows-1),t=2*Math.PI*(j-54)/cols;
+  const d=sparsePits.reduce((h,[x,y])=>h+.07*taper(i,j,x,y,1.05),0);
+  return [p[0]-d*Math.cos(t)*Math.cos(a),p[1]-d*Math.sin(t),p[2]+d*Math.cos(t)*Math.sin(a)];
+ },options);
+ const discrete=preview(sparse,sparse.roi,{tool:'fill',maxMove:.27,strength:1});
+ const sparseAfter=validate(sparse,discrete);
+ assert.ok(discrete.stats.profileCharts>=3,JSON.stringify(discrete.stats));
+ for(const [i,j] of sparsePits)assert.ok(distance(sparseAfter(i*cols+j),profile(i,j,false))<.035);
+ for(const v of discrete.vertices)assert.ok(sparsePits.some(([i,j])=>Math.hypot(i-Math.floor(v/cols),j-v%cols)<1.05));
+
 });
 
 test('fill sensitivity selects whole basins by depth relative to their footprint',()=>{
@@ -280,7 +310,7 @@ test('fill sensitivity selects whole basins by depth relative to their footprint
  for(const s of [-1,1.1,NaN])assert.throws(()=>apply(s),/Füllempfindlichkeit/);
  const shallow=grid(n,n,(i,j)=>[j*.4,i*.4,-.035*taper(i,j,21,21,4)],{select:(i,j)=>i>=7&&i<34&&j>=7&&j<34});
  const none=preview(shallow,shallow.roi,{...options,fillSensitivity:0});
- assert.equal(none.vertices.length,0);assert.match(none.reason,/Empfindlichkeit erhöhen/);
+ assert.equal(none.vertices.length,0);assert.match(none.reason,/Empfindlichkeit erhöhen/);assert.equal(none.reasonCode,'sensitivity');
  const closed=Uint32Array.from({length:mesh.xyz.length/3},(_,v)=>v);
  assert.equal(preview(mesh,mesh.roi,{...options,fillSensitivity:1,lockedVertices:closed}).vertices.length,0);
 });

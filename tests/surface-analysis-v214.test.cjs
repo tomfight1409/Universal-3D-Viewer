@@ -37,6 +37,41 @@ test('Connected brushes and lasso do not jump to a nearby disconnected tube or t
   assert.deepEqual([...A.select(g,{seed,radius:5,allowed:two}).faces],[seed,seed+1]);
   assert.throws(()=>A.select(g,{seed:-1,radius:5}));
 });
+test('A visible brush follows changes of local slope across the start normal hemisphere',()=>{
+  const a=tube(32,5),b=tube(32,5),offset=a.idx.length/3;
+  for(let i=1;i<b.xyz.length;i+=3)b.xyz[i]+=2.01;
+  const g=mesh(a.xyz.concat(b.xyz),a.idx.concat(b.idx.map(i=>i+a.xyz.length/3)));
+  const seed=2*(2*32+1),target=2*(2*32+14),allowed=Uint32Array.from({length:g.faces},(_,i)=>i);
+  const brush={seed,allowed,radius:15,sensitivity:.55,mode:'brush'};
+  assert(!A.select(g,brush).faces.includes(target));
+  const view={direction:[0,0,1]},selected=A.select(g,{...brush,surfaceView:view}).faces;
+  assert(selected.includes(target),'same visible side, more than 90° away from starting slope');
+  assert(selected.every(f=>f<offset&&g.normals[3*f+2]>0),'nearby tube and reverse wall excluded');
+  const gap=allowed.filter(f=>Math.floor(f/2)%32!==8);
+  assert(!A.select(g,{...brush,allowed:gap,surfaceView:view}).faces.includes(target),'no bridge across missing raster IDs');
+  const small=A.select(g,{...brush,radius:.35,surfaceView:view}).faces;
+  assert(small.length<selected.length&&!small.includes(target),'physical radius still applies');
+  assert.throws(()=>A.select(g,{...brush,allowed:undefined,surfaceView:view}));
+  assert.throws(()=>A.select(g,{...brush,surfaceView:{direction:[0,0,0]}}));
+});
+test('A raster-hit brush reaches both axial faces within a planar disk regardless of triangle diagonals',()=>{
+  const g=grid(5),allowed=Uint32Array.from({length:g.faces},(_,f)=>f);
+  const brush={seed:0,allowed,radius:2.1,mode:'brush'},view={direction:[0,0,1]};
+  // Faces 4 and 20 have exactly the same shape as the seed, offset by
+  // (0,2,0) and (2,0,0). The centroid walk zigzags along their diagonals.
+  const walked=A.select(g,brush).faces,visible=A.select(g,{...brush,surfaceView:view}).faces;
+  assert(!walked.includes(4)&&!walked.includes(20));
+  assert(visible.includes(4)&&visible.includes(20));
+  assert(!visible.includes(6)&&!visible.includes(30));
+});
+test('A perspective brush tests orientation against the actual eye at each face',()=>{
+  const a=tube(32,5),g=mesh(a.xyz,a.idx),allowed=Uint32Array.from({length:g.faces},(_,i)=>i);
+  const seed=2*(2*32+7),target=2*(2*32+2),base={seed,allowed,radius:15,mode:'brush'};
+  assert(A.select(g,{...base,surfaceView:{direction:[0,0,1]}}).faces.includes(target));
+  const near=A.select(g,{...base,surfaceView:{eye:[2,0,1.08]}}).faces;
+  assert(near.includes(seed)&&!near.includes(target));
+  assert.throws(()=>A.select(g,{...base,surfaceView:{direction:[0,0,1],eye:[0,0,5]}}));
+});
 test('Zones preserve the outside one-ring, split an interior transition and contain only confirmed faces',()=>{
   const g=grid(15),roi=A.select(g,{seed:226,radius:6}).faces;
   const {inner,transition,fixed}=A.zones(g,roi);

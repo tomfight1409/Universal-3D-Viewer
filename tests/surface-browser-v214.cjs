@@ -197,7 +197,25 @@ async function main(){
       await wait("!$('surfaceEasyRepair').disabled && $('surfaceEasyUndo').hidden && $('surfaceStatus').textContent.includes('Bereich markiert')");
       await tapButton('surfaceEasyRepair');
       await wait("!$('surfaceEasyUndo').disabled && !$('surfaceEasyUndo').hidden && $('surfaceStatus').textContent.includes('aufgefüllt')");
-      return {selected:n,rejection,preview,simpleResult};
+      const savedCount=()=>ev("ProjectBackup2135.list().then(items=>items.length)");
+      const saved=await savedCount();
+      await tapButton('surfaceSelect');
+      await wait("$('surfaceSelect').getAttribute('aria-pressed')==='true' && !$('surfaceSelect').disabled");
+      const flatPoint=await ev(`(()=>{dirty=true;render();const m=lastMVP,b=canvas.getBoundingClientRect();
+        const p=[6,6,0].map((v,i)=>(v-center[i])/radius);
+        const row=j=>m[j]*p[0]+m[4+j]*p[1]+m[8+j]*p[2]+m[12+j];
+        return {x:b.left+(1+row(0)/row(3))*b.width/2,y:b.top+(1-row(1)/row(3))*b.height/2};
+      })()`);
+      await tap(flatPoint);
+      await wait("!$('surfaceEasyRepair').disabled && $('surfaceStatus').textContent.includes('Bereich markiert')");
+      const flatMark=await ev("$('surfaceCount').textContent");
+      await tapButton('surfaceEasyRepair');
+      await wait("$('surfaceStatus').textContent.includes('Das Modell ist unverändert.') && !$('surfaceEasyRepair').disabled");
+      const flatResult=await ev("$('surfaceStatus').textContent");
+      assert(!flatResult.includes('mehr Fläche'));
+      assert.equal(await ev("$('surfaceCount').textContent"),flatMark);
+      assert.equal(await savedCount(),saved);
+      return {selected:n,rejection,preview,simpleResult,flatResult};
     }
     if(process.env.SURFACE_FEEDBACK_ONLY==='1'){
       const mobile=await mobilePreviewFeedback();assert.deepEqual(errors,[]);

@@ -139,3 +139,9 @@ Zweig `fix/v214-repair-preview-feedback`. Die iPhone-Bilder zeigten eine erfolgr
 ## V2.14 Beta R3 · Einfacher Reparaturablauf
 
 `fix/v214-krater-antippen` bündelt Pinsel und gesicherte Füllübernahme im Einfachmodus. Markieren, bei Bedarf Empfindlichkeit anpassen, Reparieren. Der Expertenmodus enthält weiterhin Auswahltypen, Spezialwerkzeuge, globale Reparatur und Vorher-Nachher-Vorschau. Die einfache und die bestätigte Expertenübernahme verwenden dieselbe Sicherungstransaktion. Die vierfarbige Referenzdatei wurde mit einem einzelnen Klick am roten Schaft geprüft. [Trike-Bericht](Docs/TrikeValidation.md) · [Prüfprotokoll](Docs/RepairValidation.md)
+
+## V2.14 Beta R4 · Breiter Reparaturstrich am Scheinwerferbügel
+
+Auf dem Zweig `fix/v214-breite-markierungen` wurde die R3-Meldung des Nutzers an zwei breiten Markierungen am vierfarbigen Trike reproduziert. Der Einfachpinsel verfolgt die tatsächlich sichtbare Seite auch über eine gekrümmte Oberfläche. Der Füllpinsel wertet mehrere lokale Kraterprofile mit unabhängigen Kontrollflächen aus und schützt durchgehende Nutkanten. Die Bedienung bleibt bei **Markieren → Reparieren** und einem Regler. Nach dem Speichern zeigt das Werkzeug den größten tatsächlich ausgeführten Hub an.
+
+Die nachgezogenen Desktop-Striche bewegten unter R3 keinen Punkt, unter R4 52 bzw. 54 Punkte. Drei getrennte Vertiefungen wurden messbar flacher. Die tiefste Stelle im fixierten Rand blieb erhalten. 59 automatisierte Tests sowie die Browserprüfung mit realer Sicherung und Rückkehr bestanden. Die exakten Nutzer-Face-IDs und der Versuch auf dem physischen Nutzertelefon stehen aus. Private Quelldatei, nachgezogene Masken, lokale Modellkopie und Vergleichsbilder liegen auf der Projekt-SSD unter `.private-v214/breite-markierung/`. [Geometrische Messwerte](Docs/TrikeValidation.md) · [Unabhängiger Review](Docs/ClaudeReview.md)
