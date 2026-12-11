@@ -179,3 +179,11 @@ Bei weiteren Änderungen denselben markierungsfreien Browserdurchlauf, die feste
 Entwicklungszweig `feat/v214-rinne-und-werkzeugstaerken`. Der Gesamtmodell-Knopf verfolgt jetzt die eingedrückte Flanke einer bereits bestätigten Tasche. Glätten, Auffüllen, Abtragen und Rekonstruktion haben getrennte Stärken für markierte Stellen und die Gesamtmodellreparatur. Im Einfachmodus sind Auffüllen und Rekonstruktion zunächst auf 100 %, Glätten und Abtragen auf Aus gestellt.
 
 Der Knopf reduziert den Abstand zur unabhängig geschätzten Rundung am festen mittleren Messstrahl des vierfarbigen Trikes von 0,03422 auf 0,00728 mm. Am gegenüberliegenden Rest beträgt der größte gemessene Abstand weiter 0,03608 mm. Ein weiterer Punktversuch mit nur 0,00034 mm Gewinn blieb außerhalb der Beta. Bei Folgearbeiten die 157 festen Messstrahlen, den Durchgang an drei Querschnitten, beide Farbströme und jede Nahtkante erneut prüfen. Original und vollständige Exporte befinden sich nur lokal. [Abnahme und Bildvergleich](Docs/TrikeValidation.md) · [Codeprüfung](Docs/ClaudeReview.md)
+
+## V2.14 Beta R10 · Gegenflanke und Durchgang
+
+Zweig `feat/v214-zweite-rinnenflanke`. **Gesamtes Modell reparieren** durchsucht alle Objektgruppen anhand ihrer Originalgeometrie. Jeder automatisch gefundene Taschenbereich kann eine separate Prüfung benachbarter Flanken auslösen. Der markierte Modus bleibt über **Reparieren** erreichbar.
+
+Am vierfarbigen Trike sank die Tiefe bei leerer Auswahl und Standardeinstellungen am festen zweiten Messstrahl von 0,03608 auf 0,00476 mm. Die zuerst reparierte Flanke blieb an ihrer Messstelle bei 0,00728 mm. Am benachbarten Durchgang blieben beide Wandpositionen über 39.444 geprüfte Luftintervalle gleich. Im größeren Bildfeld der Rinne sind noch kleinere Vertiefungen vorhanden. Der maximale Rest an den 157 festen Proben beträgt 0,02427 mm. Die rekonstruierte Rundung ist eine Schätzung aus der gesunden Umgebung.
+
+Private Exporte, Bildvergleich, Schnitte und das einseitige Prüfblatt liegen unter `.private-v214/r10-abnahme/`. Für Folgetests beide Rinnenstrahlen und beide Begrenzungsflächen des durchlaufenden Kanals erneut gegen das Original und R9 prüfen. [Realmodellabnahme](Docs/TrikeValidation.md) · [Codeprüfung](Docs/ClaudeReview.md)

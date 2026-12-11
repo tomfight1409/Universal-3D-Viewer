@@ -736,7 +736,7 @@ function resolvedFloor(g,v,chart,models,h,noise){
 function closedNeighborhood(g,chart){
  return chart.faces.every(f=>g.neighbors[3*f]>=0&&g.neighbors[3*f+1]>=0&&g.neighbors[3*f+2]>=0);
 }
-function sectorLift(g,v,pitch,ctx,radiusInEdges,minimum){
+function sectorLift(g,v,pitch,ctx,radiusInEdges,minimum,witness){
  const radius=pitch*radiusInEdges,chart=chartAt(g,v,radius,ctx);
  if(!chart||!closedNeighborhood(g,chart))return null;
  const fan=g.inc.subarray(g.offsets[v],g.offsets[v+1]);
@@ -748,7 +748,7 @@ function sectorLift(g,v,pitch,ctx,radiusInEdges,minimum){
   const p=mul(ids(g,f).map(chart.p2).reduce(add,[0,0,0]),1/3);
   const [x,y,z]=p,r=Math.hypot(x,y);if(r<.43||r>1.17||Math.abs(z)>.75)continue;
   const sector=Math.floor((Math.atan2(y,x)+Math.PI)*8/Math.PI)%16;
-  samples.push({p,n,sector,w:Math.min(.10,g.areas[f]/(radius*radius))*alignment});
+  samples.push({p,n,sector,f,w:Math.min(.10,g.areas[f]/(radius*radius))*alignment});
  }
  const models=[],errors=[];
  for(let parity=0;parity<2;parity++){
@@ -776,6 +776,7 @@ function sectorLift(g,v,pitch,ctx,radiusInEdges,minimum){
  if(h<=2*sigma||h<=minimum||h>.4||h*radius>ctx.maxMove)return null;
  const c=models[0].map((x,i)=>(x+models[1][i])*.5);
  if(!resolvedFloor(g,v,chart,models,h,sigma)||!stableShoulders(samples,c,sigma)||conicalTip(chart))return null;
+ if(witness)Object.assign(witness,{chart,samples,ref:{c,models,error:sigma,at:(x,y)=>dot(c,basis(x,y))},signal:h});
  const target=add(ctx.point(v),mul(chart.n,(h-sigma)*radius)).map(Math.fround);
  return len(sub(target,ctx.point(v)))<=ctx.maxMove?target:null;
 }
@@ -897,10 +898,10 @@ function packPatches(used,result,max,depth){
 }
 // Whole-model discovery supplies one connected disk and its collar at a time.
 // A rejected disk must never trigger the manual brush's broader seed search.
-function automaticContext(g,faces,opt){
+function automaticContext(g,faces,opt,edgeCache){
  const ctx=context(g,faces,opt);if(!ctx)return null;
  ctx.automatic=true;
- const cache=new Map();
+ const cache=edgeCache||new Map();
  for(const v of ctx.hits.keys()){
   if(!ctx.fixed.has(v)&&!ctx.locked.has(v)&&persistentEdge(g,v,ctx.point,cache))ctx.locked.add(v);
  }
@@ -1065,5 +1066,7 @@ function rebuild(g,faces,opt={}){
  if(packed&&boost)packed.stats.baselineRoundPatches=baselineRoundPatches;
  return packed;
 }
-const api={rebuild,rebuildPockets,rebuildPocketAndGroove};root.SurfaceRound214=api;if(typeof module==='object')module.exports=api;
+// Only the independently fitted flank chart needs these reconstruction primitives.
+const flankGeometry={automaticContext,sectorLift,boundaryDisk,triangulate,valid,checkedAutomaticPatch,patchContinuity};
+const api={rebuild,rebuildPockets,rebuildPocketAndGroove,flankGeometry};root.SurfaceRound214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

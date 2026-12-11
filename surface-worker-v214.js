@@ -1,6 +1,6 @@
 /* A worker owns one revision of one group. Cancel by terminating it. */
 'use strict';
-importScripts('./surface-spatial-v214.js?v=214r9','./surface-footprint-v214.js?v=214r9','./surface-analysis-v214.js?v=214r9');
+importScripts('./surface-spatial-v214.js?v=214r10','./surface-footprint-v214.js?v=214r10','./surface-analysis-v214.js?v=214r10');
 let mesh=null,scan=null,scanId=0;
 self.onmessage=async({data:m})=>{
   const id=m.id,progress=(progress,stage)=>self.postMessage({id,progress,stage});
@@ -24,20 +24,23 @@ self.onmessage=async({data:m})=>{
       switch(m.type){
         case 'scanModel':{
           scan=null;
-          if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r9');
-          if(!self.SurfaceNeck214)importScripts('./surface-neck-v214.js?v=214r9');
-          if(!self.SurfacePockets214)importScripts('./surface-pockets-v214.js?v=214r9');
-          if(!self.SurfaceTools214)importScripts('./surface-tools-v214.js?v=214r9');
-          if(!self.SurfaceGroove214)importScripts('./surface-groove-v214.js?v=214r9');
-          if(!self.SurfaceAuto214)importScripts('./surface-auto-v214.js?v=214r9');
+          if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r10');
+          if(!self.SurfaceNeck214)importScripts('./surface-neck-v214.js?v=214r10');
+          if(!self.SurfacePockets214)importScripts('./surface-pockets-v214.js?v=214r10');
+          if(!self.SurfaceTools214)importScripts('./surface-tools-v214.js?v=214r10');
+          if(!self.SurfaceGroove214)importScripts('./surface-groove-v214.js?v=214r10');
+          if((m.options?.toolStrengths?.reconstruct??1)>0){
+            if(!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js?v=214r10');
+            if(!self.SurfaceRound214)importScripts('./surface-round-v214.js?v=214r10');
+            if(!self.SurfaceFlank214)importScripts('./surface-flank-v214.js?v=214r10');
+          }
+          if(!self.SurfaceAuto214)importScripts('./surface-auto-v214.js?v=214r10');
           scan=SurfaceAuto214.scan(mesh,m.options,progress);
           result={id:++scanId,faces:scan.faces,stats:scan.stats};break;
         }
         case 'autoModel':{
           if(!scan||m.scanId!==scanId)throw Error('Die Modellsuche ist nicht mehr aktuell.');
           const current=scan;scan=null;
-          if(current.pockets.length&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js?v=214r9');
-          if(current.pockets.length&&!self.SurfaceRound214)importScripts('./surface-round-v214.js?v=214r9');
           result=SurfaceAuto214.repair(mesh,current,m.options,progress);break;
         }
         case 'analyze':result=SurfaceAnalysis214.analyze(mesh,m.faces,m.options,progress);break;
@@ -64,23 +67,23 @@ self.onmessage=async({data:m})=>{
           // Expert previews continue to use their selected tool and percentage.
           let levels;
           if(m.options?.toolStrengths){
-            if(!self.SurfaceTools214)importScripts('./surface-tools-v214.js?v=214r9');
+            if(!self.SurfaceTools214)importScripts('./surface-tools-v214.js?v=214r10');
             levels=SurfaceTools214.profile(m.options);
           }
           const fill=levels?.fill??1,reconstruct=levels?.reconstruct??1;
           const pointOptions=levels?{...m.options,strength:m.options.strength*fill}:m.options;
-          if((m.options?.restoreRounding||['reconstruct','tube','tube-band','hole'].includes(m.options?.tool))&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js?v=214r9');
+          if((m.options?.restoreRounding||['reconstruct','tube','tube-band','hole'].includes(m.options?.tool))&&!self.SurfaceRemesh214)importScripts('./surface-remesh-v214.js?v=214r10');
           progress(.1,'Solloberfläche anpassen');
           if(m.options?.tool==='tube-band'){
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r9');
-            if(!self.SurfaceTubeBand214)importScripts('./surface-tube-band-v214.js?v=214r9');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r10');
+            if(!self.SurfaceTubeBand214)importScripts('./surface-tube-band-v214.js?v=214r10');
             result=SurfaceTubeBand214.rebuild(mesh,m.faces,m.options);
           }else if(m.options?.tool==='hole'){
             result=SurfaceRemesh214.hole(mesh,m.faces,m.options);
           }else{
-            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r9');
+            if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r10');
             if(m.options?.tool==='fill'&&m.options.restoreRounding&&reconstruct){
-              if(!self.SurfaceRound214)importScripts('./surface-round-v214.js?v=214r9');
+              if(!self.SurfaceRound214)importScripts('./surface-round-v214.js?v=214r10');
               progress(.16,'Rundung an der gesunden Umgebung messen');
               checkingFineGeometry=m.options.fillSensitivity>1&&m.options.fillSensitivity<=3;
               const roundOptions={...m.options,maxMove:m.options.maxMove*reconstruct,strength:1,skipSupplemental:fill<1};
@@ -100,9 +103,9 @@ self.onmessage=async({data:m})=>{
             if(!result&&levels&&!fill)result={vertices:new Uint32Array(),positions:new Float32Array(),shape:'Markierte Oberfläche',reason:'Keine geeignete Stelle.',stats:{maxDisplacement:0}};
             if(!result)result=SurfaceFit214.preview(mesh,m.faces,pointOptions,(fraction,stage)=>progress(.2+.5*fraction,stage));
             const expertFeature=!levels&&['smooth','remove'].includes(m.options.tool)&&m.options.strength>0;
-            if(expertFeature&&!self.SurfaceTools214)importScripts('./surface-tools-v214.js?v=214r9');
+            if(expertFeature&&!self.SurfaceTools214)importScripts('./surface-tools-v214.js?v=214r10');
             if(expertFeature||levels&&(levels.smooth||levels.remove)){
-              if(!self.SurfaceAuto214)importScripts('./surface-auto-v214.js?v=214r9');
+              if(!self.SurfaceAuto214)importScripts('./surface-auto-v214.js?v=214r10');
               const featureOptions=expertFeature?{...m.options,toolStrengths:{[m.options.tool]:m.options.strength}}:m.options;
               result=SurfaceAuto214.markedFeatures(mesh,m.faces,featureOptions,result,(fraction,stage)=>progress(.75+.25*fraction,stage));
             }

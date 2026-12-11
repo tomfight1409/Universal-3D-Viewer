@@ -141,3 +141,7 @@ Die markierungsfreie Erkennung gefalteter, blinder Taschen ist in R8 am Original
 ## Nach Beta R9
 
 Für die gegenüberliegende Rinnenflanke fehlt eine unabhängig bestätigte Ersatzfläche. Einen breiteren Neuaufbau an beiden Schultern und festen Querschnitten prüfen. Die bestehende Referenz misst an 157 vorab festgelegten Strahlen. Besonders den seitlichen Rest, unveränderte Durchgänge und zuvor erreichte Rundungen mitbewerten. [Realmodellabnahme](TrikeValidation.md)
+
+## Nach Beta R10
+
+Die zweite Bügelflanke ist mit einer eigenständigen Schulteranpassung im Gesamtmodellpfad erfasst. Offen bleiben unklare Sollformen, sehr eng benachbarte Änderungen ohne beweisbare Trennung und die Abdeckung bei ausgeschöpftem Prüfbudget. Die 157 festen Rinnenstrahlen und die räumlich klassifizierten Luftintervalle im Nebenkanal bilden den Vergleichsstand für weitere Verfahren. [R10-Prüfung](TrikeValidation.md)

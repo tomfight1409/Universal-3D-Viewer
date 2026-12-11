@@ -9,3 +9,5 @@ Claude Code wird für begrenzte, lesende Reviews eingesetzt. Nach zwei Review-Ru
 Für den R5-Review die geometrische Zugehörigkeit von verdeckten Faces, die unabhängig gestützte Schulterhöhe und die Erhaltung von Durchgängen separat am tatsächlich quantisierten Ersatznetz prüfen. [Review-Ergebnisse](Docs/ClaudeReview.md) · [Trike-Vergleich](Docs/TrikeValidation.md)
 
 Bei Änderungen an kombinierten R9-Werkzeugen besonders den Vorrang bereits geprüfter Reparaturen und die Wandabstände zwischen separaten Objektgruppen beachten. [R9-Review](Docs/ClaudeReview.md)
+
+Bei der R10-Flankenprüfung sind die stationären Schulter- und Rückwandbelege Teil der kombinierten Reparatur. Bei benachbarten Vorschlägen deren gegenseitigen Zugriff auf diese Belege prüfen. [Review](Docs/ClaudeReview.md)

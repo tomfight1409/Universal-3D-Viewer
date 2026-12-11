@@ -172,7 +172,7 @@ function lowerThanShoulder(g,faces,p,mask,view,bounds,minDepth=.018){
 // A disk alone also describes an intentional blind bore or the far side of a
 // tube. For a self-occluding pocket require distributed sharp folds, an
 // irregular rim, and actual connected rear wall behind the pocket.
-function supportedPocket(g,faces,p,view,bounds,budget){
+function supportedPocket(g,faces,p,view,bounds,budget,supportFaces){
   if(faces.length<16||p.rim.size<8||p.rough<.20||p.folded<.06)return false;
   const {span,o}=bounds;
   if(!span)return false;
@@ -184,9 +184,9 @@ function supportedPocket(g,faces,p,view,bounds,budget){
   for(const c of r){const v=[0,1,2].map(k=>c[k]-a[k]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);
     if(l>largest){largest=l;rimPlane=n.map(x=>x/l);}}
   if(!rimPlane||r.every(x=>Math.abs(dot([x[0]-a[0],x[1]-a[1],x[2]-a[2]],rimPlane))<span*.035))return false;
-  return rearWall(g,faces,p,view,bounds,budget,6);
+  return rearWall(g,faces,p,view,bounds,budget,6,supportFaces);
 }
-function rearWall(g,faces,p,view,bounds,budget,reach){
+function rearWall(g,faces,p,view,bounds,budget,reach,supportFaces){
   const {span,o}=bounds,hits=new Set();
   for(const f of faces){
     const c=center(g,f),d=direction(view,c).map(x=>-x),end=c.map((x,k)=>x+d[k]*span*reach);
@@ -206,10 +206,15 @@ function rearWall(g,faces,p,view,bounds,budget,reach){
     for(const [h,t] of crossings)if(t<=far)hits.add(h);
     hits.add(farFace);
   }
+  const witnesses=supportFaces?Array.from(hits):null;
   const queue=[...p.border],visited=new Set(queue);
   for(let i=0;i<queue.length;i++){
     if(--budget.walk<0)return false;
-    const f=queue[i];hits.delete(f);if(!hits.size)return true;
+    const f=queue[i];hits.delete(f);
+    if(!hits.size){
+      if(witnesses)for(const h of witnesses)supportFaces.add(h);
+      return true;
+    }
     for(const n of g.neighbors.subarray(3*f,3*f+3)){
       if(n<0||p.ids.has(n)||visited.has(n))continue;
       visited.add(n);const c=center(g,n);
@@ -263,5 +268,13 @@ function verifyBlindDisk(g,faces,allowed,normal,budget,minDepth=.018){
   const bounds=localBounds(g,p.vertices),view={direction:normal};
   return lowerThanShoulder(g,faces,p,mask,view,bounds,minDepth)&&supportedPocket(g,faces,p,view,bounds,budget);
 }
-const api={complete,verifyBlindDisk};root.SurfaceFootprint214=api;if(typeof module==='object')module.exports=api;
+// Curved shoulders can already be signed and cross-validated in a local
+// quadratic chart. Reuse the full manifold, irregular-fold and rear-wall
+// tests for that chart without imposing a second, planar height reference.
+function verifySupportedDisk(g,faces,allowed,normal,budget,supportFaces){
+  const mask=new Set(allowed);for(const f of faces)mask.delete(f);
+  const pocket=disk(g,faces,mask);if(!pocket)return false;
+  return supportedPocket(g,faces,pocket,{direction:normal},localBounds(g,pocket.vertices),budget,supportFaces);
+}
+const api={complete,verifyBlindDisk,verifySupportedDisk};root.SurfaceFootprint214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);
