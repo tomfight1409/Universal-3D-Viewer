@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const Fit=root.SurfaceFit214||(typeof require==='function'&&require('./surface-fit-v214.js'));
+const Tools=root.SurfaceTools214||(typeof require==='function'&&require('./surface-tools-v214.js'));
 const axes=12, tileEdge=16, pointLimit=12000;
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -18,7 +19,7 @@ function settings(options){
 }
 // Each fan is visited at its original resolution. Area-weighted normals
 // distinguish convex details from local inward curvature without a color cue.
-function screen(g,sensitivity,progress){
+function screen(g,sensitivity,progress,collector){
  const score=new Float32Array(g.vertices),pitch=new Float32Array(g.vertices),p=g.xyz;
  const threshold=.085*Math.exp(-.96*sensitivity)+.0045;
  for(let v=0;v<g.vertices;v++){
@@ -38,6 +39,7 @@ function screen(g,sensitivity,progress){
   }
   if(!closed||short<.055*long||!perimeter)continue;
   const s=(dx*nx+dy*ny+dz*nz)/(perimeter*Math.sqrt(nx*nx+ny*ny+nz*nz));
+  if(collector)collector.consider(v,s,perimeter/degree);
   if(s>threshold){score[v]=s;pitch[v]=perimeter/degree;}
  }
  // Round-robin spatial buckets prevent a high-detail object or early face
@@ -274,8 +276,8 @@ function affected(g,moves){
  const faces=new Set();for(const v of moves.keys())for(let j=g.offsets[v];j<g.offsets[v+1];j++)faces.add(g.inc[j]);
  return Uint32Array.from(faces).sort();
 }
-function scanPoints(g,options,progress){
- const opt=settings(options),{order,pitch,candidates}=screen(g,opt.sensitivity,progress),moves=new Map(),mark=new Uint32Array(g.faces);
+function scanPoints(g,options,progress,collector){
+ const opt=settings(options),{order,pitch,candidates}=screen(g,opt.sensitivity,progress,collector),moves=new Map(),mark=new Uint32Array(g.faces);
  let stamp=0,examined=0,sites=0,skippedRegions=0;const filled=new Set();
  const scales=opt.sensitivity>2?[4.4,6.3,3.2,8.3,5.25]:[4.4,6.3,3.2];
  for(const seed of order){
@@ -314,21 +316,51 @@ function scanPoints(g,options,progress){
  return {faces,moves,stats,options:opt};
 }
 function scan(g,options,progress=()=>{}){
- const result=scanPoints(g,options,(p,stage)=>progress(.70*p,stage));
- const finder=root.SurfacePockets214||(typeof require==='function'&&require('./surface-pockets-v214.js'));
- const found=finder.find(g,options,(p,stage)=>progress(.70+.30*p,stage));
- // Keep entire local disks and their evidence together. A partially examined
- // collar must never be treated as permission to edit a smaller disk.
- const pockets=[];let sourceCount=0;
+ const strengths=Tools.profile(options),opt=settings(options);
+ const collector=strengths.fill?Tools.collector(g,options):null;
+ const result=strengths.fill?scanPoints(g,options,(p,stage)=>progress(.55*p,stage),collector):
+  {moves:new Map(),options:opt,stats:{totalFaces:g.faces,scannedFaces:g.faces,limited:false}};
+ result.strengths=strengths;
+ if(strengths.fill>0&&strengths.fill<1){
+  for(const [v,goal] of result.moves){
+   const origin=point(g,v),q=origin.map((x,k)=>Math.fround(x+strengths.fill*(goal[k]-x)));
+   if(q.every((x,k)=>x===origin[k]))result.moves.delete(v);else result.moves.set(v,q);
+  }
+ }
+ if(strengths.smooth||strengths.remove){
+  const report=(p,stage)=>progress(.55+.15*p,stage);
+  const detected=collector?collector.finish(report):Tools.features(g,options,report);
+  result.tools=new Map();
+  for(const [v,q] of detected.moves)if(!result.moves.has(v)){
+   result.moves.set(v,q);result.tools.set(v,detected.tools.get(v));
+  }
+  result.stats.featureSearch=detected.stats;
+  result.stats.limited||=!!detected.stats.limited;
+ }
+ let found={pockets:[],stats:{limited:false}},groove;
+ if(strengths.reconstruct){
+  const finder=root.SurfacePockets214||(typeof require==='function'&&require('./surface-pockets-v214.js'));
+  groove=root.SurfaceGroove214||(typeof require==='function'&&require('./surface-groove-v214.js'));
+  found=finder.find(g,options,(p,stage)=>progress(.70+.30*p,stage));
+ }
+ // Reserve the original pocket evidence before spending the remaining budget
+ // on wider collars. A new search may not evict an otherwise eligible R8 disk.
+ const pockets=[];let sourceCount=0,limitedCollars=0;
  for(const p of found.pockets){
   if(pockets.length>=256||sourceCount+p.region.length>120000)break;
   pockets.push(p);sourceCount+=p.region.length;
  }
- if(pockets.length){
-  const faces=new Set(result.faces);
-  for(const p of pockets)for(const f of p.region)faces.add(f);
-  result.faces=Uint32Array.from(faces).sort();
+ for(const p of pockets){
+  const region=groove.region(g,p);
+  if(!region?.length||region.length<=p.region.length)continue;
+  const extra=region.length-p.region.length;
+  if(sourceCount+extra>120000){limitedCollars++;continue;}
+  sourceCount+=extra;p.baseRegion=p.region;p.region=region;
  }
+ const faces=new Set(affected(g,result.moves));
+ for(const pocket of pockets)for(const f of pocket.region)faces.add(f);
+ result.faces=Uint32Array.from(faces).sort();
+ result.stats.limited||=limitedCollars>0;
  result.pockets=pockets;
  result.stats.pocketSearch=found.stats;
  result.stats.pocketFitCandidates=pockets.length;
@@ -354,7 +386,7 @@ function pocketBounds(g,patch){
  return b;
 }
 function repairPockets(g,scan,options,pos,locked,progress){
- const boxes=[],patches=[];let sourceCount=0,childCount=0,maxDisplacement=0,rejected=0,limited=0;
+ const boxes=[],patches=[],upgrades=[];let sourceCount=0,childCount=0,maxDisplacement=0,rejected=0,limited=0,grooves=0;
  const pending=scan.pockets||[];
  for(const [index,pocket] of pending.entries()){
   progress(index/pending.length,'Kratertasche '+(index+1)+' von '+pending.length+' an ihrer Umgebung prüfen');
@@ -368,16 +400,28 @@ function repairPockets(g,scan,options,pos,locked,progress){
   const round=root.SurfaceRound214||(typeof require==='function'&&require('./surface-round-v214.js'));
   let fit;
   try{
-   fit=round.rebuildPockets(g,faces,{...options,strength:1,current,original,lockedVertices:Uint32Array.from(localLocks),pockets:[pocket]});
+   const rebuild=pocket.baseRegion?round.rebuildPocketAndGroove:round.rebuildPockets;
+   fit=rebuild(g,faces,{...options,maxMove:(options.maxMove??1)*(scan.strengths?.reconstruct??1),strength:1,current,original,lockedVertices:Uint32Array.from(localLocks),pockets:[pocket]});
   }catch(e){
    if(!e.pocketValidation)throw e;
    if(/Prüflimit|Prüfbudget/.test(e.message))limited++;
   }
   if(!fit){rejected++;continue;}
-  const patch=fit.patch,b=pocketBounds(g,patch);
+  const baseline=fit.baselineFit||fit,patch=baseline.patch,b=pocketBounds(g,patch);
   if(boxes.some(prior=>overlaps(prior,b))){rejected++;continue;}
   if(childCount+patch.parents.length>160000){limited++;rejected++;continue;}
+  if(fit.baselineFit)upgrades.push({index:patches.length,fit});
   boxes.push(b);patches.push(patch);sourceCount+=patch.replace.length;childCount+=patch.parents.length;
+  maxDisplacement=Math.max(maxDisplacement,baseline.stats.maxDisplacement);
+ }
+ // Reserve every accepted base disk before extending any of their seams.
+ for(const {index,fit} of upgrades){
+  const next=fit.patch,previous=patches[index],b=pocketBounds(g,next);
+  if(boxes.some((box,j)=>j!==index&&overlaps(box,b)))continue;
+  const children=childCount+next.parents.length-previous.parents.length;
+  if(children>160000){limited++;continue;}
+  childCount=children;sourceCount+=next.replace.length-previous.replace.length;
+  boxes[index]=b;patches[index]=next;grooves+=fit.stats.groovePatches;
   maxDisplacement=Math.max(maxDisplacement,fit.stats.maxDisplacement);
  }
  let patch;
@@ -390,7 +434,7 @@ function repairPockets(g,scan,options,pos,locked,progress){
   }
   patch.replace.sort();
  }
- return {patch,boxes,maxDisplacement,rejected,limited};
+ return {patch,boxes,maxDisplacement,rejected,limited,grooves};
 }
 // Two deformations may be checked separately only when their original
 // incident faces, neighboring angle tests, final triangles and directional
@@ -422,26 +466,27 @@ function independentRegions(g,moves,pocketBoxes){
  return [...groups.values()];
 }
 function repair(g,scan,options,progress=()=>{}){
- const opt=settings(options),faces=scan.faces;
- if(opt.maxMove!==scan.options.maxMove||opt.sensitivity!==scan.options.sensitivity||
+ const opt=settings(options),strengths=Tools.profile(options),faces=scan.faces;
+ if((scan.strengths&&Object.keys(strengths).some(k=>strengths[k]!==scan.strengths[k]))||opt.maxMove!==scan.options.maxMove||opt.sensitivity!==scan.options.sensitivity||
    !(options.current instanceof Uint32Array)||!(options.original instanceof Uint32Array)||options.current.length!==faces.length||options.original.length!==faces.length)
   throw Error('Geometriesuche und Farbbelege gehören nicht zur gleichen Berechnung.');
  const pos=new Map(Array.from(faces,(f,i)=>[f,i])),locked=new Set(options.lockedVertices||[]),moves=new Map();
  for(const [v,goal] of scan.moves){
   if(locked.has(v))continue;
   const fan=g.inc.subarray(g.offsets[v],g.offsets[v+1]),n=pos.get(fan[0]),current=options.current[n],original=options.original[n];
-  if(current===0xffffffff||original===0xffffffff)continue;
+  if(n===undefined||current===0xffffffff||original===0xffffffff)continue;
   if(fan.every(f=>{const i=pos.get(f);return options.current[i]===current&&options.original[i]===original;}))moves.set(v,goal);
  }
  const protectedCount=scan.moves.size-moves.size,guard={wallBlocked:0,reducedSteps:0,foldBlocked:0};
  const caps=repairPockets(g,scan,options,pos,locked,(p,stage)=>progress(.35*p,stage));
- const regionsToCheck=independentRegions(g,moves,caps.boxes);
+ const regionsToCheck=independentRegions(g,moves,caps.boxes.concat(scan.protectedBoxes||[]));
  const pocketProtectedVertices=moves.size-regionsToCheck.reduce((n,r)=>n+r.size,0);
  moves.clear();let rejectedRegions=0,guardLimited=0;
  for(let i=0;i<regionsToCheck.length;i++){
   if(i%8===0)progress(.35+.65*i/regionsToCheck.length,'Wandabstände, Kanten und Überschneidungen lokaler Regionen prüfen');
   const region=regionsToCheck[i],r={wallBlocked:0,reducedSteps:0,foldBlocked:0};
-  try{Fit.guardLift(g,region,r,{localVertices:new Set(region.keys())});}
+  const strictWall=scan.tools&&Array.from(region.keys()).some(v=>scan.tools.has(v))?scan.tools:false;
+  try{Fit.guardLift(g,region,r,{localVertices:new Set(region.keys()),strictWall});}
   catch(e){
    if(/Prüfbudget/.test(e.message))guardLimited++;
    else if(!/Kein stabiler überlappungsfreier Vorschlag/.test(e.message))throw e;
@@ -462,8 +507,10 @@ function repair(g,scan,options,progress=()=>{}){
  for(const v of active){regions++;active.delete(v);const q=[v];for(let j=0;j<q.length;j++)for(let k=g.offsets[q[j]];k<g.offsets[q[j]+1];k++){
   const f=g.inc[k];for(let l=0;l<3;l++){const n=g.idx[3*f+l];if(active.delete(n))q.push(n);}
  }}
- const stats={...scan.stats,limited:scan.stats.limited||guardLimited>0||caps.limited>0,guardLimited,rejectedRegions,
-  acceptedVertices:vertices.length,roundPatches:regions,pocketPatches:caps.boxes.length,rejectedPockets:caps.rejected,
+ const featureVertices=vertices.filter(v=>scan.tools?.has(v));
+ const smoothed=featureVertices.filter(v=>scan.tools.get(v)==='smooth').length;
+ const stats={...scan.stats,smoothed,removed:featureVertices.length-smoothed,filled:vertices.length-featureVertices.length,limited:scan.stats.limited||guardLimited>0||caps.limited>0,guardLimited,rejectedRegions,
+  acceptedVertices:vertices.length,roundPatches:regions,pocketPatches:caps.boxes.length,groovePatches:caps.grooves,rejectedPockets:caps.rejected,
   pocketValidationLimited:caps.limited,pocketProtectedVertices,colorBlocked:protectedCount,maxDisplacement:Math.max(max,caps.maxDisplacement),...guard};
  let changed=affected(g,moves);
  if(caps.patch){
@@ -471,7 +518,36 @@ function repair(g,scan,options,progress=()=>{}){
   all.set(changed);all.set(caps.patch.replace,changed.length);changed=all.sort();
  }
  return {faces:changed,stats,fit:{shape:'Automatisch geprüfte Vertiefungen',reason:vertices.length||caps.patch?'':'Keine sicher belegte Füllung.',
-  vertices:Uint32Array.from(vertices),positions:Float32Array.from(positions),patch:caps.patch,pocketBounds:Float32Array.from(caps.boxes.flat()),stats}};
+  vertices:Uint32Array.from(vertices),positions:Float32Array.from(positions),featureVertices:Uint32Array.from(featureVertices),patch:caps.patch,pocketBounds:Float32Array.from(caps.boxes.flat()),stats}};
 }
-const api={scan,repair};root.SurfaceAuto214=api;if(typeof module==='object')module.exports=api;
+// Extra manual tools share the full-model movement, color and wall checks.
+ // Preserve a previously validated cap; its source and target enclose the
+ // swept volume even when folded faces have no individual destination.
+function markedFeatures(g,faces,options,base,progress){
+ const detected=Tools.features(g,{...options,faces},progress);
+ if(!detected.moves.size)return base;
+ const moves=new Map(detected.moves),baseVertices=new Set(base.vertices);
+ if(baseVertices.size){
+  // A validated primary move takes priority over an optional feature in the
+  // same swept neighborhood. Preserve the exact published primary positions.
+  const combined=new Map(moves);
+  base.vertices.forEach((v,i)=>combined.set(v,base.positions.subarray(3*i,3*i+3)));
+  for(const region of independentRegions(g,combined,[])){
+   if(Array.from(region.keys()).some(v=>baseVertices.has(v)))for(const v of region.keys())moves.delete(v);
+  }
+ }
+ if(!moves.size)return base;
+ const protectedBoxes=base.patch?[pocketBounds(g,base.patch)]:[];
+ const scan={options:settings(options),faces,moves,tools:detected.tools,protectedBoxes,stats:{limited:!!detected.stats.limited}};
+ const checked=repair(g,scan,options,progress).fit;
+ if(!checked.vertices.length)return base;
+ const vertices=new Uint32Array(base.vertices.length+checked.vertices.length),positions=new Float32Array(vertices.length*3);
+ vertices.set(base.vertices);vertices.set(checked.vertices,base.vertices.length);
+ positions.set(base.positions);positions.set(checked.positions,base.positions.length);
+ return {...base,vertices,positions,featureVertices:checked.featureVertices,
+  pocketBounds:protectedBoxes.length?Float32Array.from(protectedBoxes.flat()):base.pocketBounds,
+  stats:{...base.stats,smoothed:checked.stats.smoothed,removed:checked.stats.removed,moved:vertices.length,
+   maxDisplacement:Math.max(base.stats.maxDisplacement||0,checked.stats.maxDisplacement)}};
+}
+const api={scan,repair,markedFeatures};root.SurfaceAuto214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

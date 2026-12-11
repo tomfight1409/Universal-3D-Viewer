@@ -179,3 +179,20 @@ Alle 27 Ersatznetze waren bei 100 und 300 % byteidentisch. Bei 300 % blieben 2.2
 Abbruch vor der Übernahme ließ das ursprüngliche Modell und die Sicherungen unverändert. Die 70 Geometrie- und Farbblöcke beider Sicherungsstände sowie das Ergebnis von Rückgängig wurden im Browser geprüft. Beim erneuten Import des regulären 300-%-3MF-Downloads stimmten alle Eckpunkte seiner 2.268.242 Dreiecke und alle vier Farben mit dem unabhängig zusammengesetzten Ergebnis überein. In 24 Stichproben lag die größte RSS-Summe der am Test beteiligten Chrome-Prozesse bei 2.053 MiB (Software-WebGL; gemeinsam belegte Seiten können mehrfach zählen).
 
 Bei 300 % wurden 4.638 geometrische Startkandidaten untersucht. An acht lokalen Stellen war das Prüfbudget für eine vollständige Entscheidung erschöpft. Die Oberfläche wies auf diese Grenze hin. Gleiche Kamera und Beleuchtung, feste Messstrahlen, Winkelvergleich und rückgeprüfte 3MF sind privat unter `.private-v214/gesamtkrater/` archiviert. Dies ist eine digitale Prüfung am Referenzmodell.
+
+## R9 · Werkzeugstärken und die mittlere Rinne am Scheinwerferbügel
+
+Der reguläre Knopf **Gesamtes Modell reparieren** untersuchte im Einfachmodus das frisch importierte Vierfarben-Trike mit 2.268.770 Dreiecken bei leerer Auswahl. Die vier Werkzeugstärken standen im Standard auf 0 % Glättung, 100 % Auffüllen, 0 % Abtragen und 100 % Rekonstruktion. Im zweiten Lauf waren alle vier Regler auf 100 %.
+
+| Einstellung | Punkte angehoben | Punkte geglättet | Punkte abgetragen | Taschen rekonstruiert | Zeit bis zur Abschlussmeldung |
+|---|---:|---:|---:|---:|---:|
+| Standard, 100 % Erkennung | 1.212 | 0 | 0 | 27 | 13,3 s |
+| Alle vier Werkzeuge sehr grob, 300 % Erkennung | 2.407 | 25 | 90 | 27 | 16,0 s |
+
+Beide Einstellungen hoben die Flanke einer angrenzenden Rinne an. Am vorab festgelegten mittleren Messstrahl sank die Tiefe von 0,03422 mm in R8 auf 0,00728 mm in R9. Die benachbarte Rinnenflanke blieb am zweiten festen Strahl 0,03608 mm tief. Im Rinnenbereich wurden vier von 157 festen Proben um mehr als 0,002 mm flacher. Keine wurde um mehr als diesen Betrag tiefer. Im nahen Bildausschnitt von 0,47 × 0,42 mm trat die Oberfläche gegenüber R8 auf 0,00885 mm² projizierter Fläche um mehr als 0,002 mm vor und auf 0,000022 mm² entsprechend zurück. Das Maß beschreibt die Blickprojektion. Den verdeckten Krater aus R8 erfasste R9 weiterhin mit allen 341 ursprünglichen Faces. Dort blieben unter 240 Strahlen höchstens 0,01916 mm Tiefe.
+
+Drei zusätzliche Querschnitte durch die Rinne und zehn bisherige Bügelquerschnitte zeigten keinen messbaren Verlust an Abstand zur Nachbarkontur. In der Mitte wuchs die kleinere Ovalbreite von 0,55588 auf 0,56674 mm. Die größere Breite blieb 0,62419 mm. Änderungen an den 228 überwachten Dreiecken am benachbarten Durchgang, neue Schnittpaare, Nullflächen oder neue Knicke über 60° an den 463 Anschlusskanten wurden bei beiden Stufen nicht gefunden.
+
+Bei maximaler Einstellung betrafen die gegenüber R8 zusätzlichen oder geänderten Punktbewegungen auch 15 Eckpunkte mit ursprünglich über 60° geknickten Kanten, bis 86,06°. Unter den 118.649 fast ebenen Eckpunktumgebungen blieb jede angrenzende Fläche unverändert. Eine gesonderte manuelle Probe setzte nur den Abtragsregler ein. Der gleiche echte Pinselstrich markierte 193 Originaldreiecke. Derselbe Punkt einer vorhandenen Beule wurde bei 50 % um 0,000514 mm und bei 100 % um 0,001024 mm abgesenkt.
+
+In der groben Einstellung änderten sich 10.924 ursprüngliche Dreiecke. Der lokale 3MF-Download wurde mit allen 2.268.312 Ergebnisdreiecken und allen vier Farben vollständig rückgelesen. Die Positions- und Farbblöcke beider Sicherungsstände sowie Rückgängig wurden im Browser geprüft. Dies ist eine digitale Prüfung am Referenzmodell. Die Nahansichten von Original, R8 und R9, Messdaten und die rückgeprüfte 3MF liegen in `.private-v214/r9-abnahme/`.

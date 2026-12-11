@@ -79,3 +79,16 @@ Ein gemeinsamer Regler von 0 bis 300 % steuert die manuelle und die automatische
 Datei öffnen, **Reparatur** öffnen und **Gesamtes Modell reparieren** drücken. Die Standardeinstellung beträgt 100 %. Der Regler bis 300 % lässt zusätzlich schwächere Vertiefungen zur Prüfung zu. Die Kamera kann beliebig stehen. Die Taste durchsucht auch die verdeckten Innenflächen. Sind eine blinde Tasche und die Rundung ihres Randes geometrisch belegt, ersetzt der Viewer die gefaltete Innenwand durch eine an den Rand angeschlossene Oberfläche. Eine gewöhnliche Mulde kann er weiterhin durch das Anheben einzelner Punkte füllen.
 
 Der Abschluss nennt die tatsächlich rekonstruierten Taschen und angehobenen Punkte. Eine zusätzlich gemeldete Prüfgrenze bedeutet, dass für einzelne Kandidaten der Rechenaufwand zu groß war. Bereits bestätigte Reparaturen sind gesichert. **Rückgängig** stellt das Modell vor diesem Durchlauf wieder her. Mehrdeutige Öffnungen können sichtbar bleiben. [Beispiel am Trike](TrikeValidation.md)
+
+## R9 · Werkzeugstärke bei markierter und automatischer Reparatur
+
+Die vier Regler unter **Reparaturstärken** gelten für die Markierung und für das gesamte Modell. Die mit **Aus** beschriftete Nullstellung deaktiviert das jeweilige Werkzeug. Rechts nimmt die Wirkung von **Wenig** bis **Sehr grob** zu.
+
+| Regler | Geometrische Wirkung |
+|---|---|
+| Glätten | Rundet örtlich belegte, unregelmäßige Spitzen, Kerben und raue Kanten. |
+| Auffüllen | Hebt vorhandene Punkte einer Vertiefung zur geschätzten gesunden Fläche an. |
+| Abtragen | Senkt einen belegten, über die gesunde Fläche hinausragenden Fehler. |
+| Rekonstruktion | Erlaubt einen lokalen Neuaufbau. Je höher die Stärke, desto größer darf die Abweichung zwischen altem Netz und rekonstruierter Rundung sein. Die neue Haut muss vollständig an den ursprünglichen Rand passen. |
+
+Auffüllen und Rekonstruktion sind anfangs voll aktiviert. Glätten und Abtragen lassen sich bei Bedarf zuschalten. Der separate Regler **Empfindlichkeit** steuert die Erkennung. Die vier Werkzeugstärken bestimmen die Bearbeitung einer gefundenen Stelle. Die Bestätigung im Einfachmodus nennt die tatsächlich angewandten Änderungen. **Rückgängig** holt den gesicherten Stand vor dem gesamten Durchlauf zurück.

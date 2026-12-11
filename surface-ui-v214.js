@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r8');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r9');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -52,7 +52,7 @@ async function groupWorker(g,token){
         const detail=data.stage&&['scanModel','autoModel'].includes(pending.type)?activeJob.part+' · '+data.stage:activeJob.stage;
         status(detail+' · '+Math.round(Math.max(0,Math.min(1,data.progress))*100)+' %','working');return;
       }
-      const stage=simple()?(activeJob?.simpleRepair?'Vertiefungen prüfen':'Markierung vorbereiten'):data.stage;
+      const stage=simple()?(activeJob?.simpleRepair?'Markierung prüfen':'Markierung vorbereiten'):data.stage;
       status(stage+' · '+Math.round(data.progress*100)+' %','working');return;
     }
     const p=pending;pending=null;
@@ -109,10 +109,11 @@ function refresh(){
   el('Clear').classList.toggle('has-selection',!!n);
   el('Clear').textContent=simple()?'Markierung löschen':'Auswahl leeren';
   el('Select').textContent=simple()?'Markieren':(marking?'Navigieren':'Bereich markieren');
-  el('EasyRepair').disabled=unavailable||!n;
+  const noTools=Object.values(levelFields).every(id=>Number(el(id).value)===0);
+  el('EasyRepair').disabled=unavailable||!n||noTools;
   el('EasyRepair').textContent=activeJob?.simpleRepair?'Wird repariert …':'Reparieren';
   el('EasyRepair').setAttribute('aria-busy',String(!!activeJob?.simpleRepair));
-  el('EasyAll').disabled=unavailable;
+  el('EasyAll').disabled=unavailable||noTools;
   el('EasyAll').setAttribute('aria-busy',String(!!activeJob?.wholeModel));
   el('EasyUndo').hidden=!host.canUndoRepair();
   el('EasyUndo').disabled=unavailable;
@@ -177,11 +178,24 @@ async function run(action,kind){
   finally{if(token.wholeModel)dropWorker();activeJob=null;host.setBusy(false);refresh();}
 }
 function settings(){
+  if(!number('Strength')&&!['hole','tube-band'].includes(el('Tool').value))throw Error('Die Stärke des gewählten Werkzeugs ist aus.');
   return {tool:el('Tool').value,strength:number('Strength')/100,maxMove:number('Shift'),targetSize:number('Size'),
     sensitivity:number('Detection')/100,wallLimit:number('WallLimit'),edgeProtection:el('Edge').checked,
     formProtection:el('Form').checked,colorProtection:el('Color').checked,wallProtection:el('Wall').checked};
 }
 el('EasySensitivity').oninput=()=>{el('EasyValue').textContent=number('EasySensitivity')+' %';};
+const levelFields={smooth:'LevelSmooth',fill:'LevelFill',remove:'LevelRemove',reconstruct:'LevelReconstruct'};
+function toolStrengths(){
+  return Object.fromEntries(Object.entries(levelFields).map(([name,id])=>[name,number(id)/100]));
+}
+function levelLabel(n){return n===0?'Aus':(n<=25?'Wenig':n<=50?'Mittel':n<=75?'Grob':'Sehr grob')+' · '+n+' %';}
+for(const id of Object.values(levelFields)){
+  const field=el(id),update=()=>{const text=levelLabel(number(id));el(id+'Value').textContent=text;field.setAttribute('aria-valuetext',text);optionsChanged();refresh();
+    if(Object.values(levelFields).every(k=>Number(el(k).value)===0))status('Alle Reparaturstärken sind aus.');
+    else if(el('Status').textContent==='Alle Reparaturstärken sind aus.')status('Werkzeuge eingestellt.');};
+  field.addEventListener('input',update);field.addEventListener('change',update);
+}
+el('Strength').addEventListener('input',()=>{el('StrengthValue').textContent=number('Strength')+' %';});
 function optionsChanged(){if(!proposal&&!previewFailed)return;invalidate();try{markers();}catch(e){status(e.message);}status('Einstellung geändert. Vorschau erneut berechnen.');}
 el('Tool').addEventListener('change',()=>{if(el('Tool').value==='tube-band')el('Mode').value='strip';});
 for(const id of ['Tool','Strength','Shift','Size','Detection','WallLimit','Edge','Form','Color','Wall']){
@@ -357,6 +371,7 @@ el('Analyze').onclick=()=>run(async token=>{
   reports=nextReports;reportView();markers();status(tally()?'Analyse abgeschlossen. Für die markierten Dreiecke jetzt „Vorschau“ wählen.':'Analyse abgeschlossen. Für eine Reparatur zuerst einen Bereich markieren.');
 });
 function sweptBoxes(g,faces,fit){
+  const strict=new Set(fit.featureVertices||[]);
   const boxes=[],idx=g.top.idx,xyz=g.top.xyz,move=new Map(),add=new Map(),removed=new Set(fit.patch?.replace);
   fit.vertices.forEach((v,n)=>move.set(v,fit.positions.subarray(3*n,3*n+3)));
   if(fit.patch)fit.patch.parents.forEach((f,n)=>{if(!add.has(f))add.set(f,[]);add.get(f).push(n*9);});
@@ -364,7 +379,13 @@ function sweptBoxes(g,faces,fit){
     const ids=idx.subarray(3*f,3*f+3);if(!removed.has(f)&&!add.has(f)&&!ids.some(v=>move.has(v)))continue;
     const b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
     const point=(p,i)=>{for(let k=0;k<3;k++){b[k]=Math.min(b[k],p[i+k]);b[3+k]=Math.max(b[3+k],p[i+k]);}};
-    for(const v of ids){point(xyz,3*v);if(move.has(v))point(move.get(v),0);}
+    const strictFace=ids.some(v=>strict.has(v));
+    for(const v of ids){
+      point(xyz,3*v);
+      const q=move.get(v);if(!q)continue;
+      point(q,0);
+      if(strictFace)point(q.map((x,k)=>xyz[3*v+k]+4.01*(x-xyz[3*v+k])),0);
+    }
     for(const i of add.get(f)||[])for(let k=0;k<9;k+=3)point(fit.patch.positions,i+k);
     boxes.push(...b);
   }
@@ -429,7 +450,12 @@ async function buildPlan(token,options){
   marking=false;proposal=null;compared=false;clearDisplay();
   const rows=new Map(),descriptions=[],regions=[],groupBounds=new Map();
   let unchangedGroups=0,maxDisplacement=0,roundPatches=0,usedDefaultSensitivity=false;
-  const scanReport={groups:0,faces:0,limited:0,blocked:0,moved:0,pockets:0};
+  const scanReport={groups:0,faces:0,limited:0,blocked:0,moved:0,pockets:0,grooves:0,smoothed:0,removed:0};
+  function record(fit){
+    scanReport.moved+=fit.vertices.length;
+    scanReport.pockets+=fit.stats.pocketPatches||0;scanReport.grooves+=fit.stats.groovePatches||0;
+    scanReport.smoothed+=fit.stats.smoothed||0;scanReport.removed+=fit.stats.removed||0;
+  }
   const unchangedReasons=new Set();
   const work=token.wholeModel?host.groups.map(g=>[g,null]):selection;
   for(const [g,marked] of work){
@@ -463,10 +489,11 @@ async function buildPlan(token,options){
       unchangedGroups++;continue;
     }
     if(host.groups.length>1){
+      if(options.wallProtection&&['remove','smooth'].includes(options.tool))fit.featureVertices=fit.vertices;
       const boxes=sweptBoxes(g,faces,fit);regions.push({g,boxes,bounds:envelope(boxes),fit,faces});
       if(token.wholeModel)continue;
     }
-    if(token.wholeModel){scanReport.moved+=fit.vertices.length;scanReport.pockets+=fit.stats.pocketPatches;}
+    if(token.wholeModel||token.simpleRepair)record(fit);
     for(const [c,row] of SurfaceRows214.materialize(g,faces,fit))rows.set(c,row);
     if(fit.stats?.usedDefaultSensitivity)usedDefaultSensitivity=true;
     const shift=fit.stats?.maxDisplacement||0;
@@ -487,8 +514,7 @@ async function buildPlan(token,options){
       if(blocked.has(region))continue;
       const {g,faces,fit}=region;
       for(const [c,row] of SurfaceRows214.materialize(g,faces,fit))rows.set(c,row);
-      scanReport.moved+=fit.vertices.length;
-      scanReport.pockets+=fit.stats.pocketPatches;
+      record(fit);
     }
   }
   if(!rows.size&&!token.wholeModel){
@@ -502,6 +528,9 @@ async function buildPlan(token,options){
       noDeficit:'Hier ließ sich keine Vertiefung zum Auffüllen bestätigen.'
     };
     const [reason]=unchangedReasons;
+    if(options.toolStrengths&&(options.toolStrengths.smooth||options.toolStrengths.remove)){
+      throw Error('In der Markierung wurde keine sichere Änderung für die gewählten Werkzeuge gefunden. Das Modell ist unverändert.');
+    }
     const detail=unchangedReasons.size===1?reasons[reason]:null;
     throw Error((detail||'Für diese Markierung ließ sich keine sichere Füllung berechnen.')+' Das Modell ist unverändert.');
   }
@@ -527,7 +556,9 @@ el('Apply').onclick=()=>{
   },'commit');
 };
 function simpleOptions(){
-  return {tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
+  const levels=toolStrengths();
+  if(!Object.values(levels).some(v=>v>0))throw Error('Alle Reparaturstärken sind aus. Zum Reparieren mindestens einen Regler erhöhen.');
+  return {toolStrengths:levels,tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
     colorProtection:true,wallProtection:true,fillSensitivity:number('EasySensitivity')/100};
 }
 el('EasyAll').onclick=()=>run(async token=>{
@@ -541,9 +572,13 @@ el('EasyAll').onclick=()=>run(async token=>{
   }
   await commitPlan(token,plan);
   const changes=[];
-  if(scan.moved)changes.push(count(scan.moved)+(scan.moved===1?' Punkt angehoben':' Punkte angehoben'));
+  const filled=scan.moved-scan.smoothed-scan.removed;
+  if(filled)changes.push(count(filled)+(filled===1?' Punkt angehoben':' Punkte angehoben'));
+  if(scan.smoothed)changes.push(count(scan.smoothed)+(scan.smoothed===1?' Punkt geglättet':' Punkte geglättet'));
+  if(scan.removed)changes.push(count(scan.removed)+(scan.removed===1?' Punkt abgetragen':' Punkte abgetragen'));
   if(scan.pockets)changes.push(count(scan.pockets)+(scan.pockets===1?' Kratertasche rekonstruiert':' Kratertaschen rekonstruiert'));
-  status(summary+' '+changes.join(', ')+' und gesichert.'+limit+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
+  const grooves=scan.grooves?' '+count(scan.grooves)+(scan.grooves===1?' angrenzende Rinnenflanke angehoben.':' angrenzende Rinnenflanken angehoben.'):'';
+  status(summary+' '+changes.join(', ')+' und gesichert.'+grooves+limit+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
 },'all');
 el('EasyRepair').onclick=()=>run(async token=>{
   const options=simpleOptions();
@@ -556,7 +591,11 @@ el('EasyRepair').onclick=()=>run(async token=>{
   }
   await commitPlan(token,plan);
   const partial=plan.unchangedGroups?' Einzelne markierte Objekte ergaben keine sichere Änderung.':'';
-  const action=plan.roundPatches
+  const features=plan.scanReport.smoothed+plan.scanReport.removed;
+  const summary=[];
+  if(plan.scanReport.smoothed)summary.push(count(plan.scanReport.smoothed)+' geglättet');
+  if(plan.scanReport.removed)summary.push(count(plan.scanReport.removed)+' abgetragen');
+  const action=features?'Markierung repariert und gesichert ('+summary.join(', ')+').':plan.roundPatches
     ? 'Rundung an '+count(plan.roundPatches)+(plan.roundPatches===1?' Stelle':' Stellen')+' aufgefüllt und gesichert.'
     : 'Lokal aufgefüllt und gesichert. Größte Anhebung '+host.formatDistance(plan.maxDisplacement)+'.';
   const level=usedDefault||plan.usedDefaultSensitivity?' Für die geschützte Fläche wurden 100 % verwendet.':'';

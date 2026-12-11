@@ -825,6 +825,72 @@ function guardWalls(mesh,moves,budget,stats){
   if(blocked){stats.wallBlocked++;moves.delete(v);}
  }
 }
+// A vertex ray misses a small neighboring sheet under the middle of a face.
+// Cover the swept *triangle* and a further three steps of clearance. The
+// convex hull contains every intermediate position, including individually
+// shortened steps. SAT uses all supporting face normals and edge products.
+function clearanceHull(points){
+ const offsets=points.map(p=>sub(p,points[0])),edges=[],normals=[];
+ for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){
+  const e=sub(offsets[j],offsets[i]);edges.push(e);
+  for(let k=j+1;k<points.length;k++)normals.push(cross(e,sub(offsets[k],offsets[i])));
+ }
+ return {origin:points[0],offsets,edges,normals,box:bound(points)};
+}
+function clearanceOverlap(a,b,budget){
+ const shift=sub(b.origin,a.origin);
+ function separated(n){
+  if(--budget.left<0)throw Error('Prüfbudget für Wandabstände erreicht. Kleinere Zone wählen.');
+  const eps=Number.EPSILON*32*(Math.abs(n[0])+Math.abs(n[1])+Math.abs(n[2]))*
+   Math.max(...a.box.map(Math.abs),...b.box.map(Math.abs),1e-12);
+  let minA=Infinity,maxA=-Infinity,minB=Infinity,maxB=-Infinity;
+  for(const p of a.offsets){const x=dot(n,p);minA=Math.min(x,minA);maxA=Math.max(x,maxA);}
+  const d=dot(shift,n);
+  for(const p of b.offsets){const x=dot(n,p)+d;minB=Math.min(x,minB);maxB=Math.max(x,maxB);}
+  return minA>maxB+eps||minB>maxA+eps;
+ }
+ for(const normals of [a.normals,b.normals])for(const axis of normals)if(separated(axis))return false;
+ for(const x of a.edges)for(const y of b.edges)if(separated(cross(x,y)))return false;
+ return true;
+}
+function guardFaceClearance(mesh,moves,strict,stats,budget){
+ if(strict!==true&&!Array.from(moves.keys()).some(v=>strict.has(v)))return;
+ const affected=movedFaces(mesh,moves);
+ if(affected.length>16000)throw Error('Prüfbudget für Wandabstände erreicht. Kleinere Zone wählen.');
+ const records=[],all=new Set(affected),reject=new Set();
+ for(const f of affected){
+  const ids=triangle(mesh,f),ps=ids.map(v=>xyz(mesh,v)),strictFace=strict===true||ids.some(v=>moves.has(v)&&strict.has(v));
+  for(let i=0;i<3;i++)if(moves.has(ids[i]))ps.push(add(ps[i],mul(sub(moves.get(ids[i]),ps[i]),4.001)));
+  const hull=clearanceHull(ps);
+  records.push({f,ids,hull,strictFace});
+  if(!strictFace)continue;
+  const complete=spatial.queryGroup(mesh,hull.box,h=>{
+   if(all.has(h))return;
+   const ns=triangle(mesh,h);if(ns.some(v=>ids.includes(v)))return;
+   if(clearanceOverlap(hull,clearanceHull(ns.map(v=>xyz(mesh,v))),budget)){
+    for(const v of ids)if(moves.has(v))reject.add(v);
+    return false;
+   }
+  },budget);
+  if(!complete)throw Error('Prüfbudget für Wandabstände erreicht. Kleinere Zone wählen.');
+ }
+ // Compare moving shells in original and proposed space, including a pair
+ // whose paths cross although both end positions would be unobstructed.
+ records.sort((a,b)=>a.hull.box[0]-b.hull.box[0]);
+ for(let i=0;i<records.length;i++){
+  const a=records[i],p=a.hull.box;
+  for(let j=i+1;j<records.length;j++){
+   const b=records[j],q=b.hull.box;if(q[0]>p[3])break;
+   if(--budget.left<0)throw Error('Prüfbudget für Wandabstände erreicht. Kleinere Zone wählen.');
+   if((!a.strictFace&&!b.strictFace)||p[1]>q[4]||q[1]>p[4]||p[2]>q[5]||q[2]>p[5]||a.ids.some(v=>b.ids.includes(v)))continue;
+   if(clearanceOverlap(a.hull,b.hull,budget)){
+    for(const ids of [a.ids,b.ids])for(const v of ids)if(moves.has(v))reject.add(v);
+   }
+  }
+ }
+ for(const v of reject)moves.delete(v);
+ stats.wallBlocked+=reject.size;
+}
 function movedFaces(mesh,moves) {
  const faces=new Set();
  for(const v of moves.keys()) for(let j=mesh.offsets[v];j<mesh.offsets[v+1];j++) faces.add(mesh.inc[j]);
@@ -1102,12 +1168,13 @@ function fineFillBasins(mesh,patch,field,fit,ref,sensitivity){
 }
 // Validate the quantized point proposal in place. Simple fine-detail filling
 // and the normal point tools share wall, crease and intersection checks.
-function guardLift(mesh,moves,stats,{wallProtection=true,localVertices,report=()=>{}}={}){
+function guardLift(mesh,moves,stats,{wallProtection=true,strictWall=false,localVertices,report=()=>{}}={}){
  if(!moves.size)return;
  const budget={left:12000000,angles:4000000};
  if(!spatial)throw Error('Räumliche Reparaturprüfung fehlt.');
  report(.53,'Wandstärken und Abstände prüfen');
  if(wallProtection) guardWalls(mesh,moves,budget,stats);
+ if(strictWall===true||strictWall?.size)guardFaceClearance(mesh,moves,strictWall,stats,budget);
  report(.65,'Lokale Kantenwinkel prüfen');
  const goals=new Map(moves);
  if(localVertices?.size)scaleLocalBasins(mesh,moves,localVertices,budget);
@@ -1226,7 +1293,7 @@ function preview(group,selected,options={},progress) {
  // Contacts between disconnected fans at a single vertex are never movable.
  for(const v of zones.fixed){moves.delete(v);zones.inner.delete(v);zones.transition.delete(v);}
  const proposedMoves=moves.size;
- guardLift(mesh,moves,stats,{wallProtection:options.wallProtection!==false,localVertices,report});
+ guardLift(mesh,moves,stats,{wallProtection:options.wallProtection!==false,strictWall:tool==='remove'&&options.wallProtection!==false,localVertices,report});
  const vertices=Uint32Array.from([...moves.keys()].sort((a,b)=>a-b)),positions=new Float32Array(vertices.length*3);
  for(let j=0;j<vertices.length;j++){
   const v=vertices[j],p=moves.get(v);positions.set(p,j*3);

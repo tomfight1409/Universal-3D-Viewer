@@ -7,3 +7,5 @@ Beachte AGENTS.md und AI_GUIDELINES.md. Review der Matrixrechnung, GPU-Pick-Prä
 Claude Code wird für begrenzte, lesende Reviews eingesetzt. Nach zwei Review-Runden je Abschnitt nur bei kritischen Fehlern weiter iterieren. Bitte insbesondere die vollständigen Punktfächer am Rand, Original-/Editierfarben in Kindfaces, gemischte Rohrquerschnitte, Modellwechsel und Ausfälle der Projektsicherung prüfen. Stand und offene Punkte stehen in [ClaudeReview.md](Docs/ClaudeReview.md) und [HANDOFF.md](HANDOFF.md).
 
 Für den R5-Review die geometrische Zugehörigkeit von verdeckten Faces, die unabhängig gestützte Schulterhöhe und die Erhaltung von Durchgängen separat am tatsächlich quantisierten Ersatznetz prüfen. [Review-Ergebnisse](Docs/ClaudeReview.md) · [Trike-Vergleich](Docs/TrikeValidation.md)
+
+Bei Änderungen an kombinierten R9-Werkzeugen besonders den Vorrang bereits geprüfter Reparaturen und die Wandabstände zwischen separaten Objektgruppen beachten. [R9-Review](Docs/ClaudeReview.md)

@@ -206,3 +206,7 @@ Für die Vollmodellsuche verwendet die Oberfläche pro Objektgruppe einen Worker
 ## V2.14 Beta R8 · Kamerafreie Taschensuche
 
 Der Gesamtmodell-Worker verbindet die vorhandene lokale Punktkorrektur mit der gefalteten Oberflächenrekonstruktion. Die Module `surface-pockets-v214.js` und `surface-neck-v214.js` liefern lokale Kandidaten aus dem Originalindex. Die Farbprüfung erfolgt nach der Geometriesuche. Im zweiten Worker-Aufruf erzeugt `rebuildPockets` nur die belegten Ersatzflächen. Der Editor verarbeitet disjunkte Punktbewegungen und Ersatzdreiecke gemeinsam mit den bisherigen Sicherungs- und Rückkehrfunktionen. Der Finder begrenzt lokale und kumulierte Arbeit und meldet ausgelassene Prüfungen. [Geometrieverfahren](Remeshing.md)
+
+## R9 · Gemeinsame Werkzeugstärken
+
+Die UI übergibt die vier unabhängigen Stärken als Teil des Auftrags. `surface-tools-v214.js` sucht auf dem indizierten Originalnetz nach räumlich begrenzten, rauen Formabweichungen. Der Gesamtmodellscanner nutzt dafür bei aktivem Füllwerkzeug denselben Durchgang über die Punktnachbarschaften. Die lokale Variante beschränkt bewegliche Punkte auf vollständige, markierte Dreiecksfächer. Die spätere Prüfung beider Farbströme und der physischen Bewegungsräume gilt bei jeder Stärke. In einer Übernahme können disjunkte Ersatzflächen, Anhebungen, Abtrag und Glättung gemeinsam gesichert werden. Die Vorschau bindet die Stärken an den zugehörigen Suchlauf.
