@@ -276,5 +276,13 @@ function verifySupportedDisk(g,faces,allowed,normal,budget,supportFaces){
   const pocket=disk(g,faces,mask);if(!pocket)return false;
   return supportedPocket(g,faces,pocket,{direction:normal},localBounds(g,pocket.vertices),budget,supportFaces);
 }
-const api={complete,verifyBlindDisk,verifySupportedDisk};root.SurfaceFootprint214=api;if(typeof module==='object')module.exports=api;
+// A shallow one-sided basin has no overturned triangles. Its caller proves
+// a signed enclosed floor separately. Keep the same manifold and connected
+// material evidence behind every source triangle.
+function verifyBackedDisk(g,faces,allowed,normal,budget,supportFaces){
+  const mask=new Set(allowed);for(const f of faces)mask.delete(f);
+  const p=disk(g,faces,mask);if(!p)return false;
+  return rearWall(g,faces,p,{direction:normal},localBounds(g,p.vertices),budget,6,supportFaces);
+}
+const api={complete,verifyBlindDisk,verifySupportedDisk,verifyBackedDisk};root.SurfaceFootprint214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

@@ -11,3 +11,5 @@ Für den R5-Review die geometrische Zugehörigkeit von verdeckten Faces, die una
 Bei Änderungen an kombinierten R9-Werkzeugen besonders den Vorrang bereits geprüfter Reparaturen und die Wandabstände zwischen separaten Objektgruppen beachten. [R9-Review](Docs/ClaudeReview.md)
 
 Bei der R10-Flankenprüfung sind die stationären Schulter- und Rückwandbelege Teil der kombinierten Reparatur. Bei benachbarten Vorschlägen deren gegenseitigen Zugriff auf diese Belege prüfen. [Review](Docs/ClaudeReview.md)
+
+Ab R11 bei neuen Suchstufen die gemeinsamen Arbeitsgrenzen pro Objekt, die gegenseitige Reservierung von Rückwand- und Schulterbelegen sowie die Füllhöhe nach Float32-Rundung prüfen. [R11-Review](Docs/ClaudeReview.md)

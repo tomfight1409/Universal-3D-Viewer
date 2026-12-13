@@ -113,3 +113,34 @@ test('returns the original supporting rear wall and independent stationary shoul
  assert.ok(witnesses.filter(f=>!rear.has(f)).length>=10,'stationary holdouts cover both angular partitions');
  assert.equal(Flank.rebuildOppositeFlank(g,faces,{...opt,unavailableSupportFaces:rear}),null);
 });
+
+test('wider shoulder charts keep both the fixed material witnesses and accepted replacements during iteration',()=>{
+ const {g,faces,opt}=setup(),unavailableSupportFaces=new Set(),protectedFaces=new Set(),flankBudget={};
+ const options={...opt,unavailableSupportFaces,protectedFaces,flankBudget};
+ const iterator=Flank.additionalFits(g,faces,options),first=iterator.next().value;
+ assert.ok(first);R.validateReplacement(g,faces,first,opt);
+ assert.ok(first.supportFaces.length>0&&first.patch.replace.length>20);
+ for(const f of first.patch.replace)unavailableSupportFaces.add(f);
+ for(const f of first.supportFaces)protectedFaces.add(f);
+ for(const next of iterator){
+  assert.ok(next.patch.replace.every(f=>!unavailableSupportFaces.has(f)&&!protectedFaces.has(f)));
+  assert.ok(next.supportFaces.every(f=>!unavailableSupportFaces.has(f)));
+ }
+ const count=flankBudget.additionalCharts;
+ assert.deepEqual([...Flank.additionalFits(g,faces,options)],[]);
+ assert.equal(flankBudget.additionalCharts,count,'overlapping searches examine a floor only once');
+ const limited={mesh:g,additionalCharts:16000};
+ assert.deepEqual([...Flank.additionalFits(g,faces,{...opt,flankBudget:limited})],[]);
+ assert.equal(limited.limited,true);
+});
+test('the additional shoulder scales preserve a true through bore, a designed slot and both color streams',()=>{
+ for(const mode of ['bore','channel','smooth']){
+  const {g,faces,opt}=setup(mode);
+  assert.ok(g.neighbors.every(f=>f>=0));
+  assert.deepEqual([...Flank.additionalFits(g,faces,opt)],[],mode);
+ }
+ const {g,faces,opt}=setup();
+ for(const name of ['current','original']){
+  assert.deepEqual([...Flank.additionalFits(g,faces,{...opt,[name]:faces.map(f=>f%2?7:13)})],[]);
+ }
+});

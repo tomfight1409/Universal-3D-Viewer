@@ -145,3 +145,5 @@ Für die Gesamtmodellreparatur ab R8 zusätzlich das unveränderte Referenzmodel
 Bei der Rinnenprüfung ab R9 den unmarkierten Gesamtmodelllauf zusätzlich gegen die letzte abgenommene Reparatur vergleichen. Dieselben Rinnenstrahlen und drei benachbarte Durchgangsquerschnitte verwenden. Für die Werkzeugwirkung eine markierte Stelle mit identischem Pinselstrich bei zwei Stärken prüfen. [Messverfahren](Docs/TrikeValidation.md)
 
 Für Änderungen an der Gegenflanke ab R10 zusätzlich den zweiten festen Rinnenstrahl und beide Wände des räumlich verbundenen Nachbarkanals im ursprünglichen und im reparierten Modell messen. Lokale Unterhöhlungen und durchlaufende Luftwege anhand der tatsächlichen Geometrie zuordnen. [Prüfbeleg](Docs/TrikeValidation.md)
+
+Bei weiteren Änderungen der automatischen Muldensuche die registrierte R10-Ansicht und die vorab festgelegten 14 Einzelstellen, 30 Bereiche und 8.786 Messstrahlen als separate Gegenprobe erhalten. Für den Vergleich des absoluten Abstands auch zu hoch aufgefüllte Punkte mitzählen. Die Prüfgeometrie darf keinen Einfluss auf die Suchreihenfolge haben. [R11-Messverfahren](Docs/TrikeValidation.md)
