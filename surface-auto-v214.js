@@ -341,7 +341,7 @@ function scan(g,options,progress=()=>{}){
  if(strengths.reconstruct){
   const finder=root.SurfacePockets214||(typeof require==='function'&&require('./surface-pockets-v214.js'));
   groove=root.SurfaceGroove214||(typeof require==='function'&&require('./surface-groove-v214.js'));
-  found=finder.find(g,options,(p,stage)=>progress(.70+.30*p,stage));
+  found=finder.find(g,options,(p,stage)=>progress(.70+.18*p,stage));
  }
  // Reserve the original pocket evidence before spending the remaining budget
  // on wider collars. A new search may not evict an otherwise eligible R8 disk.
@@ -369,6 +369,19 @@ function scan(g,options,progress=()=>{}){
   if(flankCount+region.length>450000){limitedCollars++;continue;}
   flankCount+=region.length;pocket.flankRegion=region;
   for(const f of region)faces.add(f);
+ }
+ if(strengths.reconstruct){
+  const field=root.SurfaceField214||(typeof require==='function'&&require('./surface-field-v214.js'));
+  const search=field.find(g,{...options,fieldPockets:pockets},(p,stage)=>progress(.88+.12*p,stage));
+  result.fieldSites=[];
+  let stored=0;
+  for(const site of search.sites){
+   if(stored+site.region.length>180000){limitedCollars++;continue;}
+   result.fieldSites.push(site);stored+=site.region.length;
+   for(const f of site.region)faces.add(f);
+  }
+  result.stats.fieldSearch=search.stats;
+  result.stats.limited||=search.stats.limited;
  }
  result.faces=Uint32Array.from(faces).sort();
  result.stats.limited||=limitedCollars>0;
@@ -509,20 +522,10 @@ function repairPockets(g,scan,options,pos,locked,progress){
  const pocketCount=patches.length,envelopes=new Map(),flankBudget={};
  const replaced=new Set(),supports=new Set();
  for(const p of patches)for(const f of p.replace)replaced.add(f);
- const extra=pending.filter(p=>p.flankRegion?.length);
- for(const [i,pocket] of extra.entries()){
-  progress(.65+.35*i/extra.length,'Zweite Rinnenflanke '+(i+1)+' von '+extra.length+' prüfen');
-  const flank=root.SurfaceFlank214||(typeof require==='function'&&require('./surface-flank-v214.js'));
-  const opts=pocketOptions(g,pocket,pocket.flankRegion,options,pos,locked,maxMove);
-  opts.flankBudget=flankBudget;opts.unavailableSupportFaces=replaced;
-  const primary=patches[chosen.get(pocket)];
-  let fit;
-  try{fit=flank.rebuildOppositeFlank(g,pocket.flankRegion,opts,primary?{patch:primary}:null);}
-  catch(e){if(!e.pocketValidation)throw e;limited++;continue;}
-  if(!fit)continue;
+ function reserve(fit){
   const p=fit.patch,b=pocketBounds(g,p);
-  if((fit.supportFaces||[]).some(f=>replaced.has(f))||p.replace.some(f=>supports.has(f)))continue;
-  if(childCount+p.parents.length>160000){limited++;continue;}
+  if(p.replace.some(f=>replaced.has(f))||(fit.supportFaces||[]).some(f=>replaced.has(f))||p.replace.some(f=>supports.has(f)))return false;
+  if(childCount+p.parents.length>160000){limited++;return false;}
   let envelope;
   const conflict=boxes.some((box,j)=>{
    const clearance=Math.min(shifts[j],fit.stats.maxDisplacement);
@@ -531,13 +534,69 @@ function repairPockets(g,scan,options,pos,locked,progress){
    if(!envelopes.has(j))envelopes.set(j,sweptEnvelope(g,patches[j]));
    return !independentSweeps(g,envelopes.get(j),envelope,clearance);
   });
-  if(conflict)continue;
+  if(conflict)return false;
   if(envelope)envelopes.set(patches.length,envelope);
   for(const f of p.replace)replaced.add(f);
   for(const f of fit.supportFaces||[])supports.add(f);
-  shifts.push(fit.stats.maxDisplacement);patches.push(p);boxes.push(b);sourceCount+=p.replace.length;childCount+=p.parents.length;opposite++;
+  shifts.push(fit.stats.maxDisplacement);patches.push(p);boxes.push(b);sourceCount+=p.replace.length;childCount+=p.parents.length;
   maxDisplacement=Math.max(maxDisplacement,fit.stats.maxDisplacement);
+  return true;
  }
+ const extra=pending.filter(p=>p.flankRegion?.length);
+ for(const [i,pocket] of extra.entries()){
+  progress(.65+.22*i/extra.length,'Zweite Rinnenflanke '+(i+1)+' von '+extra.length+' prüfen');
+  const flank=root.SurfaceFlank214||(typeof require==='function'&&require('./surface-flank-v214.js'));
+  const opts=pocketOptions(g,pocket,pocket.flankRegion,options,pos,locked,maxMove);
+  opts.flankBudget=flankBudget;opts.unavailableSupportFaces=replaced;
+  const primary=patches[chosen.get(pocket)];
+  let fit;
+  try{fit=flank.rebuildOppositeFlank(g,pocket.flankRegion,opts,primary?{patch:primary}:null);}
+  catch(e){if(!e.pocketValidation)throw e;limited++;continue;}
+  if(!fit)continue;
+  if(reserve(fit))opposite++;
+ }
+ // A later search must not undo existing point repairs by taking over
+ // their wall-probe or triangle neighborhood incidentally. This conservative
+ // reservation also covers proposals that may be rejected by the final guard.
+ const pointBoxes=[],reservedPoints=new Set();
+ if(scan.fieldSites?.length||extra.length){
+  for(const [v,q] of scan.moves){
+   const box=pointEnvelope(g,scan.moves,v,q);
+   if(!boxes.some(b=>overlaps(box,b))){pointBoxes.push(box);reservedPoints.add(v);}
+  }
+ }
+ const clearsPointRepairs=fit=>{
+  for(const f of fit.supportFaces||[])for(let k=0;k<3;k++)if(reservedPoints.has(g.idx[3*f+k]))return false;
+  const box=pocketBounds(g,fit.patch);
+  return !pointBoxes.some(b=>overlaps(box,b));
+ };
+ // Geometrically independent fields run after the previously accepted caps.
+ // Their floor, shoulder and wall witnesses belong to the same original mesh.
+ let fieldCount=0;
+ const sites=scan.fieldSites||[],fieldBudget={};
+ for(const [i,site] of sites.entries()){
+  if(fieldBudget.exhausted)break;
+  progress(.87+.07*i/sites.length,'Weitere Vertiefungen mit ihrer Umgebung vergleichen');
+  const field=root.SurfaceField214||(typeof require==='function'&&require('./surface-field-v214.js'));
+  const opts=pocketOptions(g,site,site.region,options,pos,locked,maxMove);
+  opts.fieldBudget=fieldBudget;opts.unavailableSupportFaces=replaced;opts.protectedFaces=supports;
+  let fit;
+  try{fit=field.rebuild(g,site,opts);}
+  catch(e){if(!e.pocketValidation)throw e;limited++;continue;}
+  if(fit&&clearsPointRepairs(fit)&&reserve(fit))fieldCount++;
+ }
+ let wideCount=0;
+ for(const [i,pocket] of extra.entries()){
+  if(flankBudget.additionalCharts>=16000){limited++;break;}
+  progress(.94+.06*i/extra.length,'Breitere Schultern an verbliebenen Vertiefungen prüfen');
+  const flank=root.SurfaceFlank214||(typeof require==='function'&&require('./surface-flank-v214.js'));
+  const opts=pocketOptions(g,pocket,pocket.flankRegion,options,pos,locked,maxMove);
+  opts.flankBudget=flankBudget;opts.unavailableSupportFaces=replaced;opts.protectedFaces=supports;
+  for(const fit of flank.additionalFits(g,pocket.flankRegion,opts)){
+   if(clearsPointRepairs(fit)&&reserve(fit))wideCount++;
+  }
+ }
+ if(fieldBudget.limited)limited++;
  if(flankBudget.limited)limited++;
  let patch;
  if(patches.length){
@@ -549,7 +608,16 @@ function repairPockets(g,scan,options,pos,locked,progress){
   }
   patch.replace.sort();
  }
- return {patch,boxes,maxDisplacement,rejected,limited,grooves:grooves+opposite,opposite,pocketCount,supports};
+ return {patch,boxes,maxDisplacement,rejected,limited,grooves:grooves+opposite,opposite,pocketCount,fieldCount,wideCount,supports};
+}
+function pointEnvelope(g,moves,v,q){
+  const p=point(g,v),end=p.map((x,k)=>x+4.01*(q[k]-x));
+  const box=p.map((x,k)=>Math.min(x,end[k])).concat(p.map((x,k)=>Math.max(x,end[k])));
+  function include(f){for(let j=0;j<3;j++){const v=3*g.idx[3*f+j];for(let k=0;k<3;k++){
+   const x=g.xyz[v+k],y=moves.get(v/3)?.[k]??x;box[k]=Math.min(box[k],x,y);box[k+3]=Math.max(box[k+3],x,y);
+  }}}
+  for(let j=g.offsets[v];j<g.offsets[v+1];j++){const f=g.inc[j];include(f);for(let k=0;k<3;k++){const h=g.neighbors[3*f+k];if(h>=0)include(h);}}
+  return box;
 }
 // Two deformations may be checked separately only when their original
 // incident faces, neighboring angle tests, final triangles and directional
@@ -558,12 +626,7 @@ function independentRegions(g,moves,pocketBoxes){
  const vertices=[],root=new Int32Array(moves.size),boxes=[];
  function find(i){while(root[i]!==i){root[i]=root[root[i]];i=root[i];}return i;}
  for(const [v,q] of moves){
-  const p=point(g,v),end=p.map((x,k)=>x+4.01*(q[k]-x));
-  const box=p.map((x,k)=>Math.min(x,end[k])).concat(p.map((x,k)=>Math.max(x,end[k])));
-  function include(f){for(let j=0;j<3;j++){const v=3*g.idx[3*f+j];for(let k=0;k<3;k++){
-   const x=g.xyz[v+k],y=moves.get(v/3)?.[k]??x;box[k]=Math.min(box[k],x,y);box[k+3]=Math.max(box[k+3],x,y);
-  }}}
-  for(let j=g.offsets[v];j<g.offsets[v+1];j++){const f=g.inc[j];include(f);for(let k=0;k<3;k++){const h=g.neighbors[3*f+k];if(h>=0)include(h);}}
+  const box=pointEnvelope(g,moves,v,q);
   // The wall probes and the neighboring triangles used to verify this move
   // must still see the same surface after the pocket replacement.
   if(pocketBoxes.some(b=>overlaps(box,b)))continue;
@@ -627,7 +690,7 @@ function repair(g,scan,options,progress=()=>{}){
  const featureVertices=vertices.filter(v=>scan.tools?.has(v));
  const smoothed=featureVertices.filter(v=>scan.tools.get(v)==='smooth').length;
  const stats={...scan.stats,smoothed,removed:featureVertices.length-smoothed,filled:vertices.length-featureVertices.length,limited:scan.stats.limited||guardLimited>0||caps.limited>0,guardLimited,rejectedRegions,
-  acceptedVertices:vertices.length,roundPatches:regions,pocketPatches:caps.pocketCount,groovePatches:caps.grooves,oppositeFlanks:caps.opposite,rejectedPockets:caps.rejected,
+  acceptedVertices:vertices.length,roundPatches:regions,pocketPatches:caps.pocketCount,groovePatches:caps.grooves,oppositeFlanks:caps.opposite,fieldPatches:caps.fieldCount+caps.wideCount,shoulderFields:caps.fieldCount,wideFlanks:caps.wideCount,rejectedPockets:caps.rejected,
   pocketValidationLimited:caps.limited,pocketProtectedVertices,colorBlocked:protectedCount,maxDisplacement:Math.max(max,caps.maxDisplacement),...guard};
  let changed=affected(g,moves);
  if(caps.patch){

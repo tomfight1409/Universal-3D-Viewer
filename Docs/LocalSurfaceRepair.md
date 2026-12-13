@@ -98,3 +98,9 @@ Auffüllen und Rekonstruktion sind anfangs voll aktiviert. Glätten und Abtragen
 **Gesamtes Modell reparieren** untersucht jede geladene Objektgruppe in Originalauflösung. Dafür kann die Auswahl leer sein. Auch mit einer vorhandenen Markierung läuft die Suche modellweit. Die Zahl der untersuchten Dreiecke bezieht sich auf diese erste Prüfung. Der Worker untersucht örtliche Verdachtsstellen genauer und kann in einem Durchgang mehrere Krater und Rinnen auf verschiedenen Bauteilen reparieren. Wo eine zuverlässige Form, Farbzuordnung oder ein freier Arbeitsraum fehlt, lässt er die Stelle aus. Die Meldung „Prüfgrenze“ weist auf begrenzte Detailsuchen hin. Für eine gezielte Reparatur innerhalb einer Markierung gibt es **Reparieren**.
 
 R10 sucht im Umfeld einer bestätigten Kratertasche auch an der gegenüberliegenden Rinnenflanke eine eigene gekrümmte Außenfläche. Am vierfarbigen Trike genügt die Standardeinstellung. [Messwerte, Durchgang und Grenzen](TrikeValidation.md)
+
+## R11 · Kleine Vertiefungen neben tiefen Falten
+
+Für die automatische Suche **Reparatur** öffnen und **Gesamtes Modell reparieren** drücken. Eine Markierung ist dafür entbehrlich. Der Schalter prüft alle Objektgruppen unabhängig von der Kamera. Bei hoher Empfindlichkeit untersucht er auch flachere Stellen. Die Stärke **Rekonstruktion** muss für die zusätzlichen Flächen größer als null sein. In der Grundeinstellung ist sie aktiv.
+
+Der Viewer prüft, ob die Rundung auf mehreren Seiten einer Mulde zusammenpasst und ob dahinter Material zum selben Bauteil gehört. Er lässt unsichere Stellen und erkennbare regelmäßige Vertiefungen aus. Der Hinweis auf eine Prüfgrenze bedeutet, dass die Feinauswertung begrenzt war. Die Zählung untersuchter Dreiecke bezieht sich auf den Suchlauf. Sie sagt nichts darüber aus, wie viele Vertiefungen vollständig verschwunden sind. Mit **Rückgängig** lässt sich der gesicherte Zustand zurückholen.

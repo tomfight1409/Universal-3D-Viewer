@@ -305,3 +305,11 @@ Im einfachen Reparaturmenü wirken vier Stärkeregler auf automatische und manue
 Eine separat an stationäre Schultern angepasste Fläche erreicht die Gegenflanke der Bügelrinne. Der erste Integrationsversuch fand eine geeignete Fläche, verwarf sie aber wegen überschneidender achsenparalleler Hüllboxen. Die ursprünglichen Dreiecke beider Änderungen hatten nur einen fixierten Randpunkt gemeinsam. Für diesen Fall verlangt die endgültige Integration eine nachgewiesene räumliche Trennung aller übrigen alten und neuen Eckpunkte.
 
 Standardlauf am Original-Trike ohne Auswahl: 2.268.770 untersuchte Dreiecke, 27 rekonstruierte Taschen, 19 zusätzliche Flanken und 1.209 angehobene Einzelpunkte. Die zweite festgelegte Messstelle wurde 0,03133 mm flacher. Die beiden zunächst verdächtigen Luftsegmente lagen in einer nach außen mündenden Unterhöhlung der beschädigten Lippe. Die dichte Prüfung des benachbarten, getrennten Durchgangs bestätigte unveränderte Wände. [Bild- und Messnachweis](TrikeValidation.md) · [Verfahren und Review](ClaudeReview.md)
+
+## 13.12.2026 · V2.14 Beta R11
+
+- Die Nutzeransicht von R10 am Original reproduziert. Ein erster erweiterter Suchlauf verfehlte sämtliche 817 tieferen Vergleichsproben. Deshalb unabhängige Mulden, versetzte Mittelpunkte und größere Suchradien für zurückgefaltete Wände ergänzt.
+- Mehrere Anhebungen im selben Modell gegen schon geprüfte Änderungen, Schulter- und Rückwandbelege gesperrt. Die breite Anpassung erhält eine Höhenreserve. Gemeinsame Rechengrenzen nach dem [Claude-Review](ClaudeReview.md) ergänzt.
+- 134 Node-Tests, WebGL, Projektwiederherstellung und Mobile Safari im Simulator bestanden. Der vollständige 3MF-Rückimport bestätigte alle 2.268.508 Ergebnisdreiecke und vier Farben.
+- Bei 300 % und Standardstärken 34 zusätzliche Stellen im Gesamtmodell. Am Bügel verbesserten sich 110 von 817 tiefen Messproben. Die meisten sichtbaren Vertiefungen bestehen weiter. Gegenüber R10 blieben beide Kanalwände und die bereits reparierten Rinnenstrahlen erhalten. Laufzeit in der Desktop-Probe 89,4 s gegenüber 37,3 s. Details und verbleibende Überstände im [Prüfbericht](TrikeValidation.md).
+- Getrennte R11-Seite und aktualisierter Offline-Cache. V2.13.5 und die stabile Hauptseite bleiben als Rückfall erhalten. Keine privaten Modelle oder Bilder im Git-Stand.

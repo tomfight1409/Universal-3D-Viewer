@@ -145,3 +145,7 @@ Für die gegenüberliegende Rinnenflanke fehlt eine unabhängig bestätigte Ersa
 ## Nach Beta R10
 
 Die zweite Bügelflanke ist mit einer eigenständigen Schulteranpassung im Gesamtmodellpfad erfasst. Offen bleiben unklare Sollformen, sehr eng benachbarte Änderungen ohne beweisbare Trennung und die Abdeckung bei ausgeschöpftem Prüfbudget. Die 157 festen Rinnenstrahlen und die räumlich klassifizierten Luftintervalle im Nebenkanal bilden den Vergleichsstand für weitere Verfahren. [R10-Prüfung](TrikeValidation.md)
+
+## Nach Beta R11
+
+In der gemeldeten Bügelansicht bleiben viele Vertiefungen sichtbar. Für den nächsten Schritt an den 27 bisher kaum verbesserten Bereichen getrennt feststellen, ob eine geschlossene Mulde, eine Falte oder ein seitlicher Luftweg vorliegt. Eine zusammenhängende Konturanpassung über benachbarte Schnitte soll gegenüber R11 mehr Flächen erreichen, ohne belegte Durchgänge oder bereits gute Stellen zu verändern. Die verlängerte Laufzeit des automatischen Suchlaufs und die drei verschlechterten Abstände im Messraster bleiben offene Punkte. [Messwerte](TrikeValidation.md)

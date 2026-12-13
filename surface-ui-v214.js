@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r10');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r11');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -450,11 +450,11 @@ async function buildPlan(token,options){
   marking=false;proposal=null;compared=false;clearDisplay();
   const rows=new Map(),descriptions=[],regions=[],groupBounds=new Map();
   let unchangedGroups=0,maxDisplacement=0,roundPatches=0,usedDefaultSensitivity=false;
-  const scanReport={groups:0,faces:0,limited:0,blocked:0,moved:0,pockets:0,grooves:0,opposite:0,smoothed:0,removed:0};
+  const scanReport={groups:0,faces:0,limited:0,blocked:0,moved:0,pockets:0,grooves:0,opposite:0,fields:0,smoothed:0,removed:0};
   function record(fit){
     scanReport.moved+=fit.vertices.length;
     scanReport.pockets+=fit.stats.pocketPatches||0;scanReport.grooves+=fit.stats.groovePatches||0;
-    scanReport.opposite+=fit.stats.oppositeFlanks||0;
+    scanReport.opposite+=fit.stats.oppositeFlanks||0;scanReport.fields+=fit.stats.fieldPatches||0;
     scanReport.smoothed+=fit.stats.smoothed||0;scanReport.removed+=fit.stats.removed||0;
   }
   const unchangedReasons=new Set();
@@ -579,6 +579,7 @@ el('EasyAll').onclick=()=>run(async token=>{
   if(scan.removed)changes.push(count(scan.removed)+(scan.removed===1?' Punkt abgetragen':' Punkte abgetragen'));
   if(scan.pockets)changes.push(count(scan.pockets)+(scan.pockets===1?' Kratertasche rekonstruiert':' Kratertaschen rekonstruiert'));
   if(scan.opposite)changes.push(count(scan.opposite)+(scan.opposite===1?' gegenüberliegende Rinnenflanke rekonstruiert':' gegenüberliegende Rinnenflanken rekonstruiert'));
+  if(scan.fields)changes.push('in '+count(scan.fields)+(scan.fields===1?' weiterer Vertiefung':' weiteren Vertiefungen')+' Material ergänzt');
   const adjacent=scan.grooves-scan.opposite;
   const grooves=adjacent?' '+count(adjacent)+(adjacent===1?' angrenzende Rinnenflanke angehoben.':' angrenzende Rinnenflanken angehoben.'):'';
   status(summary+' '+changes.join(', ')+' und gesichert.'+grooves+limit+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');

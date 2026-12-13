@@ -399,13 +399,21 @@ function triangulate(chart,ref,disk,ctx,opts){
    const [x,y]=xy[i];verts[i]=chart.world(x,y,ref.at(x,y)+residual[i]).map(Math.fround);
   }
  }
+ const source=[...set].map(f=>({t:ids(ctx.g,f).map(chart.p2),f}));
+ // A wider fit can extrapolate past the local curvature. Retain part of
+ // the measured deficit at each new vertex, using the outermost original
+ // layer. All subsequent tests must use the final Float32 positions.
+ if(disk.riseReserve)for(let i=0;i<verts.length;i++)if(keys[i]<0){
+  const [x,y,z]=local(verts[i]),old=at(source,x,y,true);
+  if(!old)return null;
+  if(z>old.z)verts[i]=chart.world(x,y,z-disk.riseReserve*(z-old.z)).map(Math.fround);
+ }
  const projected=verts.map(local),tris=children.map(c=>c.map(i=>projected[i]));
  if(new Set(verts.map(p=>p.join(','))).size!==verts.length)return null;
  for(const t of tris){
   const area=orient(...t),sides=t.reduce((s,p,k)=>s+len(sub(p,t[(k+1)%3]))**2,0);
   if(area<=1e-9||2*Math.sqrt(3)*area/sides<.018)return null;
  }
- const source=[...set].map(f=>({t:ids(ctx.g,f).map(chart.p2),f}));
  function at(tris,x,y,returnFaces){
   let highest=-Infinity,parent=-1;
   for(let k=0;k<tris.length;k++){
@@ -1067,6 +1075,6 @@ function rebuild(g,faces,opt={}){
  return packed;
 }
 // Only the independently fitted flank chart needs these reconstruction primitives.
-const flankGeometry={automaticContext,sectorLift,boundaryDisk,triangulate,valid,checkedAutomaticPatch,patchContinuity};
+const flankGeometry={fitQuadratic,automaticContext,sectorLift,boundaryDisk,triangulate,valid,checkedAutomaticPatch,patchContinuity};
 const api={rebuild,rebuildPockets,rebuildPocketAndGroove,flankGeometry};root.SurfaceRound214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

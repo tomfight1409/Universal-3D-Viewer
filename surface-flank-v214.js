@@ -95,36 +95,63 @@ function suitableDisk(g,set,geometry,ctx,opt,blocked){
  return shoulders?{...disk,set,rim,uv:disk.ring.map(chart.p2),folded:true,shoulders}:null;
 }
 function dotBasis(c,x,y){return c[0]+c[1]*x+c[2]*y+c[3]*x*x+c[4]*x*y+c[5]*y*y;}
-function rebuildOppositeFlank(g,faces,opt={},priorFit=null){
+// Direct evidence of a nearby fold prioritizes additional, wider shoulder
+// charts. The face fan alone may lie entirely on the bottom of a depression.
+function nearFold(g,seed,ctx){
+ const n=[0,0,0],seen=new Set(seed.fan);
+ for(const f of seed.fan)for(let k=0;k<3;k++)n[k]+=g.normals[3*f+k]*g.areas[f];
+ const axis=unit(n);let front=seed.fan,fold=false;
+ for(let ring=0;ring<2;ring++){
+  front=grow(g,front,seen);
+  for(const f of front){
+   if(!ctx.allowed.has(f))return false;
+   if(dot(normal(g,f),axis)<-.10)fold=true;
+  }
+ }
+ return fold;
+}
+function* proposals(g,faces,opt,priorFit,additional){
  const pocket=opt.pockets?.[0],strength=opt.toolStrengths?.reconstruct??1;
  if(!pocket?.faces?.length||!(strength>0)||!faces?.length)return null;
  // Only geometry-derived hinge classifications are shared across overlapping
  // search regions. Never cache color, lock, shoulder or contact decisions.
  const work=opt.flankBudget||{};
+ if(work.mesh!==g){work.testedFloors=undefined;work.additionalCharts=0;}
  if(!work.hinges||work.hinges.size>32000||work.mesh!==g){work.hinges=new Map();work.mesh=g;}
+ if(additional&&work.additionalCharts>=16000){work.limited=true;return;}
  const ctx=automaticContext(g,faces,opt,work.hinges);if(!ctx)return null;
  ctx.maxMove=opt.maxMove;
  const blocked=new Set(pocket.faces);
+ if(additional){
+  for(const f of faces)if(opt.unavailableSupportFaces?.has(f)||opt.protectedFaces?.has(f))blocked.add(f);
+ }
  for(const f of priorFit?.patch?.replace||[])blocked.add(f);
- const candidates=seeds(g,ctx,blocked);
+ let candidates=seeds(g,ctx,blocked);
  const best=[],rank=(a,b)=>b.merit-a.merit||a.score-b.score;
- if(candidates.length>84)work.limited=true;
- const sizes=[6.3,4],minSignal=.035+.012*(3-(opt.fillSensitivity??1));
- for(const seed of candidates.slice(0,84)){
+ let counter='charts',limit=36000,sizes=[6.3,4];
+ if(additional){
+  counter='additionalCharts';limit=16000;sizes=[9.2,12.4];
+  if(!work.testedFloors)work.testedFloors=new Set();
+  candidates=candidates.filter(seed=>!work.testedFloors.has(seed.v)&&nearFold(g,seed,ctx));
+ }else if(candidates.length>84)work.limited=true;
+ const minSignal=.035+.012*(3-(opt.fillSensitivity??1));
+ for(const seed of additional?candidates:candidates.slice(0,84)){
+  if(additional)work.testedFloors.add(seed.v);
   for(const scale of sizes){
-   if((work.charts||0)>=36000){work.limited=true;break;}
-   work.charts=(work.charts||0)+1;
+   if((work[counter]||0)>=limit){work.limited=true;break;}
+   work[counter]=(work[counter]||0)+1;
    const evidence={};
    if(!sectorLift(g,seed.v,seed.pitch,ctx,scale,minSignal,evidence))continue;
    for(const start of seed.fan){
     const set=new Set([start]);let frontier=[start];
-    for(let rings=1;rings<=7;rings++){
+    for(let rings=1;rings<=(additional?10:7);rings++){
      frontier=grow(g,frontier,set);
      if(set.size>140||frontier.some(f=>blocked.has(f)||!ctx.allowed.has(f)))break;
      if(rings<4||set.size<20)continue;
      const disk=suitableDisk(g,set,evidence,ctx,opt,blocked);if(!disk)continue;
      // Keep the entire footprint until all local comparisons finish.
      disk.set=new Set(set);
+     if(additional)disk.riseReserve=.22;
      const patch=triangulate(evidence.chart,evidence.ref,disk,ctx,opt);
      if(!patch)continue;
      const score=patchContinuity(g,patch,true);if(!Number.isFinite(score))continue;
@@ -135,10 +162,11 @@ function rebuildOppositeFlank(g,faces,opt={},priorFit=null){
     }
    }
   }
-  if(ctx.probes<=0||ctx.work<=0||ctx.audit<=0||work.charts>=36000){work.limited=true;break;}
+  if(ctx.probes<=0||ctx.work<=0||ctx.audit<=0||work[counter]>=limit){work.limited=true;break;}
  }
  const budget={walk:180000,rays:{left:3000000}};
  for(const {patch,shoulders} of best){
+  if(additional&&[...patch.set].some(f=>opt.unavailableSupportFaces?.has(f)||opt.protectedFaces?.has(f)))continue;
   const witnesses=new Set(shoulders);
   if(!Foot.verifySupportedDisk(g,[...patch.set],faces,patch.chart.n,budget,witnesses))continue;
   if(opt.unavailableSupportFaces&&[...witnesses].some(f=>opt.unavailableSupportFaces.has(f)))continue;
@@ -148,12 +176,21 @@ function rebuildOppositeFlank(g,faces,opt={},priorFit=null){
    if(result){
     result.stats.flankPatches=1;
     result.supportFaces=Uint32Array.from(witnesses).sort();
-    return result;
+    yield result;
+    if(!additional)return;
    }
   }catch(error){if(!error.pocketValidation)throw error;if(/limit|budget/i.test(error.message))work.limited=true;}
  }
  if(ctx.contact.left<=0||budget.rays.left<=0||budget.walk<=0||ctx.audit<=0)work.limited=true;
  return null;
 }
-const api={region,rebuildOppositeFlank};root.SurfaceFlank214=api;if(typeof module==='object')module.exports=api;
+function rebuildOppositeFlank(g,faces,opt={},priorFit=null){
+ return proposals(g,faces,opt,priorFit,false).next().value||null;
+}
+// All proposals are validated on the original mesh. The caller arbitrates
+// overlap and reserves both displaced faces and stationary witnesses between yields.
+function additionalFits(g,faces,opt={}){
+ return proposals(g,faces,opt,null,true);
+}
+const api={region,rebuildOppositeFlank,additionalFits};root.SurfaceFlank214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

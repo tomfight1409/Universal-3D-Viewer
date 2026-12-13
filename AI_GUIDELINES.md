@@ -11,3 +11,5 @@ Bei der Rekonstruktion gefalteter Flächen dürfen neu bestätigte Innenfaces sc
 Für die Bewertung einer erweiterten Reparatur zusätzlich die zuletzt geprüfte Reparatur mit derselben Kamera und demselben Tiefenstrahlenfeld vergleichen. Sowohl lokale Verbesserungen als auch mögliche Verschlechterungen an bereits gefüllten Flanken festhalten. [Erfahrungen am Bügel](Docs/LessonsLearned.md)
 
 Bei einem durch die Reparatur entfallenden Luftabschnitt den räumlichen Zusammenhang der Luft und ihre ursprünglichen Begrenzungsflächen prüfen. Eine gefaltete Kraterlippe und ein dahinter verlaufender Durchgang können am selben Blickstrahl auftreten. [Digitaler Nachweis](Docs/LessonsLearned.md)
+
+Ab R11 beziehen sich Aussagen über flächige Reparaturwirkung auf feste Messstellen im gesamten gemeldeten Ausschnitt. Überstände, unveränderte Extremstellen und die Kosten des Gesamtlaufs separat angeben. [Prüfung](Docs/TrikeValidation.md)
