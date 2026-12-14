@@ -313,3 +313,7 @@ Standardlauf am Original-Trike ohne Auswahl: 2.268.770 untersuchte Dreiecke, 27 
 - 134 Node-Tests, WebGL, Projektwiederherstellung und Mobile Safari im Simulator bestanden. Der vollständige 3MF-Rückimport bestätigte alle 2.268.508 Ergebnisdreiecke und vier Farben.
 - Bei 300 % und Standardstärken 34 zusätzliche Stellen im Gesamtmodell. Am Bügel verbesserten sich 110 von 817 tiefen Messproben. Die meisten sichtbaren Vertiefungen bestehen weiter. Gegenüber R10 blieben beide Kanalwände und die bereits reparierten Rinnenstrahlen erhalten. Laufzeit in der Desktop-Probe 89,4 s gegenüber 37,3 s. Details und verbleibende Überstände im [Prüfbericht](TrikeValidation.md).
 - Getrennte R11-Seite und aktualisierter Offline-Cache. V2.13.5 und die stabile Hauptseite bleiben als Rückfall erhalten. Keine privaten Modelle oder Bilder im Git-Stand.
+
+
+## R12 – Konturrekonstruktion (14.12.2026, Entwicklungskandidat)
+Zusätzliche zusammenhängende Querschnittskontur im Zweig feat/v214-r12-contour implementiert, fünf synthetische Testgruppen bestanden. Einzelvorschläge validiert; kein zusätzlicher Erfolg in integrierten synthetischen Fällen nachgewiesen. Keine Freigabe und keine Änderung von main. Verbleibende 27 Bereiche, offene Durchgänge, 8.786 Referenzstrahlen, reale End-to-End-Laufzeit und vollständiger Vierfarben-Export nach [R12-ContourValidation.md](R12-ContourValidation.md) prüfen.
