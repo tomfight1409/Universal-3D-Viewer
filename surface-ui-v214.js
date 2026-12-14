@@ -455,7 +455,6 @@ async function buildPlan(token,options){
     scanReport.moved+=fit.vertices.length;
     scanReport.pockets+=fit.stats.pocketPatches||0;scanReport.grooves+=fit.stats.groovePatches||0;
     scanReport.opposite+=fit.stats.oppositeFlanks||0;scanReport.fields+=fit.stats.fieldPatches||0;scanReport.contours+=fit.stats.contourPatches||0;
-    for(const [k,v] of Object.entries(fit.stats.contourReasons||{}))scanReport.contourReasons[k]=(scanReport.contourReasons[k]||0)+v;
     scanReport.smoothed+=fit.stats.smoothed||0;scanReport.removed+=fit.stats.removed||0;
   }
   const unchangedReasons=new Set();
@@ -478,6 +477,7 @@ async function buildPlan(token,options){
       const result=await request('autoModel',{scanId:scan.id,options:{...options,...color}},
         [color.current.buffer,color.original.buffer,color.lockedVertices.buffer]);check(token);
       faces=result.faces;fit=result.fit;
+      for(const [k,v] of Object.entries(result.stats.contourReasons||{}))scanReport.contourReasons[k]=(scanReport.contourReasons[k]||0)+v;
       if(result.stats.limited&&!scan.stats.limited)scanReport.limited++;
     }else{
       await groupWorker(g,token);groupBounds.set(g,workerBounds);
