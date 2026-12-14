@@ -141,7 +141,7 @@ function find(g,options={},progress=()=>{}){
   const s=raw[i],h=pairedShoulders(g,s,i+1,mark);
   if(h>0){s.rank=h*Math.sqrt(s.score);ranked.push(s);}
  }
- const {order,known}=candidateOrder(g,raw,ranked,options.fieldPockets),sites=[];
+ const {order,known}=candidateOrder(g,raw,ranked,options.fieldPockets),sites=[],contourSites=[];
  const limit=Math.min(order.length,14000),minSignal=.025+.018*(3-(options.fillSensitivity??1));
  let faces=0,steps=0,limited=limit<order.length;
  for(;steps<limit;steps++){
@@ -166,14 +166,18 @@ function find(g,options={},progress=()=>{}){
    // are re-evaluated with real colors and all earlier plans in rebuild().
    for(const rings of [3,4,2,5])if(patchAt(g,site,trial,ctx,w,rings,1)||patchAt(g,site,trial,ctx,w,rings,.65)){promising=true;break;}
   }
-  if(!radii.length||!region||!promising&&!known.has(site.vertex))continue;
+  if(!radii.length||!region)continue;
+  if(!promising&&!known.has(site.vertex)){
+   if(contourSites.length<96)contourSites.push({...site,region,radii});
+   continue;
+  }
   if(faces+region.length>175000){limited=true;break;}
   sites.push({...site,region,radii:known.has(site.vertex)?undefined:radii});faces+=region.length;
   // A second nearby witness may have a different collar. Do not blanket
   // exclude neighboring sites merely because the first one passed a fit.
  }
  progress(1,'Mulden mit gestützten Schultern erfasst');
- return {sites,stats:{scannedFaces:g.faces,qualified:raw.length,examined:raw.length,shoulders:ranked.length,fineExamined:steps,sites:sites.length,regionFaces:faces,limited}};
+ return {sites,contourSites,stats:{scannedFaces:g.faces,qualified:raw.length,examined:raw.length,shoulders:ranked.length,fineExamined:steps,sites:sites.length,regionFaces:faces,limited}};
 }
 // A clean elliptical dish is a plausible design even when it has a backed
 // floor and a flat lip. Test observed deficit against smooth coaxial level
@@ -253,14 +257,71 @@ function regularDish(g,evidence){
  }
  return false;
 }
-function patchAt(g,site,opt,ctx,w,ringCount,factor){
+// R12: connected cross sections in a common tangent chart. The two
+// independently fitted R11 reference models remain an upper bound.
+// Separate shoulder pairs and the longitudinal end caps must be intact.
+// No extrapolation across an unobserved slice, opening or protected face.
+function contourProfile(g,w,ctx,unavailable){
+ const {chart,ref}=w,knots=[-.60,-.30,0,.30,.60],tol=Math.min(.055,Math.max(.018,1.5*ref.error));
+ const read=(x,y)=>{
+  const p=chart.sample(x,y);if(!p||unavailable?.has(p[3]))return null;
+  const [a,b,z,f]=p,m=ref.c,e=z-value(m,a,b);
+  if(Math.abs(e)>tol)return null;
+  const dx=m[1]+2*m[3]*a+m[4]*b,dy=m[2]+m[4]*a+2*m[5]*b;
+  const n=normal(g,f),alignment=(dot(n,chart.n)-dot(n,chart.u)*dx-dot(n,chart.v)*dy)/Math.hypot(1,dx,dy);
+  if(alignment<.85)return null;
+  return {e,f};
+ };
+ for(const angle of [0,Math.PI/2,Math.PI/4,-Math.PI/4]){
+  const c=Math.cos(angle),s=Math.sin(angle),at=(a,b)=>[c*a-s*b,s*a+c*b],xy=(x,y)=>[c*x+s*y,-s*x+c*y];
+  const support=new Set(),left=new Set(),right=new Set(),rows=[];
+  let good=true;
+  for(const a of knots){
+   const sides=[];
+   for(const side of [-1,1]){
+    const p=read(...at(a,side*.72)),q=read(...at(a,side*.96));
+    if(!p||!q||p.f===q.f||Math.abs(p.e-q.e)>tol){good=false;break;}
+    support.add(p.f);support.add(q.f);(side<0?left:right).add(p.f);(side<0?left:right).add(q.f);
+    sides.push(Math.min(p.e,q.e));
+   }
+   if(!good)break;
+   if(rows.length&&sides.some((v,i)=>Math.abs(v-rows[rows.length-1][i])>tol)){good=false;break;}
+   rows.push(sides);
+  }
+  if(!good||left.size<5||right.size<5||[...left].some(f=>right.has(f)))continue;
+  // A bounded trench has healthy transverse end sections. A continuing
+  // groove or a lateral exit must never be treated as a closed basin.
+  const ends=[];
+  for(const a of [-.94,.94]){
+   const end=new Set();
+   for(const b of [-.32,0,.32]){
+    const p=read(...at(a,b));if(!p){good=false;break;}end.add(p.f);support.add(p.f);
+   }
+   if(end.size<2)good=false;ends.push(end);
+  }
+  if(!good||[...ends[0]].some(f=>ends[1].has(f)))continue;
+  const target=(x,y)=>{
+   const [a,b]=xy(x,y);
+   if(Math.abs(a)>.60||Math.abs(b)>.68)return null;
+   const t=Math.max(0,Math.min(3.999999999,(a+.60)/.30)),j=Math.floor(t),u=t-j,v=(b/.72+1)*.5;
+   const residual=(1-u)*((1-v)*rows[j][0]+v*rows[j][1])+u*((1-v)*rows[j+1][0]+v*rows[j+1][1]);
+   const cap=Math.min(...ref.models.map(m=>value(m,x,y)));
+   // Only lift toward the lower of the independent reference and the
+   // interpolated cross-section. Positive residuals never raise that cap.
+   return Math.min(cap,value(ref.c,x,y)+Math.min(0,residual));
+  };
+  return {target,support,axis:angle,sections:rows.length};
+ }
+ return null;
+}
+function patchAt(g,site,opt,ctx,w,ringCount,factor,contour=null){
  const {chart,ref,signal,samples}=w,radius=chart.radius;
  const fan=g.inc.subarray(g.offsets[site.vertex],g.offsets[site.vertex+1]);
  const first=ctx.selected.get(fan[0]),current=opt.current[first],original=opt.original[first];
  if(current===0xffffffff||original===0xffffffff)return null;
  function eligible(f){
   const i=ctx.selected.get(f);
-  return f>=0&&i!==undefined&&ctx.allowed.has(f)&&!opt.protectedFaces?.has(f)&&!opt.unavailableSupportFaces?.has(f)&&
+  return f>=0&&i!==undefined&&ctx.allowed.has(f)&&!opt.protectedFaces?.has(f)&&!opt.unavailableSupportFaces?.has(f)&&!contour?.support.has(f)&&
    opt.current[i]===current&&opt.original[i]===original&&dot(normal(g,f),chart.n)>.13&&ids(g,f).every(v=>{
     const p=chart.p2(v);return Math.hypot(p[0],p[1])<.93;
    });
@@ -277,7 +338,7 @@ function patchAt(g,site,opt,ctx,w,ringCount,factor){
  const rim=new Set(disk.ring),vertices=[...disk.vertices],local=new Map(vertices.map((v,i)=>[v,i])),moving=[];
  const dirs=new Set(),rough=[];
  const depths=vertices.map(v=>{
-  const [x,y,z]=chart.p2(v),d=Math.min(...ref.models.map(c=>value(c,x,y)))-z;
+  const [x,y,z]=chart.p2(v),height=contour?contour.target(x,y):Math.min(...ref.models.map(c=>value(c,x,y))),d=height===null?0:height-z;
   if(Math.hypot(x,y)>.93)return NaN;
   if(!rim.has(v)&&d>1.3*ref.error){
    const sector=Math.floor((Math.atan2(y,x)+Math.PI)*4/Math.PI)%8;
@@ -317,7 +378,7 @@ function patchAt(g,site,opt,ctx,w,ringCount,factor){
  const max=Math.max(...vertices.map((v,i)=>Math.hypot(...verts[i].map((x,k)=>x-ctx.point(v)[k]))));if(max>opt.maxMove)return null;
  const patch={chart,set,verts,children,keys,parents:source,max,depth:signal*radius,deepest:delta[local.get(site.vertex)]};
  const score=patchContinuity(g,patch,true);if(!Number.isFinite(score))return null;
- return {patch,score,anchors:Array.from(anchors.values(),s=>s.f)};
+ return {patch,score,anchors:[...new Set([...Array.from(anchors.values(),s=>s.f),...(contour?.support||[])])]};
 }
 function rebuild(g,site,opt){
  // Limit total work per object as well as work on any individual floor.
@@ -328,7 +389,10 @@ function rebuild(g,site,opt){
  if(total.sites--<=0||total.candidates<=0||total.walk<=0||total.rays<=0||total.contact<=0){
   total.limited=total.exhausted=true;return null;
  }
- const ctx=automaticContext(g,site.region,opt);if(!ctx)return null;
+ const fan=g.inc.subarray(g.offsets[site.vertex],g.offsets[site.vertex+1]);
+ if(fan.some(f=>opt.protectedFaces?.has(f)||opt.unavailableSupportFaces?.has(f)))return null;
+ const edgeCache=total.edgeCache??=new Map();if(edgeCache.size>60000)edgeCache.clear();
+ const ctx=automaticContext(g,site.region,opt,edgeCache);if(!ctx)return null;
  ctx.maxMove=opt.maxMove;
  const best=[];
  for(const scale of site.radii||[4,6.3,5.1]){
@@ -361,5 +425,54 @@ function rebuild(g,site,opt){
  }
  return null;
 }
-const api={find,rebuild};root.SurfaceField214=api;if(typeof module==='object')module.exports=api;
+// A separate bounded second pass, after R11 has reserved its accepted
+// sources and witnesses. Every accepted contour is still a connected disk
+// with its original triangulation, exact seam and original face parents.
+function rebuildContour(g,site,opt){
+ const total=opt.contourBudget||{};
+ total.sites??=96;total.charts??=192;total.candidates??=192;
+ total.walk??=2400000;total.rays??=18000000;total.contact??=9600000;
+ const stop=()=>total.sites<=0||total.charts<=0||total.candidates<=0||total.walk<=0||total.rays<=0||total.contact<=0;
+ if(stop()){total.limited=total.exhausted=true;return null;}total.sites--;
+ const fan=g.inc.subarray(g.offsets[site.vertex],g.offsets[site.vertex+1]);
+ if(!fan.length||fan.some(f=>opt.protectedFaces?.has(f)||opt.unavailableSupportFaces?.has(f)))return null;
+ const edgeCache=total.edgeCache??=new Map();if(edgeCache.size>60000)edgeCache.clear();
+ const ctx=automaticContext(g,site.region,opt,edgeCache);if(!ctx)return null;
+ ctx.maxMove=opt.maxMove;
+ const walk=Math.min(total.walk,180000),rays=Math.min(total.rays,3000000),contact=Math.min(total.contact,ctx.contact.left);
+ const budget={walk,rays:{left:rays}};ctx.contact.left=contact;
+ try{
+  for(const scale of [6.3,8,5.1]){
+   if(total.charts<=0||ctx.work<=0||ctx.probes<=0)break;
+   total.charts--;const w={};
+   if(!sectorLift(g,site.vertex,site.pitch,ctx,scale,.025+.018*(3-(opt.fillSensitivity??1)),w))continue;
+   if(regularDish(g,w))return null;
+   const contour=contourProfile(g,w,ctx,opt.unavailableSupportFaces);
+   if(!contour)continue;
+   const candidates=[];
+   for(const rings of [6,5,4,3])for(const fraction of [1,.65]){
+    const candidate=patchAt(g,site,opt,ctx,w,rings,fraction,contour);
+    if(candidate)candidates.push(candidate);
+   }
+   // More supported source area first; then lower seam error.
+   candidates.sort((a,b)=>b.patch.set.size-a.patch.set.size||a.score-b.score);
+   for(const {patch,anchors} of candidates){
+    if(total.candidates<=0||budget.walk<=0||budget.rays.left<=0||ctx.contact.left<=0||ctx.audit<=0)break;
+    total.candidates--;
+    const witnesses=new Set(anchors);
+    if(!Foot.verifyBackedDisk(g,[...patch.set],site.region,patch.chart.n,budget,witnesses))continue;
+    if(opt.unavailableSupportFaces&&[...witnesses].some(f=>opt.unavailableSupportFaces.has(f))||!valid(g,patch,ctx))continue;
+    try{
+     const fit=checkedAutomaticPatch(g,site.region,opt,ctx,patch);if(!fit)continue;
+     fit.supportFaces=Uint32Array.from(witnesses).sort();fit.stats.fieldPatches=1;fit.stats.contourSections=contour.sections;return fit;
+    }catch(e){if(!e.pocketValidation)throw e;if(/limit|budget/i.test(e.message))total.limited=true;}
+   }
+  }
+ }finally{
+  total.walk-=walk-budget.walk;total.rays-=rays-budget.rays.left;total.contact-=contact-ctx.contact.left;
+  if(stop()||budget.walk<=0||budget.rays.left<=0||ctx.contact.left<=0||ctx.audit<=0||ctx.work<=0||ctx.probes<=0)total.limited=true;
+ }
+ return null;
+}
+const api={find,rebuild,rebuildContour,contourProfile};root.SurfaceField214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);
