@@ -109,7 +109,7 @@ function refresh(){
   el('Clear').classList.toggle('has-selection',!!n);
   el('Clear').textContent=simple()?'Markierung löschen':'Auswahl leeren';
   el('Select').textContent=simple()?'Markieren':(marking?'Navigieren':'Bereich markieren');
-  const noTools=Object.values(levelFields).every(id=>Number(el(id).value)===0);
+  const noTools=el('Method').value!=='deep'&&Object.values(levelFields).every(id=>Number(el(id).value)===0);
   el('EasyRepair').disabled=unavailable||!n||noTools;
   el('EasyRepair').textContent=activeJob?.simpleRepair?'Wird repariert …':'Reparieren';
   el('EasyRepair').setAttribute('aria-busy',String(!!activeJob?.simpleRepair));
@@ -160,6 +160,7 @@ async function run(action,kind){
   try{
     if(kind==='preview'||token.simpleRepair||token.wholeModel)await host.next();
     check(token);
+    token.started=performance.now();
     await host.readback(token.wholeModel?(done,total)=>{
       check(token);status('Originalgeometrie einlesen · '+Math.round(100*done/total)+' %','working');
     }:undefined);check(token);
@@ -184,6 +185,14 @@ function settings(){
     formProtection:el('Form').checked,colorProtection:el('Color').checked,wallProtection:el('Wall').checked};
 }
 el('EasySensitivity').oninput=()=>{el('EasyValue').textContent=number('EasySensitivity')+' %';};
+el('Method').onchange=()=>{
+  const deep=el('Method').value==='deep';
+  el('DeepSettings').hidden=!deep;el('Levels').hidden=deep;
+  el('ContourDetails').hidden=true;optionsChanged();refresh();
+};
+el('DeepStrength').oninput=()=>{
+  el('DeepValue').textContent=number('DeepStrength')+' %';optionsChanged();
+};
 const levelFields={smooth:'LevelSmooth',fill:'LevelFill',remove:'LevelRemove',reconstruct:'LevelReconstruct'};
 function toolStrengths(){
   return Object.fromEntries(Object.entries(levelFields).map(([name,id])=>[name,number(id)/100]));
@@ -451,7 +460,23 @@ async function buildPlan(token,options){
   const rows=new Map(),descriptions=[],regions=[],groupBounds=new Map();
   let unchangedGroups=0,maxDisplacement=0,roundPatches=0,usedDefaultSensitivity=false;
   const scanReport={groups:0,faces:0,limited:0,blocked:0,moved:0,pockets:0,grooves:0,opposite:0,fields:0,contours:0,contourReasons:{},smoothed:0,removed:0};
+  scanReport.times={prepareMs:performance.now()-token.started};
+  const addTime=(k,v)=>{scanReport.times[k]=(scanReport.times[k]||0)+(v||0);};
+  function trackChecks(stats){
+    if(!stats.depth)return;
+    const d=stats.depth;
+    for(const k of ['attempts','detected','rejected'])scanReport[k]=(scanReport[k]||0)+(d[k]||0);
+    for(const [k,v] of Object.entries(d.reasons))scanReport.contourReasons[k]=(scanReport.contourReasons[k]||0)+v;
+    for(const k of ['sectionMs','fitMs','collisionMs','remeshMs'])addTime(k,d[k]);
+    for(const k of ['searchMs','standardMs'])addTime(k,stats[k]);
+  }
   function record(fit){
+    const d=fit.stats.depth;
+    if(d){
+      for(const k of ['accepted','flipped','second','moved'])scanReport['deep'+k]=(scanReport['deep'+k]||0)+d[k];
+      scanReport.maxShift=Math.max(scanReport.maxShift||0,d.maxShift);
+    }
+    scanReport.maxMove=Math.max(scanReport.maxMove||0,fit.stats.maxDisplacement||0);
     scanReport.moved+=fit.vertices.length;
     scanReport.pockets+=fit.stats.pocketPatches||0;scanReport.grooves+=fit.stats.groovePatches||0;
     scanReport.opposite+=fit.stats.oppositeFlanks||0;scanReport.fields+=fit.stats.fieldPatches||0;scanReport.contours+=fit.stats.contourPatches||0;
@@ -461,17 +486,19 @@ async function buildPlan(token,options){
   const work=token.wholeModel?host.groups.map(g=>[g,null]):selection;
   for(const [g,marked] of work){
     let faces=marked,fit;
+    const prepareStart=performance.now();
     if(token.wholeModel){
       const part='Objekt '+count(scanReport.groups+1)+' von '+count(host.groups.length);
       token.part=part;
       token.stage=part+' · Netz vorbereiten';status(token.stage,'working');
       await groupWorker(g,token);check(token);
       groupBounds.set(g,workerBounds);
+      addTime('prepareMs',performance.now()-prepareStart);
       token.stage=part+' · Oberfläche untersuchen';status(token.stage,'working');
       const scan=await request('scanModel',{options});check(token);
       scanReport.groups++;scanReport.faces+=scan.stats.scannedFaces;
       if(scan.stats.limited)scanReport.limited++;
-      if(!scan.faces.length){unchangedGroups++;continue;}
+      if(!scan.faces.length){trackChecks(scan.stats);unchangedGroups++;continue;}
       const color=SurfaceRows214.colors(g,scan.faces,host.core);
       token.stage=part+' · Vertiefungen und Abstände prüfen';status(token.stage,'working');
       const result=await request('autoModel',{scanId:scan.id,options:{...options,...color}},
@@ -481,10 +508,13 @@ async function buildPlan(token,options){
       if(result.stats.limited&&!scan.stats.limited)scanReport.limited++;
     }else{
       await groupWorker(g,token);groupBounds.set(g,workerBounds);
+      addTime('prepareMs',performance.now()-prepareStart);
       const color=SurfaceRows214.colors(g,faces,host.core);
       if(!options.colorProtection)color.lockedVertices=new Uint32Array();
       fit=await request('preview',{faces,options:{...options,...color,pockets:options.restoreRounding?pockets.get(g):undefined}});check(token);
     }
+    trackChecks(fit.stats);
+    if(!token.wholeModel&&fit.stats.limited)scanReport.limited++;
     if(!fit.vertices.length&&!fit.patch?.parents.length){
       if(!token.simpleRepair&&!token.wholeModel)throw Error(g.label+' · '+fit.reason);
       unchangedReasons.add(fit.reasonCode);
@@ -519,7 +549,9 @@ async function buildPlan(token,options){
       record(fit);
     }
   }
+  if(options.deep)depthReport(scanReport,false);
   if(!rows.size&&!token.wholeModel){
+    if(options.deep)throw Error('Keine sicher auffüllbare Rohrfläche in der Markierung. Einzelheiten im Prüfbericht.');
     if(!token.simpleRepair)throw Error('Keine Änderung in der Auswahl.');
     const reasons={
       fixed:'Alle Punkte in der Markierung liegen an einem geschützten Rand.',
@@ -548,7 +580,11 @@ async function commitPlan(token,plan){
   token.kind='commit';refresh();dropWorker();
   status('Ausgangsstand und Reparatur werden gesichert …','working');
   const rows=host.chunks.map(c=>plan.rows.get(c)||{p:c.p,c:c.c,original:c.original,part:c.group.part,label:c.group.label}).filter(r=>r.p.length);
-  await host.commit(rows,plan.epoch,plan.revision);
+  const timing=await host.commit(rows,plan.epoch,plan.revision);
+  if(plan.scanReport.attempts!==undefined){
+    Object.assign(plan.scanReport.times,timing);
+    depthReport(plan.scanReport,true);
+  }
 }
 el('Apply').onclick=()=>{
   const plan=proposal;if(!plan||plan.epoch!==host.epoch||plan.revision!==host.revision)return;
@@ -558,18 +594,52 @@ el('Apply').onclick=()=>{
   },'commit');
 };
 function simpleOptions(){
-  const levels=toolStrengths();
+  const deep=el('Method').value==='deep';
+  const levels=deep?{fill:1,reconstruct:1,smooth:0,remove:0}:toolStrengths();
   if(!Object.values(levels).some(v=>v>0))throw Error('Alle Reparaturstärken sind aus. Zum Reparieren mindestens einen Regler erhöhen.');
-  return {toolStrengths:levels,tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
+  return {deep,deepStrength:number('DeepStrength')/100,toolStrengths:levels,tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
     colorProtection:true,wallProtection:true,fillSensitivity:number('EasySensitivity')/100};
+}
+const reasonLabels={
+  axis:'Rohrachse unklar',shape:'Kein sicherer Außenquerschnitt',short:'Zu wenige verbundene Schnitte',
+  open:'Offener oder uneindeutiger Rand',branch:'Verzweigung oder möglicher Durchgang',
+  transition:'Wechsel der Form',fold:'Mehrdeutige Innenkontur',ambiguous:'Schnitt trifft einen Eckpunkt',
+  regular:'Regelmäßige Form geschützt',fit:'Referenzflächen weichen ab',span:'Lokale Suchgrenze',
+  protected:'Rand, Farbnaht oder frühere Reparatur geschützt',boundary:'Zu wenig markierte Fläche',
+  wall:'Rückwand oder Abstand unsicher',contact:'Netzprüfung fehlgeschlagen',conflict:'Überlappende Reparatur',
+  deficit:'Keine bestätigte Vertiefung',limit:'Verschiebungsgrenze',sites:'Lokale Ansätze',charts:'Flächenprüfungen',
+  candidates:'Vorschläge',reservedFan:'Belegte Nachbarschaft',reference:'Unklare Referenz',
+  regularOrChannel:'Regelmäßige Mulde oder Kanal',crossSections:'Querschnitte unvollständig',
+  diskOrColorOrSeam:'Rand, Farbe oder Netz ungeeignet',rearWall:'Rückwand unklar',contactOrSweep:'Möglicher Kontakt',
+  supportConflict:'Stützfläche belegt',pointConflict:'Punkt bereits bearbeitet',patchConflict:'Ersatzfläche belegt',
+  validated:'Flächen einzeln geprüft',accepted:'Flächen bestätigt',budget:'Prüfgrenze erreicht'
+};
+function depthReport(r,saved){
+  const n=k=>count(r[k]||0),lines=[];
+  if(r.attempts!==undefined){
+    const changes=saved?'Gesichert':'Geprüft';
+    lines.push(n('detected')+(r.detected===1?' zusammenhängender Rohrabschnitt erkannt':' zusammenhängende Rohrabschnitte erkannt'),
+      changes+' · '+n('deepaccepted')+(r.deepaccepted===1?' Abschnitt mit ':' Abschnitte mit ')+n('deepmoved')+' angehobenen Punkten',
+      n('deepflipped')+' Dreiecke neu vernetzt',
+      n('deepsecond')+' Punkte im zweiten Füllschritt',
+      'Größter Hub im Tiefenmodus '+host.formatDistance(r.maxShift||0),
+      'Gesamtmaximum einschließlich Standard-Reparatur '+host.formatDistance(r.maxMove||0),
+      count((r.detected||0)-(r.deepaccepted||0))+' Abschnitte ausgelassen',
+      count((r.contourReasons.open||0)+(r.contourReasons.branch||0))+' Prüfstopps an möglichen Öffnungen',
+      r.limited?'Prüfgrenze erreicht':'Innerhalb der Prüfgrenzen');
+    if(r.blocked)lines.push(n('blocked')+' Objekte wegen Nachbarabstand ausgelassen');
+  }
+  for(const [k,v] of Object.entries(r.contourReasons))if(v)lines.push(count(v)+' × '+(reasonLabels[k]||'Weitere Prüfung'));
+  if(r.attempts!==undefined)for(const [k,label] of Object.entries({prepareMs:'Vorbereitung',searchMs:'Schadenssuche',standardMs:'Standardprüfung und Reparatur',sectionMs:'Querschnitte',fitMs:'Kontur und Zuordnung',remeshMs:'Neuvernetzung',collisionMs:'Netz- und Kontaktprüfung',saveMs:'Projektsicherung',renderMs:'Grafikübernahme'})){
+    if(Number.isFinite(r.times[k]))lines.push(label+' · '+(r.times[k]/1000).toLocaleString('de-DE',{maximumFractionDigits:3})+' s');
+  }
+  el('ContourReport').textContent=lines.join('\n');el('ContourDetails').hidden=!lines.length;
 }
 el('EasyAll').onclick=()=>run(async token=>{
   el('ContourDetails').hidden=true;el('ContourReport').textContent='';
   const plan=await buildPlan(token,simpleOptions()),scan=plan.scanReport;
   const summary=count(scan.faces)+' Dreiecke in '+count(scan.groups)+(scan.groups===1?' Objekt':' Objekten')+' untersucht.';
-  const reasons=scan.contourReasons||{};
-  el('ContourReport').textContent=JSON.stringify(reasons,null,2);
-  el('ContourDetails').hidden=!Object.keys(reasons).length;
+  depthReport(scan,false);
   const limit=(scan.limited?' Prüfgrenze bei '+count(scan.limited)+(scan.limited===1?' Objekt':' Objekten')+' erreicht. Weitere Stellen können bestehen bleiben.':'')+
     (scan.blocked?' '+count(scan.blocked)+(scan.blocked===1?' Objekt wegen möglicher Berührung ausgelassen.':' Objekte wegen möglicher Berührung ausgelassen.'):'');
   if(!plan.rows.size){
@@ -580,6 +650,8 @@ el('EasyAll').onclick=()=>run(async token=>{
   const changes=[];
   const filled=scan.moved-scan.smoothed-scan.removed;
   if(filled)changes.push(count(filled)+(filled===1?' Punkt angehoben':' Punkte angehoben'));
+  if(scan.deepaccepted)changes.push(count(scan.deepaccepted)+(scan.deepaccepted===1?' Rohrabschnitt':' Rohrabschnitte')+' bearbeitet, '+count(scan.deepflipped)+' Dreiecke neu vernetzt');
+  else if(scan.attempts!==undefined)changes.push('keine zusätzliche Rohrkorrektur');
   if(scan.smoothed)changes.push(count(scan.smoothed)+(scan.smoothed===1?' Punkt geglättet':' Punkte geglättet'));
   if(scan.removed)changes.push(count(scan.removed)+(scan.removed===1?' Punkt abgetragen':' Punkte abgetragen'));
   if(scan.pockets)changes.push(count(scan.pockets)+(scan.pockets===1?' Kratertasche rekonstruiert':' Kratertaschen rekonstruiert'));
@@ -591,6 +663,7 @@ el('EasyAll').onclick=()=>run(async token=>{
   status(summary+' '+changes.join(', ')+' und gesichert.'+grooves+limit+' Mit „Rückgängig“ kommst du zum Ausgangsstand.','ready');
 },'all');
 el('EasyRepair').onclick=()=>run(async token=>{
+  el('ContourDetails').hidden=true;
   const options=simpleOptions();
   let plan,usedDefault=false;
   try{plan=await buildPlan(token,options);}catch(error){
@@ -600,6 +673,10 @@ el('EasyRepair').onclick=()=>run(async token=>{
     usedDefault=true;
   }
   await commitPlan(token,plan);
+  if(options.deep){
+    const scan=plan.scanReport;
+    status(count(scan.deepaccepted)+(scan.deepaccepted===1?' Rohrabschnitt':' Rohrabschnitte')+' gesichert. '+count(scan.deepflipped)+' Dreiecke neu vernetzt. Größter Hub '+host.formatDistance(scan.maxShift)+'.'+(scan.limited?' Prüfgrenze erreicht.':'')+' Rückgängig ist möglich.','ready');return;
+  }
   const partial=plan.unchangedGroups?' Einzelne markierte Objekte ergaben keine sichere Änderung.':'';
   const features=plan.scanReport.smoothed+plan.scanReport.removed;
   const summary=[];

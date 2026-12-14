@@ -321,3 +321,12 @@ Zusätzliche zusammenhängende Querschnittskontur im Zweig feat/v214-r12-contour
 
 ## R12 – Realmodell-Pilot mit radialen Querschnitten
 Auf getrenntem Entwicklungszweig offline 22 Querschnitte am Originalrohr angepasst, 370/449 tiefe Proben verbessert; in 21 zusätzlichen Schnitten 342/419 verbessert, zwei andere Proben verschlechtert. Vier Farben und Face-Attribute erhalten; Nachbarstrebe in Zusatzschnitten unverändert. Python-Referenzkern und fünf bestandene unittest-Tests. Keine Integration in den Viewer, keine R11-Vergleichsmessung; automatische Abschnittserkennung und Neuvernetzung noch offen. Siehe Docs/R12-ContourValidation.md.
+
+## 14. Dezember 2026 · R12 · erster durchgehender Browserprototyp
+
+1. Sauberen Entwicklungszweig `feat/v214-r12-contour` mit Ursprung bei `4040a545` abgeglichen. R11 als getrennte Vergleichskopie von `6b2b41a1` geprüft. Projektanweisungen, Offline-Kerne und bestehende Versuche ausgewertet. Neuvernetzungsdateien als private Kopien gesichert und vollständig mit dem Original abgeglichen.
+2. Zusammenhängende Querschnittsverfolgung, zwei robuste Konturen, radiale Anhebung, lokale Kantenwechsel und kontrollierten zweiten Hub im Worker integriert. Nach dem Einzelversuch am Original die vollständige Automatik als Entwicklungsmodus geprüft. Zwei lesende Claude-Runden, anschließend unabhängige Browser- und Geometrieprüfung durch Codex. Details in [ClaudeReview.md](ClaudeReview.md).
+3. 148 Node-Tests, acht Python-Tests, WebGL-/IndexedDB-Browsertest und Safari-Simulator bestanden. Zwei gespeicherte Markierungen und drei Vollmodellläufe je Version geprüft. [Stand der Geräteprüfung](RepairValidation.md).
+4. Das Ergebnis erreicht 111 von 817 tiefen Treffern gegenüber R10. Vier zusätzliche Verbesserungen im gesamten Raster gegenüber R11, davon nur eine tief. Keine neue Verschlechterung über 0,002 mm im Raster. Größte Vertiefung weiterhin 0,16157 mm, nur drei Feldmediane verbessert. Die geprüften Luftwege sind frei. Median 89,31 statt 85,43 s. [Abnahme und offene Ziele](R12-ContourValidation.md).
+
+Keine Freigabe. Der nächste Ansatz muss die bisher nicht verfolgte Aufweitung und den Verlauf der Luftwege berücksichtigen. Stabile Seite, R11 und die Rückfallversion V2.13.5 bleiben unverändert.

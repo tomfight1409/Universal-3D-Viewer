@@ -316,7 +316,7 @@ function scanPoints(g,options,progress,collector){
  return {faces,moves,stats,options:opt};
 }
 function scan(g,options,progress=()=>{}){
- const strengths=Tools.profile(options),opt=settings(options);
+ const start=performance.now(),strengths=Tools.profile(options),opt=settings(options);
  const collector=strengths.fill?Tools.collector(g,options):null;
  const result=strengths.fill?scanPoints(g,options,(p,stage)=>progress(.55*p,stage),collector):
   {moves:new Map(),options:opt,stats:{totalFaces:g.faces,scannedFaces:g.faces,limited:false}};
@@ -382,13 +382,24 @@ function scan(g,options,progress=()=>{}){
   }
   result.contourSites=[];
   let contourStored=0;
-  for(const site of [...(search.contourSites||[]),...result.fieldSites]){
+  // The standard UI retains the R11 field pass. Only the additional
+  // five-section search belongs to the R12 development path.
+  for(const site of options.deep===false?[]:[...(search.contourSites||[]),...result.fieldSites]){
    if(result.contourSites.length>=96||contourStored+site.region.length>40000){limitedCollars++;continue;}
    result.contourSites.push(site);contourStored+=site.region.length;
    for(const f of site.region)faces.add(f);
   }
   result.stats.fieldSearch=search.stats;
   result.stats.limited||=search.stats.limited;
+ }
+ if(options.deep){
+  const depth=root.SurfaceDepth214||(typeof require==='function'&&require('./surface-depth-v214.js'));
+  const seeds=(result.fieldSites||[]).map(s=>g.inc[g.offsets[s.vertex]]);
+  result.stats.searchMs=performance.now()-start;
+  result.depth=depth.prepare(g,seeds,null,(p,stage)=>progress(p,stage));
+  for(const f of result.depth.faces)faces.add(f);
+  result.stats.limited||=result.depth.stats.limited;
+  result.stats.depth=result.depth.stats;
  }
  result.faces=Uint32Array.from(faces).sort();
  result.stats.limited||=limitedCollars>0;
@@ -666,7 +677,8 @@ function independentRegions(g,moves,pocketBoxes){
  return [...groups.values()];
 }
 function repair(g,scan,options,progress=()=>{}){
- const opt=settings(options),strengths=Tools.profile(options),faces=scan.faces;
+ const start=performance.now(),opt=settings(options),strengths=Tools.profile(options),faces=scan.faces;
+ if(!!options.deep!==!!scan.depth)throw Error('Reparaturmodus hat sich geändert.');
  if((scan.strengths&&Object.keys(strengths).some(k=>strengths[k]!==scan.strengths[k]))||opt.maxMove!==scan.options.maxMove||opt.sensitivity!==scan.options.sensitivity||
    !(options.current instanceof Uint32Array)||!(options.original instanceof Uint32Array)||options.current.length!==faces.length||options.original.length!==faces.length)
   throw Error('Geometriesuche und Farbbelege gehören nicht zur gleichen Berechnung.');
@@ -719,8 +731,13 @@ function repair(g,scan,options,progress=()=>{}){
   const all=new Uint32Array(changed.length+caps.patch.replace.length);
   all.set(changed);all.set(caps.patch.replace,changed.length);changed=all.sort();
  }
- return {faces:changed,stats,fit:{shape:'Automatisch geprüfte Vertiefungen',reason:vertices.length||caps.patch?'':'Keine sicher belegte Füllung.',
+ const result={faces:changed,stats,fit:{shape:'Automatisch geprüfte Vertiefungen',reason:vertices.length||caps.patch?'':'Keine sicher belegte Füllung.',
   vertices:Uint32Array.from(vertices),positions:Float32Array.from(positions),featureVertices:Uint32Array.from(featureVertices),patch:caps.patch,pocketBounds:Float32Array.from(caps.boxes.flat()),stats}};
+ if(!scan.depth)return result;
+ stats.standardMs=performance.now()-start;
+ const depth=root.SurfaceDepth214||(typeof require==='function'&&require('./surface-depth-v214.js'));
+ return depth.apply(g,scan.depth,{...options,current:scan.depth.faces.map(f=>options.current[pos.get(f)]),
+  original:scan.depth.faces.map(f=>options.original[pos.get(f)])},result,caps.supports,progress);
 }
 // Extra manual tools share the full-model movement, color and wall checks.
  // Preserve a previously validated cap; its source and target enclose the

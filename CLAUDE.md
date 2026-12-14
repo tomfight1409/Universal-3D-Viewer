@@ -13,3 +13,7 @@ Bei Änderungen an kombinierten R9-Werkzeugen besonders den Vorrang bereits gepr
 Bei der R10-Flankenprüfung sind die stationären Schulter- und Rückwandbelege Teil der kombinierten Reparatur. Bei benachbarten Vorschlägen deren gegenseitigen Zugriff auf diese Belege prüfen. [Review](Docs/ClaudeReview.md)
 
 Ab R11 bei neuen Suchstufen die gemeinsamen Arbeitsgrenzen pro Objekt, die gegenseitige Reservierung von Rückwand- und Schulterbelegen sowie die Füllhöhe nach Float32-Rundung prüfen. [R11-Review](Docs/ClaudeReview.md)
+
+## R12 · Prüfumfang
+
+Lesend prüfen, höchstens zwei Runden je Entwicklungsabschnitt außer bei kritischen Fehlern. Zurückweisung bei unvollständigen Querschnitten, Mehrdeutigkeit, überlappenden Zonen, fehlender Rückwand, unvollständigen Farbbelegen und erschöpftem Prüfbudget besonders beachten. Keine privaten Referenzmodelle oder Messpunkte übermitteln. Befunde und tatsächlich geprüfte Grenzen in [ClaudeReview.md](Docs/ClaudeReview.md) festhalten.

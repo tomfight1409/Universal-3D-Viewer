@@ -98,7 +98,8 @@ test('R12 field arbitration preserves prior repairs and intentional forms on the
 });
 
 test('R12 materialization preserves all four current/import colors byte for byte',()=>{
- const Rows=require('../surface-rows-v214'),Core=require('../editor-core');
+ require('../editor-core.js');
+ const Rows=require('../surface-rows-v214'),Core=globalThis.PaintCore;
  const g=solid('rough'),search=Field.find(g,opt),palette=[0x163684,0xc81b2a,0x1c1d1f,0xf1f1ea];
  let candidate;
  for(const site of [...search.sites,...search.contourSites]){

@@ -203,3 +203,15 @@ Zusätzliche zusammenhängende Querschnittskontur im Zweig feat/v214-r12-contour
 
 ## R12 – Realmodell-Pilot mit radialen Querschnitten
 Auf getrenntem Entwicklungszweig offline 22 Querschnitte am Originalrohr angepasst, 370/449 tiefe Proben verbessert; in 21 zusätzlichen Schnitten 342/419 verbessert, zwei andere Proben verschlechtert. Vier Farben und Face-Attribute erhalten; Nachbarstrebe in Zusatzschnitten unverändert. Python-Referenzkern und fünf bestandene unittest-Tests. Keine Integration in den Viewer, keine R11-Vergleichsmessung; automatische Abschnittserkennung und Neuvernetzung noch offen. Siehe Docs/R12-ContourValidation.md.
+
+## 14.12.2026 · R12 im Entwicklungszweig · maßgeblicher Stand
+
+`feat/v214-r12-contour` ab `4040a545`. **Keine Veröffentlichung.** Im einfachen Menü der Entwicklungsseite `viewer-v214-beta.html` bleibt Standard-Reparatur voreingestellt. Für die Vollmodellprobe am frischen Original **Intelligente Tiefenreparatur** wählen, Stärke 100 %, Empfindlichkeit 300 %, ohne Markierung **Gesamtes Modell reparieren**. Für eine markierte Probe verwenden **Markieren** und **Reparieren** nur den ausgewählten Rohrbereich.
+
+Der neue Worker verfolgt geschlossene Mantelbänder in `surface-sections-v214.js`. `surface-depth-v214.js` prüft zwei getrennte Fits, begrenzt den Hub, tauscht innere Diagonalen und kann einmal nachfüllen. Die zusätzliche Bearbeitung schützt frühere Änderungen und ihre Stützflächen. Standardwerkzeuge, Farbherkunft, Sicherung und Rückgängig bleiben erhalten.
+
+Am Original in drei identischen R12-Läufen 15 von 17 erkannten Abschnitten bearbeitet. Am gezeigten Bügel reicht die Wirkung nicht aus. 111 statt 110 von 817 tiefen Treffern, weiterhin 0,16157 mm maximal und 3 von 30 Feldern verbessert. Die beiden übergebenen Testdateien betreffen einen anderen Abschnitt. Die ursprüngliche Pilotquote ist am Foto nicht belegt. Der Luftweg an Stelle 11 muss frei bleiben. Median Chrome 89,31 s gegenüber 85,43 s. Safari nur im Simulator. Physisches iPhone und Freigabe offen.
+
+Nächster Schritt ist die sichere Verfolgung bei starker Formänderung. Von den festen Tiefproben liegen 625 außerhalb der erkannten Abschnitte. Bei Stelle 11 würde eine direkte Auffüllung entlang des Bildstrahls den geprüften seitlichen Luftweg kreuzen. Keine Testkoordinaten als Startpunkte verwenden. [Prüfstand](Docs/R12-ContourValidation.md), [Tests](Docs/RepairValidation.md), [Claude-Review](Docs/ClaudeReview.md) und [nächste Arbeiten](Docs/Roadmap.md).
+
+Die privaten Testdateien, Diagnosewerkzeuge und das dreiseitige Prüfblatt liegen unter `.private-v214/r12/`. Unabhängige Messungen, 3MF-Rückimport und Ergebnisbilder liegen unter `.private-v214/r12-abnahme/` mit Präfix `R12-Ende-`. Zur Wiederholung mit dem Original und frischen Ausgabepfaden arbeiten. Bestehende Messreihen unverändert lassen.

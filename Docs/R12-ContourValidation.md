@@ -67,3 +67,77 @@ Danach ausschließlich zuvor veränderte Vertices weiter radial anheben, Gesamth
 Nur Kantenflips, vor zweitem Füllschritt: 371/449 und 345/419 tiefe Proben verbessert (12 bzw. 10 weitere Proben >0,002 mm gegenüber erster R12-Datei), keine zusätzlichen Verschlechterungen. Der kombinierte Versuch verbessert vor allem den zweiten radialen Schritt; keine vollständige Wiederherstellung der tiefsten Krater. Zusätzliche Mittelschnitte dienen weiterhin dem Vergleich, sind nicht neue R11-Messpunkte. Beide getrennten Schleifen in allen 43 Schnitten erhalten, Nachbarstrebe exakt unverändert, kleinste abgetastete Konturabstände unverändert 0,60115 / 0,63995 mm. Keine neuen flächenlosen Dreiecke in den geprüften bewegten Fans, gerichtete Randkanten und Kanteninzidenz für alle 3.734 geprüften lokalen Kanten gleich oder Austausch 0/0 ↔ 1/1. VTK-Endgeometrieprüfung an 4.069 nicht indexbenachbarten überlappenden AABB-Kandidaten nach zweitem Füllschritt: null Treffer. Keine globale oder kontinuierliche Sweep-Garantie. Original-3MF und die getrennte Testdatei mit Zip-Integritätsprüfung erneut gelesen: 1.127.590 Positionswerte und 2.268.770 Faces entsprechen exakt den erwarteten Arrays; alle Nicht-Index-Attribute, Farbwerte und anderen ZIP-Einträge unverändert. Kein Browser-/Slicer-/Drucktest. Keine private Geometrie im Repo. Die Datei ist ein Teststand, nicht als fehlerfrei freigegeben.
 
 Nächster Schritt: den isolierten Abschnitt aus dem Pilot in eine allgemeine geometriegebundene automatische Konturverfolgung überführen. Nicht einfach mehr Glättungsdurchgänge stapeln. R11-Messraster, Vollmodell-Laufzeit und Integration in JS/Worker bleiben offen. Main/Pages nicht geändert.
+
+## Browserprototyp am 14. Dezember 2026
+
+**Entwicklungsstand mit bestandenen Schutzprüfungen und verfehltem Wirkungsziel am abgebildeten Bügel.** Die ältere Offline-Reihe oben bleibt ein separater Versuch. Die folgenden Ergebnisse stammen aus dem unveränderten vierfarbigen Original, mit leerer Markierung und dem normalen Knopf für das Gesamtmodell.
+
+### Abgleich der beiden übergebenen Testdateien
+
+3MF und STL des Neuvernetzungsversuchs wurden auf der Projekt-SSD gesichert und vollständig ausgelesen. Die Reihenfolge und alle Float32-Ecken der 2.268.770 Dreiecke stimmen überein. Gegen das Original mit 1.127.590 Punkten ergeben sich 1.715 veränderte Punkte, maximal 0,02381 mm Hub und 258 geänderte Indextripel. Nicht-Index-Attribute, vier Farbwerte und übrige Archiveinträge der 3MF stimmen mit der Quelle überein. Die frühere Datei des ersten Konturversuchs war lokal nicht auffindbar. Die damaligen Schnittzahlen wurden in dieser Runde nicht erneut gemessen.
+
+Keiner der 1.715 Punkte gehört zu den 3.346 ursprünglichen Eckpunkten der 5.100 Flächen der erweiterten Nutzeransicht. Die kleinste räumliche Distanz zwischen diesen beiden Punktmengen beträgt rund 9,21 mm. Das erklärt, warum sich die Pilotquote nicht auf das Foto übertragen lässt.
+
+Als nachträgliche Gegenprobe verändert R11 direkt 91 der 1.715 ursprünglichen Punkte, R12 verändert 940. Nach den Ersatzflächen bleiben 1.702 Punkte in beiden Ergebnissen direkt vergleichbar. Der Median des euklidischen Abstands zu den korrespondierenden Punkten der Testdatei sinkt von 0,00636 auf 0,00509 mm. 482 Punkte kommen um mehr als 0,002 mm näher, 10 entfernen sich entsprechend. Die Testdatei ist eine Vergleichsform, kein Beleg für die gesunde Sollfläche. Diese Prüfung zählt weder als Tiefenmessung noch als bestandenes R11-Raster.
+
+### Vom Einzelabschnitt zum vollständigen Testlauf
+
+Im ersten isolierten Durchlauf wurde nur ein geometrisch gefundener Abschnitt ausgewertet. Für die Vollmodellprüfung verwendet der Worker die bestehende Feldsuche, lokale Normalentensoren und vollständige, über ein zusammenhängendes Mantelband verbundene Querschnitte. Pro Schnitt werden 96 Richtungen abgetastet. Unsichere Winkel bleiben aus der Anpassung und der Punktbearbeitung ausgeschlossen. Zwei getrennte Fits aus geraden und ungeraden Schnitten verwenden je vier Fourier-Harmonische und quadratischen Längsverlauf. Zehn robuste Gewichtungsrunden begrenzen den Einfluss tiefer Messpunkte.
+
+Bei Radius R müssen am einzelnen Punkt die Modelle bis 0,043 R übereinstimmen und das gemessene Profil bis 0,044 R passen. Der kleinere Sollradius wird bei 300 % um mindestens 0,015 R und mindestens 70 % der Modellabweichung reduziert. Gegenüberliegende Schultern, Rückwand und ein konsistenter vollständiger Fächer sind weitere Bedingungen. Der Hub ist auf das kleinere von 0,065 R und der maximalen Verschiebung begrenzt, mit Stärke und weichem Endübergang skaliert. Der zweite Schritt nutzt dieselbe Ausgangsgeometrie und dieselbe Obergrenze. Das sind experimentelle Modellparameter, keine allgemeinen Drucktoleranzen.
+
+Die Suche umfasst alle 2.268.770 Dreiecke. 932 vertiefte Ansätze führten zu 17 erkannten Abschnitten. Zwei wurden ausgelassen. In 15 Abschnitten wurden 5.561 Punkte angehoben, davon 3.831 im zweiten Schritt weiter angehoben. Der größte zusätzliche Hub beträgt 0,01645 mm. Einschließlich der 2.398 R11-Anhebungen ergeben sich 7.959 Punkte und höchstens 0,20463 mm Hub. Das Prüflimit wurde erreicht. 618 Stopps wegen offener Ränder oder möglicher Verzweigungen sind Arbeitszähler. Die Zahl der tatsächlichen Durchgänge lässt sich daraus nicht ableiten.
+
+### Vorab festgelegte Gegenprobe
+
+Die Messstrahlen und die Kameraregistrierung sind aus der Suche ausgeschlossen. Als Verbesserung zählt eine Verringerung des absoluten Abstands zur gleichen geschätzten Rundung um mehr als 0,002 mm. Ein Überschießen zählt mit.
+
+| Messgröße | R11 | R12 |
+|---|---:|---:|
+| Tiefproben gegenüber R10 verbessert | 110 / 817 | 111 / 817 |
+| Davon Abstand mindestens halbiert | 58 | 58 |
+| Resttiefe, 95. Perzentil | 0,05296 mm | 0,05296 mm |
+| Größte Resttiefe | 0,16157 mm | 0,16157 mm |
+| Feste Einzelstellen verbessert | 1 / 14 | 1 / 14 |
+| Zusammenhängende Felder mit verbessertem Median | 3 / 30 | 3 / 30 |
+| Alle Proben verbessert gegenüber R10 | 147 / 8.786 | 151 / 8.786 |
+| Alle Proben verschlechtert gegenüber R10 | 3 / 8.786 | 3 / 8.786 |
+
+Gegenüber R11 kommen vier Proben näher und keine verschlechtert sich um mehr als 0,002 mm. Die größte Verschlechterung beträgt 0,00077848 mm. Nur eine zusätzliche tiefe Probe verbessert sich von 0,019322 auf 0,016599 mm. Kein weiterer Gewinn über 0,005 mm. Keine der 14 festen Einzelstellen ändert sich. Der ungerundete Maximalwert von 0,1615679474 mm ist identisch. Nur das Ziel von mehr als 110 tiefen Treffern ist knapp erreicht. Weder Maximum noch Anzahl verbesserter Felder erfüllen das Wirkungsziel.
+
+Die nachträgliche Zuordnung der ursprünglichen Trefferdreiecke zum unveränderten Suchplan zeigt nur einen überlappenden Abschnitt mit 15 Schnitten. Er deckt 654 der 5.100 Flächen, 1.564 von 8.786 Strahlen und 192 von 817 tiefen Treffern ab. Die tiefste Stelle liegt außerhalb. Von 14 direkt in der erweiterten Ansicht gestarteten Ansätzen scheitern zehn an der Querschnittsform, zwei an einer zu kurzen Folge mit Verzweigungsverdacht, einer an der lokalen Suchgrenze und einer an offenem oder unklarem Rand. Diese Ansätze sind unabhängig von den 14 festgelegten Einzelstellen. Die erfolgreiche Folge beginnt außerhalb der Ansicht.
+
+### Geometrie, Farben und Wiederherstellung
+
+- Die zusätzlichen 553 disjunkten Kantenwechsel betreffen 1.106 Dreiecke. An gleichen Endpositionen steigt die mediane Mindestqualität der Paare von 0,48270 auf 0,73202. Alle 553 erreichen beide geforderten Zuwächse. Von 6.083 möglichen unabhängigen Projektionsproben sind 4.035 beidseitig auswertbar. Die stärkste lokale Absenkung beträgt 0,000581 mm. Einzelne Paare mit bewegtem Rand eignen sich nicht für eine isolierte Volumenbilanz.
+- Gegenüber R11 sind alle 2.398 Punktänderungen und 4.564 Ersatzdreiecke samt Elternzuordnung erhalten. Die 320 zusätzlich veränderten Komponenten mit festem Rand haben positive Volumendifferenzen, zusammen +0,023221 mm³. Gegen das Original beträgt die Änderung +0,057878 mm³. Die Ergebnisgröße bleibt wie R11 bei 2.268.508 Dreiecken.
+- Gegen das Original sind 30.672 Quellflächen betroffen. Außerhalb sind die Daten bitgleich. In 638 geänderten Komponenten stimmen gerichtete Ränder und Eulerzahl. Keine neue Nullfläche, kein neuer Orientierungsumschlag, keine neue Anschlusskante über 60° unter 3.476 Nahtkanten. Die Prüfung der 30.410 geänderten Zielflächen gegen das Modell findet keine Überschneidung. 118.649 fast ebene Kontrollumgebungen bleiben unberührt. Keine allgemeine Garantie für beliebige Modelle.
+- Beide Flanken, alle 157 Rinnenstrahlen, beide Kontrollwände an 39.444 Positionen, 228 Durchgangsdreiecke und der 0,486 mm lange seitliche Luftweg bleiben geschützt. Einzelheiten in [TrikeValidation.md](TrikeValidation.md).
+- Alle drei Durchläufe je Stand liefern innerhalb der jeweiligen Version identische Änderungsdaten. Abbruch, Rückgängig und Wiederherstellung wurden geprüft. Je 70 Blöcke vor und nach der Reparatur stimmen mit der unabhängigen Rekonstruktion einschließlich beider Farbströme überein. Beim ersten R12-Lauf wurde der reguläre 3MF-Download unabhängig geprüft und frisch im Browser importiert. Alle Eckpositionen und vier Farben stimmen überein.
+
+### Laufzeit
+
+Headless Chrome 159 mit WebGL 2 und SwiftShader auf demselben Mac. Je Lauf frisch geladenes Original, 300 % Empfindlichkeit, Auffüllen und Rekonstruktion 100 %, Glätten und Abtragen aus. R11 aus dem unveränderten Hauptzweig, R12 mit 100 % Tiefenstärke. Vom Betätigen bis zur Abschlussanzeige, ohne Export und Wiederherstellung.
+
+| Stand | Lauf 1 | Lauf 2 | Lauf 3 | Median | Höchste beobachtete Summe der Chrome-RSS |
+|---|---:|---:|---:|---:|---:|
+| R11 | 84,648 s | 86,893 s | 85,427 s | 85,427 s | 1.964 MiB |
+| R12 | 88,740 s | 89,313 s | 90,056 s | 89,313 s | 2.245 MiB |
+
+Der Median steigt um 3,886 s oder rund 4,5 %. Die RSS-Stichproben können gemeinsam genutzten Speicher mehrfach erfassen und Spitzen verpassen.
+
+| R12-Phase | Median |
+|---|---:|
+| Modellvorbereitung | 1,245 s |
+| Schadenssuche | 35,817 s |
+| Prüfung und Reparatur der bisherigen Verfahren | 46,704 s |
+| Querschnitte | 1,062 s |
+| Konturanpassung und Zuordnung | 0,983 s |
+| Neuvernetzung | 0,166 s |
+| Netz- und Kontaktprüfung im zusätzlichen Schritt | 1,623 s |
+| Projektsicherung | 1,221 s |
+| Grafikübernahme | 0,207 s |
+
+Meldungswege, restliche UI-Arbeit und Rundung sind nicht vollständig auf die Phasen verteilt. Einzelmediane summieren sich nicht zwingend zur Gesamtlaufzeit. Der größte Aufwand liegt weiter in der bisherigen Suche und Prüfung. Ein gesonderter WebAssembly-Port der kleinen Konturanpassung ist damit nicht begründet.
+
+Die Geräteprüfung und die getrennten manuellen Versuche stehen in [RepairValidation.md](RepairValidation.md). Die privaten Ergebnisdateien liegen unter `.private-v214/r12-abnahme/` mit dem Präfix `R12-Ende-`. Das Prüfblatt liegt unter `.private-v214/r12/output/pdf/`. Keine Veröffentlichung auf der Hauptseite oder GitHub Pages.

@@ -115,3 +115,19 @@ Der WebGL-Test prüfte den normalen Gesamtlauf an mehreren Objektgruppen, deren 
 Der WebGL-Test in Chrome 159 bestand mit STL, OBJ, GLB, getrennten Objektgruppen, GPU-Auswahl und Farbübernahme, Schnitt, Sicherung und Rückkehr nach simulierten Fehlern. Das Werkzeugmenü blieb bei 390 Pixel Breite ohne seitlichen Überlauf scrollbar. 137 Cache-Einträge wurden geprüft. Der [separate 3MF-Test](TrikeValidation.md) umfasst den Rückimport, einen Abbruch und die geometrische Auswertung.
 
 Im iPhone-17-Pro-Simulator mit Mobile Safari 26.3 öffnete der Test das vollständige Vierfarben-Trike über den Drop-Pfad, stellte per Touch 300 % Empfindlichkeit und alle vier Stärken auf 100 % und führte den Gesamtmodelllauf ohne Markierung aus. Nach 107,0 Sekunden meldete der Viewer 2.398 Anhebungen, 25 Glättungen, 90 Abtragpunkte, 27 Taschen, 19 Gegenflanken, eine angrenzende Flanke und 33 weitere Vertiefungen. Die Rückkehr stellte die ursprünglichen GPU-Positionsprüfsummen wieder her. Dieser Lauf hat andere Werkzeugstärken als die Desktop-Gegenprobe. Ein physisches iPhone und ein Probedruck wurden nicht geprüft.
+
+## R12 · Prüfstatus am 14.12.2026
+
+| Stufe | Ergebnis |
+|---|---|
+| Implementiert | Optionale intelligente Tiefenreparatur im einfachen Menü für Markierung und Gesamtmodell, Bericht, begrenzte Kantenwechsel, zweiter Hub und Zeitmessung |
+| Synthetisch | 148 Node-Tests und acht Python-Tests bestanden. Acht neue Node-Fälle umfassen unter anderem gedrehte gebogene Rohre bei zwei Maßstäben, veränderliche ovale Querschnitte, Nachbarrohr, offenen Rand, regelmäßige Nut, Endschutz, Farbmasken, Teilmengen und Kantenwechsel. |
+| Tatsächliches Modell | Ein vierfarbiges Trike mit 2.268.770 Dreiecken. In drei gleichartigen Durchläufen je Version identische Änderungsdaten. Schutznachweise bestanden, sichtbares Ziel verfehlt. |
+| Browser | Chrome 159 mit WebGL 2 und IndexedDB. Regulärer 3MF-Export, frischer Rückimport, Wiederherstellung und Abbruch geprüft. Synthetisch zusätzlich 390-Pixel-Ansicht, Umschalten, Bericht bei ungeeigneter Markierung, Sicherungsfehler, Schnitt, Gruppen, GPU-Auswahl, Dateiablage per Drag-and-drop und Offline-Cache mit 139 Einträgen. |
+| Safari-Simulator | iPhone 17 Pro, Safari 26.3. Originalmodell unmarkiert bei 300 % und Tiefenstärke 100 % in einem Lauf bis Übernahme rund 104,3 s. 15 Abschnitte, 1.106 neu vernetzte Dreiecke und ursprüngliche GPU-Positionsprüfsumme nach Rückgängig. Modus programmgesteuert gewählt, Schaltfläche per Touch. |
+| Physisches iPhone | Ausstehend. Kein Nachweis der realen Speichergrenzen oder Geräteleistung. |
+| Veröffentlichung | Keine Freigabe. Stabile Seite und R11 unverändert. Kein Druckversuch. |
+
+Zwei gespeicherte Detailpinselverläufe wurden am Vollmodell je bei 25 und 100 % geprüft. Bei 1.059 markierten Dreiecken ließ sich kein sicherer Abschnitt bestätigen. Bei exakt gleicher breiterer Maske von 1.185 Dreiecken wurden 27 bzw. 24 Punkte verschoben, je acht Dreiecke neu vernetzt. Größter Hub 0,003324 bzw. 0,005527 mm. Die Stärke steuert den Zielhub. Die abschließenden Prüfungen können bei höherer Stärke mehr Punkte ausschließen. Farben, Sicherung und Rückkehr wurden geprüft.
+
+Reproduzierbare Tests aus dem Projektstamm über `node --test tests/*.test.cjs`, `python3 -B -m unittest discover -s tools -p 'test_r12*.py'` und `node tests/surface-browser-v214.cjs` mit installiertem Chrome. Die privaten Modellprüfungen sind separat in [R12-ContourValidation.md](R12-ContourValidation.md) beschrieben.

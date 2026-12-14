@@ -147,3 +147,7 @@ Bei der Rinnenprüfung ab R9 den unmarkierten Gesamtmodelllauf zusätzlich gegen
 Für Änderungen an der Gegenflanke ab R10 zusätzlich den zweiten festen Rinnenstrahl und beide Wände des räumlich verbundenen Nachbarkanals im ursprünglichen und im reparierten Modell messen. Lokale Unterhöhlungen und durchlaufende Luftwege anhand der tatsächlichen Geometrie zuordnen. [Prüfbeleg](Docs/TrikeValidation.md)
 
 Bei weiteren Änderungen der automatischen Muldensuche die registrierte R10-Ansicht und die vorab festgelegten 14 Einzelstellen, 30 Bereiche und 8.786 Messstrahlen als separate Gegenprobe erhalten. Für den Vergleich des absoluten Abstands auch zu hoch aufgefüllte Punkte mitzählen. Die Prüfgeometrie darf keinen Einfluss auf die Suchreihenfolge haben. [R11-Messverfahren](Docs/TrikeValidation.md)
+
+## R12 · Entwicklung auf feat/v214-r12-contour
+
+Standard-Reparatur als Voreinstellung erhalten. Bei Änderungen der intelligenten Tiefenreparatur die markierte Variante und den ungeführten Gesamtmodelllauf getrennt prüfen. Für jeden Abschnitt zwei durchgängige Konturen am Anfang und Ende, eindeutige Verbindung über den Mantel, vollständige fixierte Endflächen und Schutz beider Farbströme nachweisen. Frühere Reparaturen und ihre Stützflächen sperren. Keine Messdaten oder Modelle einchecken. Vor einer Freigabe [R12-Abnahme](Docs/R12-ContourValidation.md) einschließlich Wiederherstellung und drei Läufen je Stand wiederholen. R11 und die stabile Version bleiben bis dahin erhalten.

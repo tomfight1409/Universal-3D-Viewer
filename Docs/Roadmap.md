@@ -157,3 +157,9 @@ Zusätzliche zusammenhängende Querschnittskontur im Zweig feat/v214-r12-contour
 
 ## R12 – Realmodell-Pilot mit radialen Querschnitten
 Auf getrenntem Entwicklungszweig offline 22 Querschnitte am Originalrohr angepasst, 370/449 tiefe Proben verbessert; in 21 zusätzlichen Schnitten 342/419 verbessert, zwei andere Proben verschlechtert. Vier Farben und Face-Attribute erhalten; Nachbarstrebe in Zusatzschnitten unverändert. Python-Referenzkern und fünf bestandene unittest-Tests. Keine Integration in den Viewer, keine R11-Vergleichsmessung; automatische Abschnittserkennung und Neuvernetzung noch offen. Siehe Docs/R12-ContourValidation.md.
+
+## Nach dem ersten R12-Browserprototyp
+
+R12 bleibt Entwicklung. Als Nächstes an einer einzelnen geschlossenen, bisher nicht erreichten Vertiefung zwischen Schaft und Ansatz die fehlende Querschnittszuordnung untersuchen. Kandidaten für stärker wechselnde Krümmung mit einer lokal nachgeführten Schnittebene prüfen. An der Aufweitung muss die tatsächliche Luftverbindung vor der Zielkontur bestimmt werden. Überlappende Zonen nur mit gemeinsamer erneuter Prüfung verändern. Keine generelle Lockerung der Wand- oder Durchgangsgrenzen.
+
+Vor Ausweitung [Wirkungsziele und feste Gegenproben](R12-ContourValidation.md) wiederholen, einschließlich gleicher Kameraposition, Regressionskontrolle, drei Laufzeiten je Version und Test auf einem physischen iPhone. Split, Kollaps, adaptive Ersatznetze und WebAssembly erst bei gemessenem Vorteil integrieren.

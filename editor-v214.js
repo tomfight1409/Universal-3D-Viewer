@@ -403,7 +403,14 @@ window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKe
 function showPaintColors(){showColors=true;$('colors').textContent='Farben an';$('colors').setAttribute('aria-pressed','true');dirty=true;}
 function directPaint(){if(busy||stroke||autoProposal||photoProposal)return;if(geoPending()&&!confirm('Markierung verwerfen und direkt mit dem Pinsel malen?'))return;if(geoEnabled)geoStop();sectionPicking=false;clearSectionHover();if(clipAxis>=0){$('clipGuide').checked=false;drawClip();}if(!enabled)toggle();if(!enabled)return;hideOnly=false;sample=false;magPick='';$('autoSeedMode').checked=false;$('autoProtectMode').value='off';$('autoPanel').open=false;$('paintMode').value='stroke';$('strokeAction').value='draw';$('paintMode').onchange();showPaintColors();strokeStatus('Pinsel aktiv. Auf sichtbarem Modell malen, im Hintergrund drehen.');ui();}
 function setDock(open){$('workspace').classList.toggle('dockClosed',!open);$('dockToggle').setAttribute('aria-expanded',String(open));$('dockToggle').textContent=open?'Werkzeuge ▾':'Werkzeuge ▸';dirty=true;}
-function dockOpen(id){setDock(true);let p=$(id),d=$('dockScroll');if(p&&d&&d.contains(p)){requestAnimationFrame(()=>{if(!d.contains(p))return;let a=p.getBoundingClientRect(),b=d.getBoundingClientRect();if(a.top<b.top||a.top>b.bottom-40)d.scrollTop+=a.top-b.top-6;});}}
+function dockOpen(id){
+ setDock(true);
+ const p=$(id),d=$('dockScroll');
+ if(!p||!d?.contains(p))return;
+ // Finish positioning before focus, touch or assistive scrolling can start.
+ const a=p.getBoundingClientRect(),b=d.getBoundingClientRect();
+ if(a.top<b.top||a.top>b.bottom-40)d.scrollTop+=a.top-b.top-6;
+}
 window.ViewerLayout={open:dockOpen};
 $('dockToggle').onclick=()=>setDock($('workspace').classList.contains('dockClosed'));$('dockClose').onclick=()=>setDock(false);
 
@@ -1065,6 +1072,7 @@ localSurface=window.mountSurfaceRepair214({
  async commit(rows,expectedEpoch,revision){
   const valid=()=>{isAlive(expectedEpoch);if(revision!==backup?.revision||repairRestriction())throw Error('Modellstand oder Schutz hat sich geändert.');};
   valid();
+  const saveStart=performance.now();
   const previousUndo=repairUndo,camera=repairCamera(),raw=backupMeta(backup),stem=raw.name.replace(/\.[^.]+$/,'');
   const before={...raw,id:PB.id(),name:stem+'_vor-reparatur.u3dv',revision:0,created:Date.now(),updated:Date.now()};
   const oldRows=chunks.map((c,i)=>backupRow(c,i,false)),original=MR.projectData(before,oldRows);
@@ -1079,6 +1087,7 @@ localSurface=window.mountSurfaceRepair214({
    refreshBackupList(before.id,epoch!==expectedEpoch?'Vorher-Stand der abgebrochenen Reparatur gesichert unter '+before.name:'');
    throw Error(err.message+' · Vorher-Stand unter „Speichern“: '+before.name);
   }
+  const renderStart=performance.now();
   try{
    repairReplace(data,camera,true);repairUndo={id:before.id,name:before.name};
   }catch(err){
@@ -1090,6 +1099,7 @@ localSurface=window.mountSurfaceRepair214({
    throw Object.assign(Error('Übernahme fehlgeschlagen. Vorher-Stand wieder geladen. '+err.message),{repairRecovery:true});
   }
   $('repairStatus').textContent='Lokale Reparatur gespeichert. Vorher-Stand über „Vor Reparatur zurück“ verfügbar.';
+  return {saveMs:renderStart-saveStart,renderMs:performance.now()-renderStart};
  }
 });
 $('smartSurface').onclick=()=>{

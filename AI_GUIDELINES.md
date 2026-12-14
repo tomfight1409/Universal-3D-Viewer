@@ -13,3 +13,7 @@ Für die Bewertung einer erweiterten Reparatur zusätzlich die zuletzt geprüfte
 Bei einem durch die Reparatur entfallenden Luftabschnitt den räumlichen Zusammenhang der Luft und ihre ursprünglichen Begrenzungsflächen prüfen. Eine gefaltete Kraterlippe und ein dahinter verlaufender Durchgang können am selben Blickstrahl auftreten. [Digitaler Nachweis](Docs/LessonsLearned.md)
 
 Ab R11 beziehen sich Aussagen über flächige Reparaturwirkung auf feste Messstellen im gesamten gemeldeten Ausschnitt. Überstände, unveränderte Extremstellen und die Kosten des Gesamtlaufs separat angeben. [Prüfung](Docs/TrikeValidation.md)
+
+## R12 · Automatische Tiefenreparatur
+
+Den Offline-Pilot und die registrierte Nutzeransicht separat auswerten. Vor einer Erfolgsaussage zuerst am Original prüfen, ob beide Messungen denselben Ort erfassen. Weder Pilotdaten noch Bildkoordinaten, Test-IDs, Modellfarben oder eine feste Weltachse dürfen die Abschnittssuche steuern. Die unabhängigen Kriterien stehen in [R12-ContourValidation.md](Docs/R12-ContourValidation.md).

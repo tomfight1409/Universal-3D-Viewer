@@ -1168,9 +1168,9 @@ function fineFillBasins(mesh,patch,field,fit,ref,sensitivity){
 }
 // Validate the quantized point proposal in place. Simple fine-detail filling
 // and the normal point tools share wall, crease and intersection checks.
-function guardLift(mesh,moves,stats,{wallProtection=true,strictWall=false,localVertices,report=()=>{}}={}){
+function guardLift(mesh,moves,stats,{wallProtection=true,strictWall=false,localVertices,report=()=>{},sharedBudget}={}){
  if(!moves.size)return;
- const budget={left:12000000,angles:4000000};
+ const budget=sharedBudget||{left:12000000,angles:4000000};
  if(!spatial)throw Error('Räumliche Reparaturprüfung fehlt.');
  report(.53,'Wandstärken und Abstände prüfen');
  if(wallProtection) guardWalls(mesh,moves,budget,stats);
@@ -1327,5 +1327,5 @@ function tubeModel(group,selected,options={}){
  const patch=makePatch(mesh,regions[0],s,settings);
  return fitTube(mesh,patch,support(mesh,patch,s,settings));
 }
-const api={preview,tubeModel,guardLift};root.SurfaceFit214=api;if(typeof module==='object')module.exports=api;
+const api={preview,tubeModel,guardLift,edgeAngles,clearanceHull,clearanceOverlap};root.SurfaceFit214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

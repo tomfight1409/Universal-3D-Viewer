@@ -104,3 +104,11 @@ R10 sucht im Umfeld einer bestätigten Kratertasche auch an der gegenüberliegen
 Für die automatische Suche **Reparatur** öffnen und **Gesamtes Modell reparieren** drücken. Eine Markierung ist dafür entbehrlich. Der Schalter prüft alle Objektgruppen unabhängig von der Kamera. Bei hoher Empfindlichkeit untersucht er auch flachere Stellen. Die Stärke **Rekonstruktion** muss für die zusätzlichen Flächen größer als null sein. In der Grundeinstellung ist sie aktiv.
 
 Der Viewer prüft, ob die Rundung auf mehreren Seiten einer Mulde zusammenpasst und ob dahinter Material zum selben Bauteil gehört. Er lässt unsichere Stellen und erkennbare regelmäßige Vertiefungen aus. Der Hinweis auf eine Prüfgrenze bedeutet, dass die Feinauswertung begrenzt war. Die Zählung untersuchter Dreiecke bezieht sich auf den Suchlauf. Sie sagt nichts darüber aus, wie viele Vertiefungen vollständig verschwunden sind. Mit **Rückgängig** lässt sich der gesicherte Zustand zurückholen.
+
+## Intelligente Tiefenreparatur · R12 im Entwicklungszweig
+
+Im einfachen Reparaturmenü steht der Modus neben der voreingestellten **Standard-Reparatur**. Für das ganze Modell **Intelligente Tiefenreparatur** wählen und **Gesamtes Modell reparieren** drücken. Es ist keine Markierung nötig. Die Grundreparatur verwendet dabei Auffüllen und Rekonstruktion mit 100 %, Glätten und Abtragen mit 0 %. Die Reparaturstärke von 5 bis 100 % regelt den zusätzlichen radialen Hub. Die Empfindlichkeit beeinflusst die Erkennung. Die vier einzelnen Regler bleiben im Standardmodus verfügbar.
+
+Für eine lokale Bearbeitung mit **Markieren** den Detailpinsel verwenden und **Reparieren** drücken. Hier greift nur die Tiefenreparatur innerhalb der Markierung. Ist die Kontur nicht belastbar, bleiben Auswahl und Modell erhalten. Der aufklappbare Bericht trennt erkannte und gesicherte Abschnitte, veränderte Punkte, neu vernetzte Dreiecke, maximalen Hub, Prüfstopps und Laufzeiten. Mehrere Stopps können dieselbe Öffnung betreffen. Nach erfolgreicher Übernahme führt **Rückgängig** zum gesicherten Ausgangsmodell.
+
+Das Verfahren hebt belegte Vertiefungen einer vorhandenen Wand an. Offene Ränder, Verzweigungen und unklare Rückwände können die Verfolgung stoppen. Eine wiederhergestellte ursprüngliche Form ist nicht garantiert.

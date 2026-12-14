@@ -259,7 +259,23 @@ async function main(){
       assert(!flatResult.includes('mehr Fläche'));
       assert.equal(await ev("$('surfaceCount').textContent"),flatMark);
       assert.equal(await savedCount(),saved);
-      return {selected:n,rejection,preview,simpleResult,flatResult};
+      // The optional depth pass must reject a planar mark without consuming
+      // the selection or saving a new project. Test the narrow dock as well.
+      assert.equal(await ev("$('surfaceMethod').value"),'standard');
+      const method=value=>ev(`(()=>{const e=$('surfaceMethod');e.value='${value}';e.dispatchEvent(new Event('change'));})()`);
+      await method('deep');
+      await ev("$('surfaceDeepStrength').value=25;$('surfaceDeepStrength').dispatchEvent(new Event('input'))");
+      assert(await ev("!$('surfaceDeepSettings').hidden && $('surfaceLevels').hidden && $('surfaceDeepValue').textContent==='25 %'"));
+      assert(await ev("$('surfaceControls').scrollWidth<=$('surfaceControls').clientWidth+2 && $('surfaceSelect').textContent==='Markieren'"));
+      await tapButton('surfaceEasyRepair');
+      await wait("!$('surfaceEasyRepair').disabled && !$('surfaceContourDetails').hidden && $('surfaceStatus').textContent.includes('Prüfbericht')");
+      const deepResult=await ev("$('surfaceContourReport').textContent");
+      assert.match(deepResult,/0 zusammenhängende Rohrabschnitte/);
+      assert.equal(await ev("$('surfaceCount').textContent"),flatMark);
+      assert.equal(await savedCount(),saved);
+      await method('standard');
+      assert(await ev("$('surfaceContourDetails').hidden && $('surfaceDeepSettings').hidden && !$('surfaceLevels').hidden"));
+      return {selected:n,rejection,preview,simpleResult,flatResult,deepResult};
     }
     const wholeModel=()=>require('./surface-model-all-browser.cjs')({ev,wait,send,port});
     if(process.env.SURFACE_WHOLE_ONLY==='1'){

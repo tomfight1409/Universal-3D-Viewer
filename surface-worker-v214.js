@@ -7,6 +7,10 @@ self.onmessage=async({data:m})=>{
   let checkingFineGeometry=false;
   try{
     let result;
+    if(m.options?.deep&&!self.SurfaceDepth214){
+      if(!self.SurfaceFit214)importScripts('./surface-fit-v214.js?v=214r12');
+      importScripts('./surface-sections-v214.js?v=214r12','./surface-depth-v214.js?v=214r12');
+    }
     if(m.type==='init'){
       mesh=null;scan=null;
       let source=m;
@@ -64,6 +68,16 @@ self.onmessage=async({data:m})=>{
           result={blocked};break;
         }
         case 'preview':{
+          if(m.options?.deep){
+            if(![m.options.original,m.options.current].every(c=>c instanceof Uint32Array&&c.length===m.faces?.length))
+              throw Error('Unvollständige Farbbelege für die Markierung.');
+            const plan=SurfaceDepth214.prepare(mesh,[],m.faces,progress);
+            const pos=new Map(Array.from(m.faces,(f,i)=>[f,i]));
+            result=SurfaceDepth214.apply(mesh,plan,{...m.options,
+              current:plan.faces.map(f=>m.options.current[pos.get(f)]),
+              original:plan.faces.map(f=>m.options.original[pos.get(f)])},undefined,[],progress).fit;
+            break;
+          }
           // Tool strengths belong to the combined simple-mode operation.
           // Expert previews continue to use their selected tool and percentage.
           let levels;
