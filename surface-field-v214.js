@@ -432,7 +432,8 @@ function rebuildContour(g,site,opt){
  const total=opt.contourBudget||{};
  total.sites??=96;total.charts??=192;total.candidates??=192;
  total.walk??=2400000;total.rays??=18000000;total.contact??=9600000;
- const stop=()=>total.sites<=0||total.charts<=0||total.candidates<=0||total.walk<=0||total.rays<=0||total.contact<=0;
+ total.fitWork??=600000;total.fitProbes??=12000000;
+ const stop=()=>total.sites<=0||total.charts<=0||total.candidates<=0||total.walk<=0||total.rays<=0||total.contact<=0||total.fitWork<=0||total.fitProbes<=0;
  if(stop()){total.limited=total.exhausted=true;return null;}total.sites--;
  const fan=g.inc.subarray(g.offsets[site.vertex],g.offsets[site.vertex+1]);
  if(!fan.length||fan.some(f=>opt.protectedFaces?.has(f)||opt.unavailableSupportFaces?.has(f)))return null;
@@ -441,6 +442,8 @@ function rebuildContour(g,site,opt){
  ctx.maxMove=opt.maxMove;
  const walk=Math.min(total.walk,180000),rays=Math.min(total.rays,3000000),contact=Math.min(total.contact,ctx.contact.left);
  const budget={walk,rays:{left:rays}};ctx.contact.left=contact;
+ const fitWork=Math.min(total.fitWork,20000),fitProbes=Math.min(total.fitProbes,220000);
+ ctx.work=fitWork;ctx.probes=fitProbes;
  try{
   for(const scale of [6.3,8,5.1]){
    if(total.charts<=0||ctx.work<=0||ctx.probes<=0)break;
@@ -470,6 +473,7 @@ function rebuildContour(g,site,opt){
   }
  }finally{
   total.walk-=walk-budget.walk;total.rays-=rays-budget.rays.left;total.contact-=contact-ctx.contact.left;
+  total.fitWork-=fitWork-ctx.work;total.fitProbes-=fitProbes-ctx.probes;
   if(stop()||budget.walk<=0||budget.rays.left<=0||ctx.contact.left<=0||ctx.audit<=0||ctx.work<=0||ctx.probes<=0)total.limited=true;
  }
  return null;
