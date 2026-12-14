@@ -430,15 +430,16 @@ function rebuild(g,site,opt){
 // with its original triangulation, exact seam and original face parents.
 function rebuildContour(g,site,opt){
  const total=opt.contourBudget||{};
+ const counts=total.reasons??={};const reject=k=>{counts[k]=(counts[k]||0)+1;};
  total.sites??=96;total.charts??=192;total.candidates??=192;
  total.walk??=2400000;total.rays??=18000000;total.contact??=9600000;
  total.fitWork??=600000;total.fitProbes??=12000000;
  const stop=()=>total.sites<=0||total.charts<=0||total.candidates<=0||total.walk<=0||total.rays<=0||total.contact<=0||total.fitWork<=0||total.fitProbes<=0;
- if(stop()){total.limited=total.exhausted=true;return null;}total.sites--;
+ if(stop()){total.limited=total.exhausted=true;reject('budget');return null;}total.sites--;reject('sites');
  const fan=g.inc.subarray(g.offsets[site.vertex],g.offsets[site.vertex+1]);
- if(!fan.length||fan.some(f=>opt.protectedFaces?.has(f)||opt.unavailableSupportFaces?.has(f)))return null;
+ if(!fan.length||fan.some(f=>opt.protectedFaces?.has(f)||opt.unavailableSupportFaces?.has(f))){reject('reservedFan');return null;}
  const edgeCache=total.edgeCache??=new Map();if(edgeCache.size>60000)edgeCache.clear();
- const ctx=automaticContext(g,site.region,opt,edgeCache);if(!ctx)return null;
+ const ctx=automaticContext(g,site.region,opt,edgeCache);if(!ctx){reject('context');return null;}
  ctx.maxMove=opt.maxMove;
  const walk=Math.min(total.walk,180000),rays=Math.min(total.rays,3000000),contact=Math.min(total.contact,ctx.contact.left);
  const budget={walk,rays:{left:rays}};ctx.contact.left=contact;
@@ -447,28 +448,29 @@ function rebuildContour(g,site,opt){
  try{
   for(const scale of [6.3,8,5.1]){
    if(total.charts<=0||ctx.work<=0||ctx.probes<=0)break;
-   total.charts--;const w={};
-   if(!sectorLift(g,site.vertex,site.pitch,ctx,scale,.025+.018*(3-(opt.fillSensitivity??1)),w))continue;
-   if(regularDish(g,w))return null;
+   total.charts--;reject('charts');const w={};
+   if(!sectorLift(g,site.vertex,site.pitch,ctx,scale,.025+.018*(3-(opt.fillSensitivity??1)),w)){reject('reference');continue;}
+   if(regularDish(g,w)){reject('regularOrChannel');return null;}
    const contour=contourProfile(g,w,ctx,opt.unavailableSupportFaces);
-   if(!contour)continue;
+   if(!contour){reject('crossSections');continue;}
    const candidates=[];
    for(const rings of [6,5,4,3])for(const fraction of [1,.65]){
     const candidate=patchAt(g,site,opt,ctx,w,rings,fraction,contour);
-    if(candidate)candidates.push(candidate);
+    if(candidate)candidates.push(candidate);else reject('diskOrColorOrSeam');
    }
    // More supported source area first; then lower seam error.
    candidates.sort((a,b)=>b.patch.set.size-a.patch.set.size||a.score-b.score);
    for(const {patch,anchors} of candidates){
     if(total.candidates<=0||budget.walk<=0||budget.rays.left<=0||ctx.contact.left<=0||ctx.audit<=0)break;
-    total.candidates--;
+    total.candidates--;reject('candidates');
     const witnesses=new Set(anchors);
-    if(!Foot.verifyBackedDisk(g,[...patch.set],site.region,patch.chart.n,budget,witnesses))continue;
-    if(opt.unavailableSupportFaces&&[...witnesses].some(f=>opt.unavailableSupportFaces.has(f))||!valid(g,patch,ctx))continue;
+    if(!Foot.verifyBackedDisk(g,[...patch.set],site.region,patch.chart.n,budget,witnesses)){reject('rearWall');continue;}
+    if(opt.unavailableSupportFaces&&[...witnesses].some(f=>opt.unavailableSupportFaces.has(f))){reject('supportConflict');continue;}
+    if(!valid(g,patch,ctx)){reject('contactOrSweep');continue;}
     try{
-     const fit=checkedAutomaticPatch(g,site.region,opt,ctx,patch);if(!fit)continue;
-     fit.supportFaces=Uint32Array.from(witnesses).sort();fit.stats.fieldPatches=1;fit.stats.contourSections=contour.sections;return fit;
-    }catch(e){if(!e.pocketValidation)throw e;if(/limit|budget/i.test(e.message))total.limited=true;}
+     const fit=checkedAutomaticPatch(g,site.region,opt,ctx,patch);if(!fit){reject('finalColorOrSeam');continue;}
+     fit.supportFaces=Uint32Array.from(witnesses).sort();fit.stats.fieldPatches=1;fit.stats.contourSections=contour.sections;reject('validated');return fit;
+    }catch(e){if(!e.pocketValidation)throw e;reject('finalValidation');if(/limit|budget/i.test(e.message))total.limited=true;}
    }
   }
  }finally{
