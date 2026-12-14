@@ -149,3 +149,7 @@ Die zweite Bügelflanke ist mit einer eigenständigen Schulteranpassung im Gesam
 ## Nach Beta R11
 
 In der gemeldeten Bügelansicht bleiben viele Vertiefungen sichtbar. Für den nächsten Schritt an den 27 bisher kaum verbesserten Bereichen getrennt feststellen, ob eine geschlossene Mulde, eine Falte oder ein seitlicher Luftweg vorliegt. Eine zusammenhängende Konturanpassung über benachbarte Schnitte soll gegenüber R11 mehr Flächen erreichen, ohne belegte Durchgänge oder bereits gute Stellen zu verändern. Die verlängerte Laufzeit des automatischen Suchlaufs und die drei verschlechterten Abstände im Messraster bleiben offene Punkte. [Messwerte](TrikeValidation.md)
+
+
+## R12 – Konturrekonstruktion (14.12.2026, Entwicklungskandidat)
+Zusätzliche zusammenhängende Querschnittskontur im Zweig feat/v214-r12-contour implementiert, fünf synthetische Testgruppen bestanden. Einzelvorschläge validiert; kein zusätzlicher Erfolg in integrierten synthetischen Fällen nachgewiesen. Keine Freigabe und keine Änderung von main. Verbleibende 27 Bereiche, offene Durchgänge, 8.786 Referenzstrahlen, reale End-to-End-Laufzeit und vollständiger Vierfarben-Export nach [R12-ContourValidation.md](R12-ContourValidation.md) prüfen.
