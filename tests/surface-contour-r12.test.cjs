@@ -125,3 +125,15 @@ test('R12 materialization preserves all four current/import colors byte for byte
  const replaced=new Set(fit.patch.replace);
  for(let f=0;f<g.faces;f++)if(!replaced.has(f))assert.deepEqual(result.p.subarray(9*f,9*f+9),p.subarray(9*f,9*f+9));
 });
+
+test('R12 diagnostics count blocked work and do not imply a repair',()=>{
+ const g=solid('rough'),search=Field.find(g,opt),site=search.sites[0],color=site.region.map(()=>1),budget={fitProbes:0};
+ assert.equal(Field.rebuildContour(g,site,{...opt,current:color,original:color,contourBudget:budget}),null);
+ assert.equal(budget.reasons.budget,1);
+ const faces=Uint32Array.from(new Set([...search.sites,...search.contourSites].flatMap(s=>Array.from(s.region)))).sort();
+ const c=faces.map(()=>1),scan={options:{maxMove:1,sensitivity:3},faces,moves:new Map(),fieldSites:search.sites,contourSites:[...search.sites,...search.contourSites],stats:{}};
+ const result=Auto.repair(g,scan,{...opt,current:c,original:c}).fit.stats;
+ assert.ok(result.contourReasons.sites>0);
+ assert.ok(Object.values(result.contourReasons).every(v=>Number.isSafeInteger(v)&&v>=0));
+ assert.equal(result.contourReasons.accepted||0,result.contourPatches);
+});
