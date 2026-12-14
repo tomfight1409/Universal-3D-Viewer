@@ -225,3 +225,13 @@ Am vierfarbigen Original drei gleiche Ergebnisse, Median 89,325 s. 74 zusätzlic
 Nächster Schritt ist die lokale Zuordnung verbundener Luftwege an der Aufweitung. Die 14 festen Extremstellen und die 157 Rinnenstrahlen bleiben Gegenproben. Keine Freigabe und kein Test auf einem physischen iPhone. R11 und die stabile Version bleiben unverändert. [Prüfstatus](Docs/RepairValidation.md), [Zeiten und Grenzen](Docs/R12-ContourValidation.md), [Review](Docs/ClaudeReview.md).
 
 Privat auf der Projekt-SSD liegen das Prüfblatt und der lokale Starter unter `.private-v214/r12b/`. Der Starter liefert nur den verifizierten Anwendungsstand auf Port 8215 aus. Prüfläufe, exportierte 3MF und Einzelbelege unter `.private-v214/r12-abnahme/R12b-*`. Einstieg über `R12b-Befund.md`. Frühere Referenzläufe behalten.
+
+## 15.12.2026 · V2.14 Beta R12c · Automatische Tiefenreparatur
+
+Entwicklungszweig `feat/v214-r12-contour`, Ausgangspunkt 828fd84. Der zusätzliche Schritt in `surface-basin-v214.js` arbeitet nur nach der automatischen Tiefenreparatur. Standardmodus, manuelle Werkzeuge und öffentliche R11 bleiben erhalten. Anleitung und Grenzen in [LocalSurfaceRepair.md](Docs/LocalSurfaceRepair.md).
+
+Am vierfarbigen Original mit 300 % Empfindlichkeit, 100 % Tiefenstärke und leerer Auswahl wurden im gesamten Modell 16 weitere Mulden neu aufgebaut. Bei den 817 tiefen Messpunkten am Bügel liegen 159 gegenüber R10 um mehr als 0,002 mm näher an der geschätzten Rundung, zuvor 122. Zwei weitere Felder sind deutlich flacher. Die 39.444 Wandpaare blieben unverändert, der geprüfte seitliche Luftweg frei. Drei Chrome-Läufe mit derselben Geometrie. Vollständiger 3MF-Rückimport und Rückgängig bestanden. 156 JS- und acht Python-Tests, Browserprüfung und ein Gesamtlauf in Safari 26.3 im Simulator bestanden. Kein physisches iPhone.
+
+**Offen bleibt die tiefste Stelle** mit rund 0,16157 mm Resttiefe am breiten Ansatz. Das Erreichen der Prüfgrenze wird angezeigt. Als Nächstes die Trennung von seitlich verbundenem Luftraum und tatsächlich geschlossener Mulde dort weiter untersuchen. Ausgangsprofil und Nachbarkanal gemeinsam bewerten. Eine Rundung über eine ungeklärte Verbindung hinweg darf nicht erzwungen werden. Keine Freigabe für die Hauptseite.
+
+Private Belege auf der Projekt-SSD in `.private-v214/r12-abnahme/R12c-Befund.md`. Lokaler Starter `.private-v214/r12c/R12c-starten.command` auf Port 8216. Er liefert ausschließlich die verifizierten Anwendungsdateien. [Messwerte](Docs/R12-ContourValidation.md) · [Gegenproben](Docs/RepairValidation.md) · [Review](Docs/ClaudeReview.md)

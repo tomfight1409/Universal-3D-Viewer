@@ -338,3 +338,11 @@ Auf `feat/v214-r12-contour` den Stand df67b99 erweitert. Nach einer lokalen Vorp
 Drei unmarkierte Chrome-Läufe am vierfarbigen Trike. 8.033 Bewegungen im Gesamtmodell, einschließlich 74 zusätzlichen Punkten auf vier Teilbögen. Median 89,325 s. 122 von 817 tiefen Treffern und 4 von 30 Feldern ab R10 verbessert. Keine neue Verschlechterung über 0,002 mm gegenüber R12, alle 39.444 Wandpaare und 228 Durchgangsdreiecke erhalten. Übernahme, Abbruch, Rückgängig, vollständiger Export, Rückimport und beide Farbströme geprüft. Gleiche manuelle Markierung bei zwei Stärken. 150 Node- und acht Python-Tests sowie Browserregression bestanden. Safari 26.3 im iPhone-Simulator mit vollständigem Original und Rückkehr geprüft.
 
 Offen bleiben insbesondere die tiefste Stelle bei 0,16157 mm, die Abgrenzung der seitlichen Luftverbindung an der Aufweitung und die Prüfung auf einem physischen iPhone. Keine Freigabe für Hauptseite oder Pages. [Ergebnisse](R12-ContourValidation.md), [Prüfstatus](RepairValidation.md), [Review](ClaudeReview.md).
+
+## 15.12.2026 · R12c · Ersatz geschlossener tiefer Mulden
+
+Auf `feat/v214-r12-contour` ab 828fd84 die automatische Tiefenreparatur nach der Rohrprüfung erweitert. Randvarianten werden aus der lokalen Geometrie gewonnen. Die neue Stufe ersetzt zusammenhängende Innenflächen mit fixiertem Rand. Nach den Gegenproben zusätzlich flache Bodenstücke gemeinsam schützen und geplante von gespeicherten Änderungen im Bericht unterscheiden.
+
+Drei gleiche automatische Chrome-Ergebnisse am unveränderten Trike, Median 91,980 s. Im Gesamtmodell 16 zusätzliche Mulden, am Bügel gegenüber R12b zwei weitere Felder und 37 weitere tiefe Messpunkte verbessert. Die 39.444 Wandpaare und alle 228 überwachten Nachbardreiecke sind unverändert. Die größte Resttiefe bleibt 0,16157 mm. Die Automatik erreicht weiterhin eine Prüfgrenze.
+
+156 JavaScript- und acht Python-Tests bestanden. Browserexport, Rückimport, Farben, Rückgängig, manuelle Gegenprobe sowie Safari im Simulator geprüft. Die Abnahme auf einem physischen iPhone und die vollständige Rundung stehen aus. Keine Freigabe auf der Hauptseite oder auf Pages. [Ergebnisse](R12-ContourValidation.md) und [Testumfang](RepairValidation.md).

@@ -118,3 +118,9 @@ Das Verfahren hebt belegte Vertiefungen einer vorhandenen Wand an. Offene Rände
 „Intelligente Tiefenreparatur“ einschalten und „Gesamtes Modell reparieren“ drücken. Eine Markierung ist hierfür unnötig. „Markieren“ und „Reparieren“ beschränken den Eingriff weiterhin auf ausgewählte Flächen. Der Standardmodus bleibt voreingestellt.
 
 Die Angabe „davon auf … Teilbögen“ im Bericht zählt zusätzliche Punktbewegungen innerhalb der Gesamtsumme des Tiefenmodus. Ein Teilbogen ist ein geprüfter Bereich an einem Rohrübergang. Mehrere Teilbögen können am selben Bauteil liegen. Weder diese Zahl noch die Prüfstopps an möglichen Öffnungen geben die Zahl geschlossener Löcher an. [Grenzen am Referenzmodell](TrikeValidation.md).
+
+## R12c · Ohne Markierung
+
+Unter **Reparatur** die **Intelligente Tiefenreparatur** wählen und **Gesamtes Modell reparieren** drücken. Die Messreihe verwendet 300 % Empfindlichkeit und 100 % Tiefenstärke. Die zusätzliche Suche beginnt automatisch nach der Rohrprüfung. Im Bericht stehen untersuchte Randvarianten, übernommene Mulden und die Zahl der ersetzten und neuen Dreiecke getrennt. Mit **Rückgängig** lässt sich der gesicherte Ausgangsstand laden.
+
+Ein sichtbarer dunkler Fleck kann auch zu einem seitlichen Durchgang gehören. Unklare Stellen bleiben bestehen. Die automatische Suche hat feste Arbeitsgrenzen. Der markierte Modus und die Standardreparatur bleiben auf dem Funktionsstand von R12b.

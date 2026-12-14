@@ -345,7 +345,9 @@ function extend(g,arcs,accepted,prior,supports,moves,permitted,reservations,opt,
    }
    if(!(max>0&&max<=Math.min(opt.maxMove,.028*arc.F.r)*opt.deepStrength)){note(b,'limit');continue;}
    if(bounds.some(p=>obstacles.some(q=>overlap(p,q)))){note(b,'conflict');continue;}
-   for(const [id,p] of trial){moves.set(id,p);freeze(walls.get(id));}
+   for(const [id,p] of trial){
+    moves.set(id,p);freeze(walls.get(id));b.stationary?.add(walls.get(id));
+   }
    for(const f of touched){prior.add(f);freeze(f);}
    reservations.push(...bounds);
    report.arcs++;report.arcPoints+=trial.size;report.maxShift=Math.max(report.maxShift,max);
@@ -357,14 +359,14 @@ function extend(g,arcs,accepted,prior,supports,moves,permitted,reservations,opt,
  }
  report.limited||=!!b.limited;
 }
-function apply(g,plan,options,base=empty(),supports=[],progress=()=>{}){
+function apply(g,plan,options,base=empty(),supports=[],progress=()=>{},stationary){
  const {faces,tracks,stats}=plan,opt={fillSensitivity:1,...options};
  if(!(opt.deepStrength>0&&opt.deepStrength<=1&&opt.maxMove>0&&Number.isFinite(opt.maxMove)&&opt.fillSensitivity>=0&&opt.fillSensitivity<=3)||
     ![opt.current,opt.original].every(c=>c instanceof Uint32Array&&c.length===faces.length))throw Error('Ungültige Konturparameter oder Farbbelege.');
  const old=base.fit,patch=old.patch,prior=new Set(base.faces),lookup=new Map();
  faces.forEach((f,i)=>lookup.set(f,i));
  const locked=new Set(opt.lockedVertices),moves=new Map(),swaps=new Map(),boxes=[];
- const b={reasons:{...stats.reasons},left:22000000,guard:{left:72000000,angles:10000000},pairs:16000000};
+ const b={reasons:{...stats.reasons},stationary,left:22000000,guard:{left:72000000,angles:10000000},pairs:16000000};
  const report={...stats,reasons:b.reasons,accepted:0,flipped:0,second:0,maxShift:0,collisionMs:0,remeshMs:0};
  // Stationary support triangles may serve as opposing walls. Lock all
  // three corners against movement and flips. Only changed faces require
@@ -483,7 +485,7 @@ function apply(g,plan,options,base=empty(),supports=[],progress=()=>{}){
   if(bounds.some(p=>obstacles.some(q=>overlap(p,q)))){note(b,'conflict');continue;}
   for(const [v,q] of edits)moves.set(v,q);
   for(const e of flips){swaps.set(e.i,e.A);swaps.set(e.j,e.B);}
-  for(const f of t.faces)fences.add(f);
+  for(const f of t.faces){fences.add(f);stationary?.add(f);}
   for(const f of touched)prior.add(f);
   reservations.push(...bounds);for(let i=0;i<flips.length;i++)boxes.push(...bounds[i]);
   report.maxShift=Math.max(report.maxShift,peak);report.accepted++;report.second+=second;

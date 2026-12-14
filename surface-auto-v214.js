@@ -736,8 +736,14 @@ function repair(g,scan,options,progress=()=>{}){
  if(!scan.depth)return result;
  stats.standardMs=performance.now()-start;
  const depth=root.SurfaceDepth214||(typeof require==='function'&&require('./surface-depth-v214.js'));
- return depth.apply(g,scan.depth,{...options,current:scan.depth.faces.map(f=>options.current[pos.get(f)]),
-  original:scan.depth.faces.map(f=>options.original[pos.get(f)])},result,caps.supports,progress);
+ const stationary=strengths.reconstruct>0?new Set(caps.supports):null;
+ const refined=depth.apply(g,scan.depth,{...options,current:scan.depth.faces.map(f=>options.current[pos.get(f)]),
+  original:scan.depth.faces.map(f=>options.original[pos.get(f)])},result,caps.supports,
+  stationary?(p,s)=>progress(.8*p,s):progress,stationary);
+ if(!stationary)return refined;
+ const basin=root.SurfaceBasin214||(typeof require==='function'&&require('./surface-basin-v214.js'));
+ return basin.apply(g,scan,{...options,fillSensitivity:opt.sensitivity,deepStrength:options.deepStrength*strengths.reconstruct},
+  pos,locked,refined,stationary,(p,s)=>progress(.8+.2*p,s));
 }
 // Extra manual tools share the full-model movement, color and wall checks.
  // Preserve a previously validated cap; its source and target enclose the

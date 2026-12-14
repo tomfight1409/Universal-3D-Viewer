@@ -256,3 +256,12 @@ Der 0,486 mm lange geprüfte Luftweg bleibt mit mindestens 0,00187 mm Abstand de
 Insgesamt änderten sich 30.981 Ausgangsdreiecke. Das Netz außerhalb dieses Bereichs blieb bitgleich. In den geänderten Bereichen keine neuen flächenlosen Dreiecke, Überschneidungspaare, umgekehrten Punktdreiecke oder neuen Anschlusswinkel über 60°. Alle 3.476 gerichteten Anschlusskanten blieben erhalten. Die berechnete Volumenänderung des gesamten Reparaturlaufs beträgt +0,05821 mm³ gegenüber dem Original. Die Prüfung deckt keine beliebigen weiteren Modelle ab.
 
 [Messverfahren und Laufzeiten](R12-ContourValidation.md). Privater Bildvergleich unter `.private-v214/r12b/output/pdf/Trike-R12b-Buegelvergleich.pdf`.
+
+## R12c · Durchgang und Rundung am Bügel · 15.12.2026
+
+Unmarkierter Gesamtmodelllauf am vierfarbigen Original. Den Durchgang gegen die Ausgangsgeometrie geprüft, den zusätzlichen Nutzen gegen R12b. Die Auswertung nutzt dieselbe Kameraposition, Bildregistrierung, Beleuchtung und feste Schätzung der Rundung. Das private Prüfblatt zeigt den Bereich mit dem größten Zusatzgewinn sowie die unveränderte tiefste Stelle. [Messwerte und Laufzeiten](R12-ContourValidation.md)
+
+- Die 39.444 geprüften oberen und unteren Wandhöhen stimmen paarweise überein. Alle 228 überwachten Umgebungsdreiecke und die 97 Flächen des benachbarten Kerns blieben unverändert. Der 0,486 mm lange seitliche Luftweg hat an 487 Stützstellen weiterhin einen positiven Abstand zur Geometrie. Die konservative Abstandsuntergrenze beträgt 0,001872 mm. Weglänge und Abstandsuntergrenze sind keine Angabe der Kanalbreite oder der Druckbarkeit.
+- Die jeweils 65 Tiefenprofile an den Stellen 7 und 11 blieben gleich. Keiner der 34.118 zuvor offenen Kontrollstrahlen wurde versperrt. Die 157 Rinnenstrahlen zeigen keine zusätzliche Verbesserung oder Verschlechterung über 0,002 mm gegenüber R11. Die je drei Schnitte an Rinne und Gegenflanke stimmen in den gemessenen Abmessungen und Abständen mit R11 überein.
+- In zehn weiteren Schnitten kein gemessener Verlust des Nachbarabstands. In den sieben ovalen Profilen bleibt die große Breite gleich. Die kleine Breite ändert sich gegenüber dem Original maximal um 0,00656 mm, wie in R12b. Diese Stichproben belegen keine allgemeine Maßhaltigkeit.
+- Die tiefste Stelle liegt nahe der seitlichen Luftverbindung. Der bisherige Luftwegnachweis bleibt maßgeblich. Eine vollständige Außenhaut darüber lässt sich aus dem geschätzten Rohrquerschnitt allein nicht rechtfertigen.

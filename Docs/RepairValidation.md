@@ -147,3 +147,13 @@ Reproduzierbare Tests aus dem Projektstamm über `node --test tests/*.test.cjs`,
 | Veröffentlichung | Entwicklungszweig. Keine Freigabe, kein Druckversuch. |
 
 Die Befehle aus dem Abschnitt R12 gelten weiterhin. Die privaten Daten zur Messung am Original liegen getrennt vom Repositoryinhalt. [Vergleich und Einschränkungen](TrikeValidation.md).
+
+## R12c · Teststand 15.12.2026
+
+- `node --test tests/*.test.cjs` ergab 156 bestandene Tests. Sechs neue Tests in `tests/surface-basin-v214.test.cjs` prüfen eine echte Höhenkorrektur mit geschlossenem Anschluss, Drehung und Maßstab, zwei getrennte Mulden, Herkunft beider Farben, Reservierungen, Verschiebungsgrenzen, Bohrungen, Durchgang, fehlende Rückseite und einen eingeschlossenen Körper vor und nach einer vorausgehenden Bewegung.
+- `python3 -B -m unittest discover -s tools -p 'test_r12*.py'` ergab acht bestandene Referenztests. `node tests/surface-browser-v214.cjs` bestand in Chrome 159 einschließlich Importproben, Wiederherstellung, zwei simulierten Sicherungsfehlern, Grafikfehler, mobiler Bedienung mit 390 Pixeln Breite und Cache. 141 Anwendungsdateien der lokalen Vorschau gegen den Prüfstand verifiziert.
+- Drei vollständige unmarkierte Reparaturen des vierfarbigen Originals. Abbruch vor Übernahme, Wiederherstellung und Sicherungsblöcke geprüft. Beim ersten Lauf zusätzlich vollständiger 3MF-Download mit Rückimport über den Dateidialog sowie unabhängige Kontrolle aller Dreiecksecken und der Farbzuordnung. Vorher und nachher jeweils 70 geprüfte Blöcke. Der lokale Projektstand enthält beide Farbströme. 3MF ist kein Ersatz für die Projekthistorie.
+- Manuelle Gegenprobe mit demselben gespeicherten Detailpinselverlauf auf 1.185 Dreiecken bei 25 und 100 % Tiefenstärke. Gleiche Auswahl, größter Hub 0,003324 und 0,005527 mm. Die beiden Ergebnisse stimmen in Auswahl, Bewegungen und Ersatzgeometrie jeweils byteweise mit R12b überein. Rückkehr zum Original in beiden Läufen.
+- Safari 26.3 im Simulator eines iPhone 17 Pro, ein Gesamtlauf mit Originaldatei. Ohne Markierung meldet Safari ebenfalls 16 zusätzliche Mulden. Rund 105,5 s bis zur Übernahme. Prüfsummen der Positionspuffer nach Rückkehr identisch. Keine Übertragung der Chrome-Messungen auf reale Mobilgeräte. Ein physisches iPhone und ein Probedruck stehen aus.
+
+[Geometrie und Laufzeiten](R12-ContourValidation.md) · [Kanalprüfung](TrikeValidation.md) · [Unabhängige Prüfung](ClaudeReview.md)

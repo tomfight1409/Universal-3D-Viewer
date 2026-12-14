@@ -415,5 +415,5 @@ function validateReplacement(g,faces,result,opt){
  for(const t of euler.values())insist(t.vertices.size-t.edges+t.faces===t.original,'Die Ersatzfläche verändert die Topologie des Bauteils.');
  return validateMesh(g,{replace,child,components,parents:patch.parents,kind:Array(child.length).fill('new')},opt);
 }
-const api={refine,hole,unexpectedContact,validateMesh,validateReplacement};root.SurfaceRemesh214=api;if(typeof module!=='undefined')module.exports=api;
+const api={refine,hole,crossing,unexpectedContact,validateMesh,validateReplacement};root.SurfaceRemesh214=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

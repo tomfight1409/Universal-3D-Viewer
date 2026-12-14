@@ -181,3 +181,51 @@ Je drei Läufe mit Chrome 159, WebGL 2 und SwiftShader. R11 und R12 aus den bere
 | Grafikübernahme | 0,207 s | 0,211 s |
 
 Die Phasen sind getrennte Mediane der im Bericht angezeigten Zeiten. Die RSS-Stichproben messen keine garantierte Speicherobergrenze. Vor einem Geräteversprechen fehlen Messungen auf einem physischen iPhone. Lokale Rohdaten liegen unter `.private-v214/r12-abnahme/R12b-*`, der direkte Vergleich unter `.private-v214/r12b/Direktvergleich.json`.
+
+## R12c · Prüfung geschlossener tiefer Mulden · 15.12.2026
+
+Ausgangsstand 828fd84 auf `feat/v214-r12-contour`. Der erste Versuch am Bügel überfüllte einzelne Messpunkte. Nach der Prüfung der Randneigung und des unveränderten Anteils der Umgebung wurde die vollständige Automatik mit dem vierfarbigen Original ausgeführt. Die Testkamera und die vorab festgelegten Messpunkte dienen ausschließlich dem Vergleich. Das unbekannte ursprüngliche CAD-Profil wird durch die unveränderte Referenzschätzung angenähert.
+
+**Drei Browserläufe ohne Markierung** mit 2.268.770 Dreiecken, 300 % Empfindlichkeit, 100 % Tiefenstärke und unverändertem Werkzeugprofil. Alle drei Läufe erzeugten dieselben Bewegungen, Ersatzflächen, Herkunftsdaten und gesicherten Ergebnisblöcke. Der Scan erfasst alle Dreiecke. Die Prüfung einzelner Kandidaten erreicht weiterhin ein Arbeitslimit. Die neue Stufe untersucht 2.303 Randvarianten und rekonstruiert 16 tiefe Mulden im gesamten Modell. Das ist keine Zählung der Löcher am Bügel.
+
+| Kriterium am Bügel mit R10 als Bezug | R11 | R12 | R12b | R12c |
+|---|---:|---:|---:|---:|
+| Tiefe Messpunkte mit mehr als 0,002 mm geringerer absoluter Abweichung | 110 / 817 | 111 / 817 | 122 / 817 | 159 / 817 |
+| Bereiche mit entsprechendem Mediangewinn | 3 / 30 | 3 / 30 | 4 / 30 | 6 / 30 |
+| Größte Resttiefe in mm | 0,16157 | 0,16157 | 0,16157 | 0,16157 |
+
+Gegenüber R12b sind 43 der 8.786 Messpunkte um mehr als 0,002 mm näher an der geschätzten Rundung, davon 37 tiefe. Kein zusätzlicher Verlust über 0,002 mm. Die größte Verschlechterung beträgt 0,00149 mm. Die drei bereits in R12b vorhandenen Überschreitungen gegenüber R10 bestehen weiter. Gegenüber R11 sind es 66 verbesserte Messpunkte, davon 49 tiefe, ebenfalls ohne zusätzlichen Verlust über der Prüftoleranz.
+
+Zwei Felder am Schaft mit 17 bzw. 24 Messpunkten erreichen im Median 0,01691 statt 0,03053 mm und 0,01435 statt 0,03534 mm. Der größte Einzelgewinn beträgt 0,07661 mm. Unter den 14 festgelegten Einzelstellen verbessert sich gegenüber R12b nur Stelle 5 über die Schwelle, von 0,03904 auf 0,01730 mm. Gegenüber R10 sind es jetzt die Stellen 3 und 5. Die stärkste Restvertiefung liegt unverändert bei 0,1615679474 mm. Damit ist das Ziel einer tatsächlich geringeren maximalen Resttiefe verfehlt. [Kontrollen am Durchgang](TrikeValidation.md)
+
+### Lokale Ersatzflächen und Gesamtmodell
+
+- Alle 8.033 vorherigen Punktverschiebungen und alle früheren Ersatzdreiecke samt Herkunft bleiben bytegleich. Die neuen 16 Bereiche ersetzen weitere 529 durch 719 Dreiecke an 129 unveränderten gerichteten Nahtkanten. Die Volumendifferenz ist in jedem dieser Bereiche positiv, zusammen +0,000976 mm³. Die mediane Dreiecksqualität dieser Teilmenge steigt von 0,828 auf 0,915, das Minimum von 0,232 auf 0,336. Maß für die Qualität ist das Vierfache der Fläche mal √3 geteilt durch die Summe der quadrierten Kantenlängen.
+- Inklusive früherer Stufen bleiben 15 von 17 Rohrabschnitten, 5.635 im Tiefenmodus angehobene Punkte und 1.106 durch Kantenwechsel neu vernetzte Dreiecke. Der maximale Hub einschließlich der neuen Ersatzflächen liegt im Tiefenmodus bei 0,09585 mm, insgesamt bei 0,2046 mm. Der einzelne bereits in R12b beobachtete negative Volumenbeitrag eines Kantenpaars mit bewegtem Rand gegenüber R11 bleibt unverändert. Isolierte Paare mit bewegtem Rand sind keine abgeschlossenen Volumenkörper.
+- Gegenüber dem Original ergeben sich 2.268.698 Dreiecke und +0,05919 mm³. Außerhalb der 31.510 betroffenen Quelldreiecke ist die Geometrie bitgleich. Gerichtete Naht und Eulerzahl stimmen in 675 Komponenten. 3.605 Anschlusskanten wurden geprüft, keine neue über 60°. Der größte Winkelzuwachs ist 35,27°. Es gibt keine neuen Nullflächen, Orientierungsumschläge oder nachgewiesenen Überschneidungen der 31.438 geänderten Zielflächen mit dem Modell. Alle 118.649 fast ebenen Kontrollumgebungen blieben unangetastet.
+
+### Zeitvergleich auf dem Projekt-Mac
+
+Chrome 159 mit WebGL 2 und SwiftShader. R11 bis R12b sind die archivierten Messreihen. R12c wurde dreimal neu gemessen. Der Median steigt gegenüber R12b um 2,655 Sekunden, rund 3 %. Die Phasen sind getrennte Mediane aus dem Bericht. Die Summe der beobachteten Prozessspeicher ist keine garantierte Obergrenze.
+
+| Stand | Lauf 1 | Lauf 2 | Lauf 3 | Median | Höchste beobachtete Summe der Chrome-RSS |
+|---|---:|---:|---:|---:|---:|
+| R11 | 84,648 s | 86,893 s | 85,427 s | 85,427 s | 1964 MiB |
+| R12 | 88,740 s | 89,313 s | 90,056 s | 89,313 s | 2245 MiB |
+| R12b | 89,565 s | 88,787 s | 89,325 s | 89,325 s | 2073 MiB |
+| R12c | 91,980 s | 93,532 s | 91,080 s | 91,980 s | 2071 MiB |
+
+| Phase | R12b | R12c |
+|---|---:|---:|
+| Vorbereitung | 1,208 s | 1,194 s |
+| Schadenssuche | 35,734 s | 35,183 s |
+| Standardprüfung und Reparatur | 46,199 s | 46,502 s |
+| Querschnitte | 1,104 s | 1,068 s |
+| Kontur und Zuordnung | 1,396 s | 1,388 s |
+| Neuvernetzung | 0,165 s | 0,166 s |
+| Netz- und Kontaktprüfung | 1,617 s | 1,644 s |
+| Tiefe Mulden | – | 3,015 s |
+| Projektsicherung | 1,224 s | 1,227 s |
+| Grafikübernahme | 0,211 s | 0,206 s |
+
+R12c bleibt ein Entwicklungsstand. Die größte Restvertiefung, die Wiederherstellung der vollständigen Rundung und die Abnahme auf einem physischen iPhone bleiben offen.

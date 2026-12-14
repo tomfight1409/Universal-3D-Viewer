@@ -167,3 +167,7 @@ Vor Ausweitung [Wirkungsziele und feste Gegenproben](R12-ContourValidation.md) w
 ## Nach R12b
 
 Die teilweise Weiterverfolgung am Schaft erreicht ein zusätzliches Messfeld. Die tiefe Aufweitung bleibt offen. Dort zuerst die zusammenhängenden Luftwege gegen Sackmulden abgrenzen und die Verzweigung in lokalen Schnitten prüfen. Nur bei eindeutig zuordenbaren gegenüberliegenden Wänden und erhaltenem Luftweg eine gemeinsame Ersatzfläche erproben. Den direkten Vergleich mit R12b und die festen Gegenproben beibehalten. Die Schutzabstände bleiben bestehen.
+
+## R12c · Stand 15.12.2026
+
+Der automatische Tiefenmodus kann zusammenhängende, stark gefaltete Innenflächen mit festem Rand ersetzen. Die nächste offene Aufgabe ist die Trennung von Oberflächenschäden und seitlich verbundenen Hohlräumen am Übergang zu einer breiteren Form. Dafür den freien Raum und die Wand auf beiden Seiten des vermuteten Außenprofils gemeinsam verfolgen. Eine über die Öffnung fortgesetzte Rundung allein genügt nicht. Vor einer Ausweitung dieselben festen Messstellen und Kanalwände, weitere Modelle mit konstruktiven Aussparungen und ein physisches iPhone prüfen. R11 bleibt öffentlich verfügbar.

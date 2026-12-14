@@ -21,3 +21,7 @@ Lesend prüfen, höchstens zwei Runden je Entwicklungsabschnitt außer bei kriti
 ## R12b · Prüfung der lokalen Fortsetzung
 
 Bei Teilbögen besonders auf scheinbare Vertiefungen durch Achsenversatz, die gleichzeitige Bewegung der Gegenwand und die Grenzen von Maske und Objektgruppe achten. Eine nur zur Abstandsprüfung gelesene Gegenfläche darf außerhalb einer Markierung liegen. Ihre Eckpunkte im Zusatzschritt sperren. [Befunde](Docs/ClaudeReview.md)
+
+## R12c · Prüfauftrag für Änderungen an tiefen Mulden
+
+Bei der unabhängigen Prüfung den Übergang zwischen der bisherigen Reparatur und der neuen Ersatzfläche betrachten. Besonders wichtig sind die tatsächlichen Float32-Positionen, der freie Raum über dem Ersatz, festgehaltene Rückwände, getrennte ebene Bodenstücke und die Zuordnung beider Farbströme. Einzelheiten in [ClaudeReview.md](Docs/ClaudeReview.md).

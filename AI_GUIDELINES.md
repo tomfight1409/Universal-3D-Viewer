@@ -21,3 +21,7 @@ Den Offline-Pilot und die registrierte Nutzeransicht separat auswerten. Vor eine
 ## R12b · Aussagekraft bei Rohrübergängen
 
 Zusätzliche Messstellen auf einem Teilbogen getrennt von geschlossenen Rohrabschnitten und von vollständig reparierten Kratern zählen. Immer auch den direkten Abstand zum vorherigen Entwicklungsstand auswerten. Ein kleinerer Messfehler allein belegt keine wiederhergestellte Rundung.
+
+## R12c · Begriffe im Reparaturbericht
+
+Ein untersuchter Rand ist ein Versuch. Erst eine bestätigte und gespeicherte Ersatzfläche zählt als reparierte Mulde. Messpunkte, Mulden und Netzdreiecke getrennt ausweisen. Die Abweichung zur geschätzten Rundung schließt auch einen Materialüberschuss ein.

@@ -155,3 +155,7 @@ Standard-Reparatur als Voreinstellung erhalten. Bei Änderungen der intelligente
 ## R12b · Teilbögen prüfen
 
 Eine unterbrochene Ringfolge darf nur an einem tatsächlich übernommenen Abschnitt lokal weiterverfolgt werden. Kein offenes Ende überbrücken. Den Zusatzschritt separat gegen denselben Lauf mit deaktivierten Teilbögen prüfen. Frühere Punktpositionen, Neuvernetzung, stationäre Gegenflächen, Öffnungsränder und beide Farbströme erhalten. Bei Änderungen des Workers alle Cache- und Importpfade gemeinsam aktualisieren.
+
+## R12c · Tiefe Mulden
+
+Bei Änderungen an `surface-basin-v214.js` zusätzlich die kleine und die große ebene Sackmulde sowie den durchgehenden Kanal, die fehlende Rückseite und das eingeschlossene Fremdteil in `tests/surface-basin-v214.test.cjs` prüfen. Für den Trike-Vergleich alle bisherigen Verschiebungen und Ersatzflächen auf Erhalt prüfen. Randversuche getrennt von Übernahmen zählen. [Abnahme](Docs/R12-ContourValidation.md)
