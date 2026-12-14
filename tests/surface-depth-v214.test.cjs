@@ -148,3 +148,64 @@ test('Geometry search respects the standard mode and rejects mismatched scans',(
  const result=Auto.repair(g,plan,{...standard,...colors});
  assert.equal(result.stats.depth,undefined);
 });
+
+test('A partial arc improves the damaged wall while leaving the aperture, end rings and previous result intact',()=>{
+ const g=fixture({opening:true,turn:true,skew:.38,neighbor:true});
+ const plan=planFor(g),opt=options(plan);
+ const before=D.apply(g,{...plan,arcs:[]},opt).fit;
+ const result=D.apply(g,plan,opt),{fit}=result;
+ assert.ok(result.stats.depth.arcPoints>0);
+ assert.equal(fit.vertices.length,before.vertices.length+result.stats.depth.arcPoints);
+ assert.deepEqual(fit.vertices.subarray(0,before.vertices.length),before.vertices);
+ assert.deepEqual(fit.positions.subarray(0,before.positions.length),before.positions);
+ assert.deepEqual(fit.patch,before.patch);
+ assert.equal(new Set(fit.vertices).size,fit.vertices.length);
+ const aperture=new Set([33*N+24,33*N+25,34*N+24,34*N+25]);
+ const added=fit.vertices.subarray(before.vertices.length);
+ for(const [i,v] of added.entries()){
+  assert.ok(v<N*M&&!aperture.has(v));
+  assert.ok(plan.tracks.every(t=>!t.model.ends.has(v)));
+  const at=before.positions.length+3*i;
+  const delta=S.norm(S.add(Array.from(fit.positions.subarray(at,at+3)),S.point(g,v),-1));
+  assert.ok(delta>0&&delta<=.028*Math.max(...plan.arcs.map(a=>a.F.r)));
+ }
+ // Model the worker's marked color lookup with the new fans excluded.
+ const skip=new Set();
+ for(const v of added)for(const f of g.inc.subarray(g.offsets[v],g.offsets[v+1]))skip.add(f);
+ const masked={...plan,faces:plan.faces.filter(f=>!skip.has(f))};
+ const partial=D.apply(g,masked,options(masked));
+ assert.ok(partial.faces.every(f=>!skip.has(f)));
+ assert.ok(added.every(v=>!partial.fit.vertices.includes(v)));
+ for(const key of ['original','current']){
+  const blocked=D.apply(g,plan,{...opt,[key]:plan.faces.map(f=>skip.has(f)?0xffffffff:13)});
+  assert.ok(added.every(v=>!blocked.fit.vertices.includes(v)));
+ }
+});
+
+test('Transition search refuses truncated walks, missing witnesses and a clean curved wall',()=>{
+ const Arc=require('../surface-arc-v214');
+ const g=fixture({opening:true,turn:true,skew:.38,neighbor:true}),plan=planFor(g);
+ const {model,F}=plan.arcs[0],side=S.dot(F.n,model.F.n)<0?-1:1;
+ const b={walk:0,limited:false};
+ assert.equal(Arc.follow(g,model,side,b),null);assert.ok(b.limited);
+ assert.equal(Arc.follow(g,{...model,cuts:model.cuts.slice(0,7)},side,{walk:5000}),null);
+ const full=()=>({reasons:{},left:200000,walk:1000000,arcWalk:1000000});
+ const round=(p,d,s)=>S.add(p,d,s).map(Math.fround);
+ let hits=0;
+ const candidates=(mesh,arc,permit,budget,wall)=>Arc.propose(mesh,arc,permit,new Set(),options(plan),budget,wall,round);
+ const permit=v=>v%N>=16&&v%N<=30&&Math.abs(Math.floor(v/N)-33)<=4;
+ const exhausted=full();exhausted.arcWalk=0;
+ assert.equal(candidates(g,plan.arcs[0],permit,exhausted,()=>0),null);
+ assert.ok(exhausted.limited);
+ const missing=candidates(g,plan.arcs[0],permit,full(),()=>{hits++;return -1;});
+ assert.ok(hits>0);assert.equal(missing.moves.size,0);
+ // Isolate witness reservation from ray casting. Even when the ray
+ // callback returns a face, a moving witness cannot justify a lift.
+ const movable=candidates(g,plan.arcs[0],permit,full(),()=>0);
+ assert.ok(movable.moves.size>0);
+ const conflict=candidates(g,plan.arcs[0],permit,full(),(mesh,v)=>mesh.inc[mesh.offsets[v]]);
+ assert.equal(conflict.moves.size,0);
+ const clean=fixture({damage:false,opening:true,turn:true,skew:.38,neighbor:true});
+ const trial=candidates(clean,plan.arcs[0],permit,full(),()=>0);
+ assert.equal(trial.moves.size,0);
+});

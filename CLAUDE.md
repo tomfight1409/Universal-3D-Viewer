@@ -17,3 +17,7 @@ Ab R11 bei neuen Suchstufen die gemeinsamen Arbeitsgrenzen pro Objekt, die gegen
 ## R12 · Prüfumfang
 
 Lesend prüfen, höchstens zwei Runden je Entwicklungsabschnitt außer bei kritischen Fehlern. Zurückweisung bei unvollständigen Querschnitten, Mehrdeutigkeit, überlappenden Zonen, fehlender Rückwand, unvollständigen Farbbelegen und erschöpftem Prüfbudget besonders beachten. Keine privaten Referenzmodelle oder Messpunkte übermitteln. Befunde und tatsächlich geprüfte Grenzen in [ClaudeReview.md](Docs/ClaudeReview.md) festhalten.
+
+## R12b · Prüfung der lokalen Fortsetzung
+
+Bei Teilbögen besonders auf scheinbare Vertiefungen durch Achsenversatz, die gleichzeitige Bewegung der Gegenwand und die Grenzen von Maske und Objektgruppe achten. Eine nur zur Abstandsprüfung gelesene Gegenfläche darf außerhalb einer Markierung liegen. Ihre Eckpunkte im Zusatzschritt sperren. [Befunde](Docs/ClaudeReview.md)

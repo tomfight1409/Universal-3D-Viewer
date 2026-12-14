@@ -151,3 +151,7 @@ Bei weiteren Änderungen der automatischen Muldensuche die registrierte R10-Ansi
 ## R12 · Entwicklung auf feat/v214-r12-contour
 
 Standard-Reparatur als Voreinstellung erhalten. Bei Änderungen der intelligenten Tiefenreparatur die markierte Variante und den ungeführten Gesamtmodelllauf getrennt prüfen. Für jeden Abschnitt zwei durchgängige Konturen am Anfang und Ende, eindeutige Verbindung über den Mantel, vollständige fixierte Endflächen und Schutz beider Farbströme nachweisen. Frühere Reparaturen und ihre Stützflächen sperren. Keine Messdaten oder Modelle einchecken. Vor einer Freigabe [R12-Abnahme](Docs/R12-ContourValidation.md) einschließlich Wiederherstellung und drei Läufen je Stand wiederholen. R11 und die stabile Version bleiben bis dahin erhalten.
+
+## R12b · Teilbögen prüfen
+
+Eine unterbrochene Ringfolge darf nur an einem tatsächlich übernommenen Abschnitt lokal weiterverfolgt werden. Kein offenes Ende überbrücken. Den Zusatzschritt separat gegen denselben Lauf mit deaktivierten Teilbögen prüfen. Frühere Punktpositionen, Neuvernetzung, stationäre Gegenflächen, Öffnungsränder und beide Farbströme erhalten. Bei Änderungen des Workers alle Cache- und Importpfade gemeinsam aktualisieren.

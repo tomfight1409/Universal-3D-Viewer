@@ -107,3 +107,12 @@ Claude Code 2.1.341 war lokal angemeldet. Kurze technische Anfrage zur Verfolgun
 2. **Implementierung.** Die ursprüngliche Normierung der Cholesky-Prüfung wurde vor der Zerlegung gesichert. Gegen Überschreitung der Hubgrenze durch Float32-Rundung wird zum Ausgangspunkt zurückgenommen. Unvollständige Farbarrays werden vor der Teilmengenauswahl abgelehnt. Kontakt- und Hindernisprüfungen teilen sich je Gruppe begrenzte Ressourcen. Der vermutete Verlust der Standard-Feldsuche bestätigte sich beim Nachlesen nicht. Nur die zusätzliche Konturprüfung ist im Standardmodus ausgenommen.
 
 Claude hatte keinen vollständigen Einblick in alle aufgerufenen Hilfsfunktionen. Die Gruppenprüfung, Cache-Inhalte und Sicherung wurden separat geprüft. Offene Risiken sind engste Freiräume zwischen zwei gleichzeitig bearbeiteten Wänden, gefaltete Konturen und starke Bögen. Der unabhängige Browserlauf mit Originalmodell und Kontrollrastern ist in [R12-ContourValidation.md](R12-ContourValidation.md) dokumentiert. Es gibt keine pauschale Freigabe durch den Review.
+
+## R12b · 14.12.2026 · Unterbrochene Querschnitte
+
+Zwei lesende Beratungen per lokaler Claude-Code-CLI. Claude erhielt die Fragestellung und für die zweite Runde Quelltextauszüge. Ausführung, Änderungen und Messungen lagen bei Codex. Keine privaten Modell- oder Referenzdateien übermittelt.
+
+1. Claude empfahl die Fortsetzung einzelner Wandsektoren ab dem letzten vollständigen Querschnitt und eine gesonderte Prüfung von Luftverbindungen. Übernommen wurden die lokale Fortsetzung, Stützpaare, Rückwand und Sperren. Eine räumliche Klassifikation aller Luftverbindungen steht aus.
+2. Der Review wies auf bewegliche Gegenflächen, mögliche Scheinvertiefungen an Krümmungen, zu große Arbeit pro Abschnitt und die Mindestzahl der Schnitte hin. Die Prüfung speichert jetzt die getroffene Fläche, verwirft konkurrierende Bewegungen und reserviert den Beleg. Zusätzlich gelten Normalen- und Verlaufskontrollen, lokale Arbeitsgrenzen, die Prüfung auf acht Schnitte und eine explizite Sperre bereits bewegter Punkte.
+
+Die bestehende Rundung begrenzt den Hub bereits nach Float32-Konvertierung. Ein zweites Rundungsverfahren war entbehrlich. Bei manueller Auswahl darf eine rückwärtige Fläche außerhalb der Markierung als stationärer Messbeleg dienen. Eine Beschränkung auch der Lesemenge auf die sichtbare Pinselspur würde diese Prüfung bei einseitigen Markierungen verhindern. Die gruppenübergreifende Prüfung liegt im Editorablauf außerhalb der übergebenen Auszüge. [Testprotokoll](RepairValidation.md)

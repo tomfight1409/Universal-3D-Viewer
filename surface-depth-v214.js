@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const S=root.SurfaceSections214||(typeof require==='function'&&require('./surface-sections-v214.js'));
+const Arc=root.SurfaceArc214||(typeof require==='function'&&require('./surface-arc-v214.js'));
 const Spatial=root.SurfaceSpatial214||(typeof require==='function'&&require('./surface-spatial-v214.js'));
 const Fit=root.SurfaceFit214||(typeof require==='function'&&require('./surface-fit-v214.js'));
 const {add,dot,cross,unit,norm,point,tri,quant,note}=S;
@@ -70,20 +71,31 @@ function prepare(g,seeds,marked,progress=()=>{}){
   tracks.push({model,score,local});
  }
  tracks.sort((a,b)=>b.score-a.score);
- return {faces:Uint32Array.from(faces).sort(),tracks,stats:{reasons:b.reasons,attempts,detected:tracks.length,
-  limited:limited||b.work<=0||b.profiles<=0,sectionMs:clock()-start-fitMs,fitMs}};
+ const arcs=[],arcBudget={walk:60000,limited:false};
+ for(const {model} of tracks)for(const side of [-1,1]){
+  if(arcBudget.walk<=0){limited=true;break;}
+  const arc=Arc.follow(g,model,side,arcBudget);
+  if(!arc)continue;
+  const local=mask?arc.ids.filter(f=>mask.has(f)):arc.ids;
+  if(!local.length)continue;
+  if(faces.size+local.length>130000){limited=true;continue;}
+  for(const f of local)faces.add(f);
+  arcs.push({...arc,model});
+ }
+ return {faces:Uint32Array.from(faces).sort(),tracks,arcs,stats:{reasons:b.reasons,attempts,detected:tracks.length,
+  limited:limited||arcBudget.limited||b.work<=0||b.profiles<=0,sectionMs:clock()-start-fitMs,fitMs}};
 }
 // First hit must be an opposing wall on this very annulus. An interior
 // void, unclassified second shell, axial hole or thin sheet vetoes the lift.
-function backed(g,v,s,t,b,forbidden){
+function backFace(g,v,s,t,b,forbidden){
  const origin=point(g,v),dir=s.dir.map(x=>-x),reach=3.5*t.r;
  let id=-1,nearest=reach;
  if(!Spatial.queryGroup(g,box([origin,add(origin,dir,reach)]),f=>{
   if(tri(g,f).includes(v))return;
   const h=Spatial.rayTriangle(origin,dir,Spatial.points(g,f));
   if(h<nearest){nearest=h;id=f;}
- },b))return false;
- return id>=0&&t.faces.has(id)&&!forbidden.has(id)&&nearest>1.27*s.rho&&dot(dir,normal(g,id))>.42;
+ },b))return -1;
+ return id>=0&&t.faces.has(id)&&!forbidden.has(id)&&nearest>1.27*s.rho&&dot(dir,normal(g,id))>.42?id:-1;
 }
 function metric(ps){
  const [a,b,c]=ps,u=add(b,a,-1),v=add(c,a,-1),w=add(c,b,-1),n=cross(u,v),area=norm(n);
@@ -152,7 +164,7 @@ function propose(g,t,local,opt,permitted,forbidden,b){
   if(amount<.003*r)continue;
   const fs=fan(g,v);
   if(fs.some(f=>!t.faces.has(f)||dot(s.dir,normal(g,f))<.32))continue;
-  if(!backed(g,v,s,t,b,forbidden)){note(b,'wall');continue;}
+  if(backFace(g,v,s,t,b,forbidden)<0){note(b,'wall');continue;}
   const taper=Math.min(1,s.edge/(.82*r));
   const d=Math.min(amount,opt.maxMove,.065*r)*opt.deepStrength*taper*taper*(3-2*taper);
   const q=rounded(p,s.dir,.72*d);
@@ -280,6 +292,71 @@ function empty(){
  const stats={maxDisplacement:0};
  return {fit:{vertices:new Uint32Array(),positions:new Float32Array(),shape:'Rohrkontur',stats},stats,faces:new Uint32Array()};
 }
+// Reserve prior displacements, their one-ring buffers and all end faces.
+// The additional pass never changes topology or edits a point twice.
+function extend(g,arcs,accepted,prior,supports,moves,permitted,reservations,opt,b,report,progress){
+ const fixed=new Set(supports),ends=new Set();
+ for(const t of accepted)for(const id of t.ends)ends.add(id);
+ const freeze=f=>{
+  fixed.add(f);
+  for(const h of g.neighbors.subarray(3*f,3*f+3))if(h>=0)fixed.add(h);
+ };
+ for(const f of prior)freeze(f);
+ b.walk=14000000;
+ for(const [index,arc] of arcs.entries()){
+  if(!accepted.has(arc.model))continue;
+  if(b.walk<=0||b.guard.left<=0||b.guard.angles<=0||b.left<=0||b.pairs<=0){report.limited=true;break;}
+  progress(.9+.1*index/arcs.length,'Teilbögen am Rohrübergang prüfen');
+  const start=clock();
+  b.arcWalk=3000000;
+  const proposal=Arc.propose(g,arc,v=>!moves.has(v)&&!ends.has(v)&&closed(g,v)&&permitted(v,fixed),prior,opt,b,backFace,rounded);
+  report.fitMs+=clock()-start;
+  if(!proposal){report.limited=true;continue;}
+  const {moves:trial,walls}=proposal;
+  if(!trial.size)continue;
+  const before=clock();
+  try{
+   // Use the entire swept fan, not just rays at its vertices. Reject a
+   // candidate if its clearance overlaps a previously reserved envelope.
+   const ranges=Array.from(affected(g,trial),f=>{
+    const ps=Spatial.points(g,f);
+    for(const v of tri(g,f))if(trial.has(v)){
+     const p=point(g,v);ps.push(add(p,add(trial.get(v),p,-1),4.02));
+    }
+    return {f,range:box(ps)};
+   });
+   const envelope=box(ranges.flatMap(({range})=>[range.slice(0,3),range.slice(3)]));
+   const obstacles=reservations.filter(q=>overlap(q,envelope));
+   b.pairs-=reservations.length+2*ranges.length*obstacles.length;
+   if(b.pairs<0){report.limited=true;break;}
+   for(const {f,range} of ranges)if(obstacles.some(q=>overlap(q,range))){
+    for(const v of tri(g,f))trial.delete(v);
+   }
+   if(!trial.size||!guard(g,trial,b)){note(b,'contact');continue;}
+   const bounds=[],touched=affected(g,trial);
+   let max=0;
+   for(const f of touched){
+    const ps=Spatial.points(g,f);
+    for(const v of tri(g,f))if(trial.has(v)){
+     const p=point(g,v),d=add(trial.get(v),p,-1);
+     ps.push(add(p,d,4.01));max=Math.max(max,norm(d));
+    }
+    bounds.push(box(ps));
+   }
+   if(!(max>0&&max<=Math.min(opt.maxMove,.028*arc.F.r)*opt.deepStrength)){note(b,'limit');continue;}
+   if(bounds.some(p=>obstacles.some(q=>overlap(p,q)))){note(b,'conflict');continue;}
+   for(const [id,p] of trial){moves.set(id,p);freeze(walls.get(id));}
+   for(const f of touched){prior.add(f);freeze(f);}
+   reservations.push(...bounds);
+   report.arcs++;report.arcPoints+=trial.size;report.maxShift=Math.max(report.maxShift,max);
+  }catch(err){
+   if(!/Prüfbudget|Kein stabiler überlappungsfreier Vorschlag/.test(err.message))throw err;
+   if(/Prüfbudget/.test(err.message))report.limited=true;
+   note(b,'contact');
+  }finally{report.collisionMs+=clock()-before;}
+ }
+ report.limited||=!!b.limited;
+}
 function apply(g,plan,options,base=empty(),supports=[],progress=()=>{}){
  const {faces,tracks,stats}=plan,opt={fillSensitivity:1,...options};
  if(!(opt.deepStrength>0&&opt.deepStrength<=1&&opt.maxMove>0&&Number.isFinite(opt.maxMove)&&opt.fillSensitivity>=0&&opt.fillSensitivity<=3)||
@@ -300,19 +377,20 @@ function apply(g,plan,options,base=empty(),supports=[],progress=()=>{}){
   const id=old.vertices[i],p=point(g,id),q=Array.from(old.positions.subarray(3*i,3*i+3));
   reservations.push(box([p,add(p,add(q,p,-1),4.01)]));
  }
- function permitted(v){
+ function permitted(v,exclude=fences){
   if(locked.has(v))return false;
   const fs=fan(g,v),a=lookup.get(fs[0]);
   return a!==undefined&&fs.every(f=>{
    const n=lookup.get(f);
-   return n!==undefined&&!fences.has(f)&&opt.current[n]!==0xffffffff&&opt.original[n]!==0xffffffff&&
+   return n!==undefined&&!exclude.has(f)&&opt.current[n]!==0xffffffff&&opt.original[n]!==0xffffffff&&
      opt.current[a]===opt.current[n]&&opt.original[a]===opt.original[n];
   });
  }
  let changed=0,work=0;
+ const accepted=new Set();
  for(const [i,{local,model:t}] of tracks.entries()){
   if(b.left<0||b.guard.left<0||b.guard.angles<0||b.pairs<0||work+local.length>90000||changed>=18000){report.limited=true;break;}
-  progress(i/tracks.length,'Tiefenreparatur und Abstände prüfen');
+  progress(.9*i/tracks.length,'Tiefenreparatur und Abstände prüfen');
   work+=local.length;
   const begin=clock();
   // Local index subset with a completely stationary fan at each limit.
@@ -353,7 +431,7 @@ function apply(g,plan,options,base=empty(),supports=[],progress=()=>{}){
     for(const v of e.vertices){
      if(!backCache.has(v)){
       const sample=S.sample(t,point(g,v));
-      backCache.set(v,!!sample&&backed(g,v,sample,t,b,prior));
+      backCache.set(v,!!sample&&backFace(g,v,sample,t,b,prior)>=0);
      }
      if(!backCache.get(v))return false;
     }
@@ -409,8 +487,11 @@ function apply(g,plan,options,base=empty(),supports=[],progress=()=>{}){
   for(const f of touched)prior.add(f);
   reservations.push(...bounds);for(let i=0;i<flips.length;i++)boxes.push(...bounds[i]);
   report.maxShift=Math.max(report.maxShift,peak);report.accepted++;report.second+=second;
+  accepted.add(t);
   changed+=touched.size;
  }
+ report.arcs=0;report.arcPoints=0;
+ if(accepted.size&&plan.arcs?.length)extend(g,plan.arcs,accepted,prior,supports,moves,permitted,reservations,opt,b,report,progress);
  if(b.left<0||b.guard.left<0||b.guard.angles<0||b.pairs<0)report.limited=true;
  report.flipped=swaps.size;report.moved=moves.size;report.rejected=tracks.length-report.accepted;
  const combined={...base.stats,acceptedVertices:old.vertices.length+moves.size,filled:(base.stats.filled||0)+moves.size,depth:report,limited:!!(base.stats.limited||report.limited),

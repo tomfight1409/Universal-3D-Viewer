@@ -141,3 +141,43 @@ Der Median steigt um 3,886 s oder rund 4,5 %. Die RSS-Stichproben können gemein
 Meldungswege, restliche UI-Arbeit und Rundung sind nicht vollständig auf die Phasen verteilt. Einzelmediane summieren sich nicht zwingend zur Gesamtlaufzeit. Der größte Aufwand liegt weiter in der bisherigen Suche und Prüfung. Ein gesonderter WebAssembly-Port der kleinen Konturanpassung ist damit nicht begründet.
 
 Die Geräteprüfung und die getrennten manuellen Versuche stehen in [RepairValidation.md](RepairValidation.md). Die privaten Ergebnisdateien liegen unter `.private-v214/r12-abnahme/` mit dem Präfix `R12-Ende-`. Das Prüfblatt liegt unter `.private-v214/r12/output/pdf/`. Keine Veröffentlichung auf der Hauptseite oder GitHub Pages.
+
+## R12b · Lokale Fortsetzung am Rohrübergang · 14.12.2026
+
+Zuerst wurde ein bisher kaum verbessertes Stück des linken Schafts isoliert betrachtet. Dort endet eine Folge von 15 geschlossenen Schnitten. Der lokale Vorversuch mit einem Anschluss erhöhte die Zahl verbesserter tiefer Proben von 111 auf 118. Diese Zwischenstufe war eine Messung am Rechner. Die nachfolgenden Zahlen stammen aus dem integrierten, unmarkierten Browserlauf mit allen automatisch gefundenen Abschnitten. Keine vom Test vorgegebenen Startpunkte, Farben oder Ansichten in der Suche.
+
+Ergebnisse am erneut geladenen vierfarbigen Original mit 2.268.770 Dreiecken, Standardeinstellungen der Vergleichsreihe wie oben. Alle Dreiecke durchlaufen die Suche. Die anschließende vertiefte Prüfung bleibt begrenzt und meldet das Erreichen einer Prüfgrenze. Aus 17 erkannten Rohrabschnitten wurden 15 übernommen. Insgesamt 8.033 angehobene Punkte, davon 5.635 im Tiefenmodus einschließlich 74 zusätzlichen Punkten auf vier Teilbögen. 1.106 Dreiecke neu vernetzt, 3.831 Punkte im zweiten Füllschritt. Größter Hub im Tiefenmodus 0,01645 mm. Einschließlich der Standardverfahren 0,2046 mm.
+
+Im direkten Vergleich mit R12 blieben alle 7.959 zuvor verschobenen Punktpositionen sowie die Ströme für ersetzte Dreiecke, neue Dreiecke und deren Herkunft bytegleich. Bei 19 der 8.786 Sichtstrahlen verringerte sich die absolute Abweichung um mehr als 0,002 mm. Darunter sind elf der 817 tiefen Proben. Der größte zusätzliche Gewinn beträgt 0,00623 mm, der größte Verlust 0,00130 mm. Ein Feld von acht Messpunkten verbessert sich im Median von 0,01712 auf 0,01466 mm.
+
+| Festes Kriterium ab R10 | R11 | R12 | R12b |
+|---|---:|---:|---:|
+| Tiefe Proben mit mehr als 0,002 mm Gewinn | 110 / 817 | 111 / 817 | 122 / 817 |
+| Felder mit Mediangewinn über 0,002 mm | 3 / 30 | 3 / 30 | 4 / 30 |
+| Größte Resttiefe in mm | 0,16157 | 0,16157 | 0,16157 |
+
+Das Ziel für die größte Resttiefe bleibt verfehlt. Der ungerundete Messwert ist identisch. 26 von 30 Feldern bleiben unter der Verbesserungsschwelle. Die drei bereits vorhandenen Überschreitungen der Fehlerschwelle durch Überstände gegenüber R10 bestehen fort. Kein zusätzlicher Verlust über 0,002 mm gegenüber R11 oder R12. [Durchgang und Detailmessungen](TrikeValidation.md).
+
+### Laufzeiten auf dem Projekt-Mac
+
+Je drei Läufe mit Chrome 159, WebGL 2 und SwiftShader. R11 und R12 aus den bereits gesicherten Reihen derselben Umgebung. R12b dreimal frisch mit unveränderter Eingabedatei, null ausgewählten Dreiecken, 300 % Empfindlichkeit, 100 % Tiefenstärke. Ergebnisse, Farbdaten und Sicherungen wurden abgeglichen. Der Unterschied der Mediane R12b zu R12 beträgt 0,012 s und ist im Verhältnis zur Streuung der Einzelläufe gering.
+
+| Stand | Lauf 1 | Lauf 2 | Lauf 3 | Median | Höchste beobachtete Summe der Chrome-RSS |
+|---|---:|---:|---:|---:|---:|
+| R11 | 84,648 s | 86,893 s | 85,427 s | 85,427 s | 1.964 MiB |
+| R12 | 88,740 s | 89,313 s | 90,056 s | 89,313 s | 2.245 MiB |
+| R12b | 89,565 s | 88,787 s | 89,325 s | 89,325 s | 2.073 MiB |
+
+| Phase | R12 | R12b |
+|---|---:|---:|
+| Vorbereitung | 1,245 s | 1,208 s |
+| Schadenssuche | 35,817 s | 35,734 s |
+| Standardprüfung und Reparatur | 46,704 s | 46,199 s |
+| Querschnitte | 1,062 s | 1,104 s |
+| Kontur und Zuordnung | 0,983 s | 1,396 s |
+| Neuvernetzung | 0,166 s | 0,165 s |
+| Netz- und Kontaktprüfung | 1,623 s | 1,617 s |
+| Projektsicherung | 1,221 s | 1,224 s |
+| Grafikübernahme | 0,207 s | 0,211 s |
+
+Die Phasen sind getrennte Mediane der im Bericht angezeigten Zeiten. Die RSS-Stichproben messen keine garantierte Speicherobergrenze. Vor einem Geräteversprechen fehlen Messungen auf einem physischen iPhone. Lokale Rohdaten liegen unter `.private-v214/r12-abnahme/R12b-*`, der direkte Vergleich unter `.private-v214/r12b/Direktvergleich.json`.

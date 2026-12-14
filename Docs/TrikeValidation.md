@@ -246,3 +246,13 @@ Die zwei festen Rinnenstrahlen bleiben bei 0,00728 und 0,00476 mm. Die 157 Rinne
 Der 0,486 mm lange geprüfte Luftweg an Stelle 11 ist weiter offen. Die untere Schranke für den Abstand der Prüflinie zu den umgebenden Dreiecken bleibt 0,00187 mm. Die tiefste Rasterprobe liegt rund 0,01535 mm von dieser Linie entfernt. Bei der benachbarten Einzelstelle 11 schneidet die gedachte Strecke vom sichtbaren Boden zur geschätzten Zielhöhe entlang des Bildstrahls die Prüflinie. Ein pauschaler Auffüllbefehl bis zur Hüllkontur würde diesen Nachweis gefährden. Das ist keine Messung der gesamten Öffnungsbreite.
 
 Die im Offline-Pilot veränderten Punkte und die erweiterte Kameraansicht sind räumlich getrennt. [Messverfahren, Abgleich und Zeitreihe](R12-ContourValidation.md). Die privaten Ansichten und der Rückimport liegen unter `.private-v214/r12-abnahme/R12-Ende-Lauf-1-*`, die nachträgliche Zuordnung unter `.private-v214/r12/`.
+
+## R12b · Wirkung am Schaft und freier Nachbarkanal
+
+14.12.2026. Gleiche Ansicht und Beleuchtung aus den tatsächlichen Browserergebnissen von R12 und R12b. Im Bild bleibt der Unterschied gering. Von 8.786 Strahlen sind gegenüber R11 23 um mehr als 0,002 mm näher an der geschätzten Kontur, gegenüber R12 sind es 19. An den 14 Extremstellen beträgt der höchste zusätzliche Gewinn gegenüber R12 rund 0,00040 mm. 122 von 817 Tiefproben gegenüber R10 verbessert. Der größte Abstand bleibt unverändert. Die beiden festen Rinnenstrahlen bleiben bei 0,00728 und 0,00476 mm. Keine Änderung über der Prüfschwelle an den 157 Rinnenstrahlen. An den beiden Reihen mit jeweils drei Schnitten stimmen die Abmessungen und Abstände zu getrennten Konturen mit R11 überein.
+
+Der 0,486 mm lange geprüfte Luftweg bleibt mit mindestens 0,00187 mm Abstand der Prüflinie zu den umgebenden Dreiecken offen. 39.444 Wandpaare beidseits unverändert, ebenso die 228 überwachten Dreiecke. Die je 65 Tiefenprofile an Stellen 7 und 11 blieben erhalten. Keiner von 34.118 zuvor offenen Hintergrundstrahlen wurde verdeckt.
+
+Insgesamt änderten sich 30.981 Ausgangsdreiecke. Das Netz außerhalb dieses Bereichs blieb bitgleich. In den geänderten Bereichen keine neuen flächenlosen Dreiecke, Überschneidungspaare, umgekehrten Punktdreiecke oder neuen Anschlusswinkel über 60°. Alle 3.476 gerichteten Anschlusskanten blieben erhalten. Die berechnete Volumenänderung des gesamten Reparaturlaufs beträgt +0,05821 mm³ gegenüber dem Original. Die Prüfung deckt keine beliebigen weiteren Modelle ab.
+
+[Messverfahren und Laufzeiten](R12-ContourValidation.md). Privater Bildvergleich unter `.private-v214/r12b/output/pdf/Trike-R12b-Buegelvergleich.pdf`.

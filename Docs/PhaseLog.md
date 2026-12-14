@@ -330,3 +330,11 @@ Auf getrenntem Entwicklungszweig offline 22 Querschnitte am Originalrohr angepas
 4. Das Ergebnis erreicht 111 von 817 tiefen Treffern gegenüber R10. Vier zusätzliche Verbesserungen im gesamten Raster gegenüber R11, davon nur eine tief. Keine neue Verschlechterung über 0,002 mm im Raster. Größte Vertiefung weiterhin 0,16157 mm, nur drei Feldmediane verbessert. Die geprüften Luftwege sind frei. Median 89,31 statt 85,43 s. [Abnahme und offene Ziele](R12-ContourValidation.md).
 
 Keine Freigabe. Der nächste Ansatz muss die bisher nicht verfolgte Aufweitung und den Verlauf der Luftwege berücksichtigen. Stabile Seite, R11 und die Rückfallversion V2.13.5 bleiben unverändert.
+
+## 14.12.2026 · R12b · Rohrübergänge
+
+Auf `feat/v214-r12-contour` den Stand df67b99 erweitert. Nach einer lokalen Vorprobe am Schaft nun zusätzliche Wandprüfung im Worker bei der manuellen und der automatischen Tiefenreparatur. Bericht, Worker-Importe und Cache aktualisiert. Zwei lesende Claude-Beratungen. Stationäre Gegenflächen, lokale Verlaufsprüfung, getrennte Arbeitsgrenzen und zusätzliche Regressionstests umgesetzt.
+
+Drei unmarkierte Chrome-Läufe am vierfarbigen Trike. 8.033 Bewegungen im Gesamtmodell, einschließlich 74 zusätzlichen Punkten auf vier Teilbögen. Median 89,325 s. 122 von 817 tiefen Treffern und 4 von 30 Feldern ab R10 verbessert. Keine neue Verschlechterung über 0,002 mm gegenüber R12, alle 39.444 Wandpaare und 228 Durchgangsdreiecke erhalten. Übernahme, Abbruch, Rückgängig, vollständiger Export, Rückimport und beide Farbströme geprüft. Gleiche manuelle Markierung bei zwei Stärken. 150 Node- und acht Python-Tests sowie Browserregression bestanden. Safari 26.3 im iPhone-Simulator mit vollständigem Original und Rückkehr geprüft.
+
+Offen bleiben insbesondere die tiefste Stelle bei 0,16157 mm, die Abgrenzung der seitlichen Luftverbindung an der Aufweitung und die Prüfung auf einem physischen iPhone. Keine Freigabe für Hauptseite oder Pages. [Ergebnisse](R12-ContourValidation.md), [Prüfstatus](RepairValidation.md), [Review](ClaudeReview.md).

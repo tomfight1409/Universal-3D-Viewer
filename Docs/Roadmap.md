@@ -163,3 +163,7 @@ Auf getrenntem Entwicklungszweig offline 22 Querschnitte am Originalrohr angepas
 R12 bleibt Entwicklung. Als Nächstes an einer einzelnen geschlossenen, bisher nicht erreichten Vertiefung zwischen Schaft und Ansatz die fehlende Querschnittszuordnung untersuchen. Kandidaten für stärker wechselnde Krümmung mit einer lokal nachgeführten Schnittebene prüfen. An der Aufweitung muss die tatsächliche Luftverbindung vor der Zielkontur bestimmt werden. Überlappende Zonen nur mit gemeinsamer erneuter Prüfung verändern. Keine generelle Lockerung der Wand- oder Durchgangsgrenzen.
 
 Vor Ausweitung [Wirkungsziele und feste Gegenproben](R12-ContourValidation.md) wiederholen, einschließlich gleicher Kameraposition, Regressionskontrolle, drei Laufzeiten je Version und Test auf einem physischen iPhone. Split, Kollaps, adaptive Ersatznetze und WebAssembly erst bei gemessenem Vorteil integrieren.
+
+## Nach R12b
+
+Die teilweise Weiterverfolgung am Schaft erreicht ein zusätzliches Messfeld. Die tiefe Aufweitung bleibt offen. Dort zuerst die zusammenhängenden Luftwege gegen Sackmulden abgrenzen und die Verzweigung in lokalen Schnitten prüfen. Nur bei eindeutig zuordenbaren gegenüberliegenden Wänden und erhaltenem Luftweg eine gemeinsame Ersatzfläche erproben. Den direkten Vergleich mit R12b und die festen Gegenproben beibehalten. Die Schutzabstände bleiben bestehen.

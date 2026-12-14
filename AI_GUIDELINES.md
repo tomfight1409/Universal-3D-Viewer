@@ -17,3 +17,7 @@ Ab R11 beziehen sich Aussagen über flächige Reparaturwirkung auf feste Messste
 ## R12 · Automatische Tiefenreparatur
 
 Den Offline-Pilot und die registrierte Nutzeransicht separat auswerten. Vor einer Erfolgsaussage zuerst am Original prüfen, ob beide Messungen denselben Ort erfassen. Weder Pilotdaten noch Bildkoordinaten, Test-IDs, Modellfarben oder eine feste Weltachse dürfen die Abschnittssuche steuern. Die unabhängigen Kriterien stehen in [R12-ContourValidation.md](Docs/R12-ContourValidation.md).
+
+## R12b · Aussagekraft bei Rohrübergängen
+
+Zusätzliche Messstellen auf einem Teilbogen getrennt von geschlossenen Rohrabschnitten und von vollständig reparierten Kratern zählen. Immer auch den direkten Abstand zum vorherigen Entwicklungsstand auswerten. Ein kleinerer Messfehler allein belegt keine wiederhergestellte Rundung.

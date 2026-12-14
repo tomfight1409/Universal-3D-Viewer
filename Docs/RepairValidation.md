@@ -131,3 +131,19 @@ Im iPhone-17-Pro-Simulator mit Mobile Safari 26.3 öffnete der Test das vollstä
 Zwei gespeicherte Detailpinselverläufe wurden am Vollmodell je bei 25 und 100 % geprüft. Bei 1.059 markierten Dreiecken ließ sich kein sicherer Abschnitt bestätigen. Bei exakt gleicher breiterer Maske von 1.185 Dreiecken wurden 27 bzw. 24 Punkte verschoben, je acht Dreiecke neu vernetzt. Größter Hub 0,003324 bzw. 0,005527 mm. Die Stärke steuert den Zielhub. Die abschließenden Prüfungen können bei höherer Stärke mehr Punkte ausschließen. Farben, Sicherung und Rückkehr wurden geprüft.
 
 Reproduzierbare Tests aus dem Projektstamm über `node --test tests/*.test.cjs`, `python3 -B -m unittest discover -s tools -p 'test_r12*.py'` und `node tests/surface-browser-v214.cjs` mit installiertem Chrome. Die privaten Modellprüfungen sind separat in [R12-ContourValidation.md](R12-ContourValidation.md) beschrieben.
+
+## R12b · Prüfstatus am 14.12.2026
+
+| Stufe | Ergebnis |
+|---|---|
+| Implementiert | Lokale Fortsetzung an übernommenen Rohrabschnitten im manuellen und im automatischen Tiefenmodus. Anzahl und Zusatzpunkte im Bericht. |
+| Synthetisch und Regression | 150 Node-Tests und acht Python-Tests erfolgreich. Die zwei zusätzlichen Fälle prüfen unter anderem Öffnungsrand, feste Enden, getrenntes Nachbarrohr, altes Ergebnis, Masken, beide Farbströme, fehlende oder gleichzeitig bewegte Gegenflächen, glatten Krümmer und Arbeitsgrenzen. |
+| Tatsächliches Modell | Drei unmarkierte Läufe am vierfarbigen Original. Gleiche Änderungsdaten und Sicherungsinhalte. [Ergebnisse](R12-ContourValidation.md). Die tiefe Rinne bleibt sichtbar. |
+| Desktop-Browser | Chrome 159 mit WebGL 2 und IndexedDB. Abbruch, Übernahme, Rückgängig, Wiederherstellung und vollständiger 3MF-Rückimport. 2.268.508 Ausgabedreiecke, vier Farben, 70 Blöcke mit bitgleicher Geometrie und Farbzuordnung. Beide internen Farbströme gegen die erwarteten Daten geprüft. |
+| Bedienung und Fehlerfälle | Synthetischer Browserlauf einschließlich Import, Drag-and-drop, GPU-Auswahl, Gruppen, Schnitt, Sicherungsfehlern, 390-Pixel-Ansicht und Cache mit 140 Dateien bestanden. |
+| Markierung am Original | Derselbe gespeicherte Detailpinselverlauf, gleiche 1.185 Dreiecke bei 25 und 100 %. 38 bzw. 36 Punkte bewegt, davon 11 bzw. 12 im Zusatzschritt. Je acht Dreiecke neu vernetzt. Größter Hub 0,003324 bzw. 0,005527 mm. Farben, Sicherung und Rückkehr geprüft. Ein größerer Hub kann zum Ausschluss zusätzlicher Punkte führen. |
+| Safari im Simulator | Safari 26.3 auf simuliertem iPhone 17 Pro. Originalmodell per Drag-and-drop, Modus programmgesteuert und Gesamtmodell per Touch ohne Markierung. 100,7 s bis zur Übernahme in einem Lauf. Bericht mit 74 zusätzlichen Punkten auf vier Teilbögen. Nach Rückgängig stimmten die Prüfsummen der GPU-Positionen mit dem Ausgangszustand überein. |
+| Physisches iPhone | Ausstehend. Die Simulatorzeit ist keine Gerätemessung. |
+| Veröffentlichung | Entwicklungszweig. Keine Freigabe, kein Druckversuch. |
+
+Die Befehle aus dem Abschnitt R12 gelten weiterhin. Die privaten Daten zur Messung am Original liegen getrennt vom Repositoryinhalt. [Vergleich und Einschränkungen](TrikeValidation.md).

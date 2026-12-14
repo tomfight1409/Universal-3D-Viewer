@@ -112,3 +112,9 @@ Im einfachen Reparaturmenü steht der Modus neben der voreingestellten **Standar
 Für eine lokale Bearbeitung mit **Markieren** den Detailpinsel verwenden und **Reparieren** drücken. Hier greift nur die Tiefenreparatur innerhalb der Markierung. Ist die Kontur nicht belastbar, bleiben Auswahl und Modell erhalten. Der aufklappbare Bericht trennt erkannte und gesicherte Abschnitte, veränderte Punkte, neu vernetzte Dreiecke, maximalen Hub, Prüfstopps und Laufzeiten. Mehrere Stopps können dieselbe Öffnung betreffen. Nach erfolgreicher Übernahme führt **Rückgängig** zum gesicherten Ausgangsmodell.
 
 Das Verfahren hebt belegte Vertiefungen einer vorhandenen Wand an. Offene Ränder, Verzweigungen und unklare Rückwände können die Verfolgung stoppen. Eine wiederhergestellte ursprüngliche Form ist nicht garantiert.
+
+## V2.14 Beta R12b · Teilbögen im Tiefenmodus
+
+„Intelligente Tiefenreparatur“ einschalten und „Gesamtes Modell reparieren“ drücken. Eine Markierung ist hierfür unnötig. „Markieren“ und „Reparieren“ beschränken den Eingriff weiterhin auf ausgewählte Flächen. Der Standardmodus bleibt voreingestellt.
+
+Die Angabe „davon auf … Teilbögen“ im Bericht zählt zusätzliche Punktbewegungen innerhalb der Gesamtsumme des Tiefenmodus. Ein Teilbogen ist ein geprüfter Bereich an einem Rohrübergang. Mehrere Teilbögen können am selben Bauteil liegen. Weder diese Zahl noch die Prüfstopps an möglichen Öffnungen geben die Zahl geschlossener Löcher an. [Grenzen am Referenzmodell](TrikeValidation.md).

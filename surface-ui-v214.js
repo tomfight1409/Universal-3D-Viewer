@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r12');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r12b');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -473,7 +473,7 @@ async function buildPlan(token,options){
   function record(fit){
     const d=fit.stats.depth;
     if(d){
-      for(const k of ['accepted','flipped','second','moved'])scanReport['deep'+k]=(scanReport['deep'+k]||0)+d[k];
+      for(const k of ['accepted','flipped','second','moved','arcs','arcPoints'])scanReport['deep'+k]=(scanReport['deep'+k]||0)+d[k];
       scanReport.maxShift=Math.max(scanReport.maxShift||0,d.maxShift);
     }
     scanReport.maxMove=Math.max(scanReport.maxMove||0,fit.stats.maxDisplacement||0);
@@ -620,6 +620,7 @@ function depthReport(r,saved){
     const changes=saved?'Gesichert':'Geprüft';
     lines.push(n('detected')+(r.detected===1?' zusammenhängender Rohrabschnitt erkannt':' zusammenhängende Rohrabschnitte erkannt'),
       changes+' · '+n('deepaccepted')+(r.deepaccepted===1?' Abschnitt mit ':' Abschnitte mit ')+n('deepmoved')+' angehobenen Punkten',
+      n('deeparcPoints')+' davon auf '+n('deeparcs')+(r.deeparcs===1?' Teilbogen':' Teilbögen'),
       n('deepflipped')+' Dreiecke neu vernetzt',
       n('deepsecond')+' Punkte im zweiten Füllschritt',
       'Größter Hub im Tiefenmodus '+host.formatDistance(r.maxShift||0),
