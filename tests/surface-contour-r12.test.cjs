@@ -96,3 +96,32 @@ test('R12 field arbitration preserves prior repairs and intentional forms on the
   if(mode==='rough')assert.ok(a.stats.fieldPatches>0);else assert.equal(b.stats.fieldPatches,0,mode);
  }
 });
+
+test('R12 materialization preserves all four current/import colors byte for byte',()=>{
+ const Rows=require('../surface-rows-v214'),Core=require('../editor-core');
+ const g=solid('rough'),search=Field.find(g,opt),palette=[0x163684,0xc81b2a,0x1c1d1f,0xf1f1ea];
+ let candidate;
+ for(const site of [...search.sites,...search.contourSites]){
+  const current=site.region.map(()=>palette[1]),original=site.region.map(()=>palette[0]);
+  const fit=Field.rebuildContour(g,site,{...opt,current,original});
+  if(fit){candidate={site,fit};break;}
+ }
+ assert.ok(candidate);
+ const {site,fit}=candidate,local=new Set(site.region),p=new Float32Array(g.faces*9),c=new Uint8Array(g.faces*9),original=new Uint8Array(g.faces*9);
+ for(let f=0;f<g.faces;f++){
+  for(let k=0;k<3;k++)p.set(g.xyz.subarray(3*g.idx[3*f+k],3*g.idx[3*f+k]+3),9*f+3*k);
+  Core.flatColor(c,9*f,local.has(f)?palette[1]:palette[f%4]);
+  Core.flatColor(original,9*f,local.has(f)?palette[0]:palette[(f+1)%4]);
+ }
+ const chunk={local:0,n:g.faces,p,c,original},group={top:g,chunks:[chunk],part:0,label:'test'};
+ const colors=Rows.colors(group,site.region,Core);
+ assert.ok(colors.current.every(v=>v===palette[1])&&colors.original.every(v=>v===palette[0]));
+ validateReplacement(g,site.region,fit,{...opt,...colors});
+ const result=Rows.materialize(group,site.region,fit).get(chunk);
+ assert.ok(result);assert.equal(result.p.length,p.length);
+ assert.deepEqual(result.c,c);assert.deepEqual(result.original,original);
+ assert.equal(new Set(Array.from({length:g.faces},(_,f)=>Core.faceKey(result.c,f))).size,4);
+ assert.equal(new Set(Array.from({length:g.faces},(_,f)=>Core.faceKey(result.original,f))).size,4);
+ const replaced=new Set(fit.patch.replace);
+ for(let f=0;f<g.faces;f++)if(!replaced.has(f))assert.deepEqual(result.p.subarray(9*f,9*f+9),p.subarray(9*f,9*f+9));
+});
