@@ -450,11 +450,12 @@ async function buildPlan(token,options){
   marking=false;proposal=null;compared=false;clearDisplay();
   const rows=new Map(),descriptions=[],regions=[],groupBounds=new Map();
   let unchangedGroups=0,maxDisplacement=0,roundPatches=0,usedDefaultSensitivity=false;
-  const scanReport={groups:0,faces:0,limited:0,blocked:0,moved:0,pockets:0,grooves:0,opposite:0,fields:0,contours:0,smoothed:0,removed:0};
+  const scanReport={groups:0,faces:0,limited:0,blocked:0,moved:0,pockets:0,grooves:0,opposite:0,fields:0,contours:0,contourReasons:{},smoothed:0,removed:0};
   function record(fit){
     scanReport.moved+=fit.vertices.length;
     scanReport.pockets+=fit.stats.pocketPatches||0;scanReport.grooves+=fit.stats.groovePatches||0;
     scanReport.opposite+=fit.stats.oppositeFlanks||0;scanReport.fields+=fit.stats.fieldPatches||0;scanReport.contours+=fit.stats.contourPatches||0;
+    for(const [k,v] of Object.entries(fit.stats.contourReasons||{}))scanReport.contourReasons[k]=(scanReport.contourReasons[k]||0)+v;
     scanReport.smoothed+=fit.stats.smoothed||0;scanReport.removed+=fit.stats.removed||0;
   }
   const unchangedReasons=new Set();
@@ -563,8 +564,12 @@ function simpleOptions(){
     colorProtection:true,wallProtection:true,fillSensitivity:number('EasySensitivity')/100};
 }
 el('EasyAll').onclick=()=>run(async token=>{
+  el('ContourDetails').hidden=true;el('ContourReport').textContent='';
   const plan=await buildPlan(token,simpleOptions()),scan=plan.scanReport;
   const summary=count(scan.faces)+' Dreiecke in '+count(scan.groups)+(scan.groups===1?' Objekt':' Objekten')+' untersucht.';
+  const reasons=scan.contourReasons||{};
+  el('ContourReport').textContent=JSON.stringify(reasons,null,2);
+  el('ContourDetails').hidden=!Object.keys(reasons).length;
   const limit=(scan.limited?' Prüfgrenze bei '+count(scan.limited)+(scan.limited===1?' Objekt':' Objekten')+' erreicht. Weitere Stellen können bestehen bleiben.':'')+
     (scan.blocked?' '+count(scan.blocked)+(scan.blocked===1?' Objekt wegen möglicher Berührung ausgelassen.':' Objekte wegen möglicher Berührung ausgelassen.'):'');
   if(!plan.rows.size){
