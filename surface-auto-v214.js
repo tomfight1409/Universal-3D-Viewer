@@ -603,17 +603,19 @@ function repairPockets(g,scan,options,pos,locked,progress){
    if(clearsPointRepairs(fit)&&reserve(fit))wideCount++;
   }
  }
- let contourCount=0;const contourBudget={};
+ let contourCount=0;const contourBudget={reasons:{}};
+ const contourReasons=contourBudget.reasons;
+ const noteContour=k=>{contourReasons[k]=(contourReasons[k]||0)+1;};
  for(const [i,site] of (scan.contourSites||[]).entries()){
   if(contourBudget.exhausted)break;
   const fan=g.inc.subarray(g.offsets[site.vertex],g.offsets[site.vertex+1]);
-  if(!fan.length||fan.some(f=>replaced.has(f)||supports.has(f)))continue;
+  if(!fan.length||fan.some(f=>replaced.has(f)||supports.has(f))){noteContour('reservedFan');continue;}
   progress(1,'Zusammenhängende Konturen an weiteren Querschnitten prüfen');
   const field=root.SurfaceField214||(typeof require==='function'&&require('./surface-field-v214.js'));
   const opts=pocketOptions(g,site,site.region,options,pos,locked,maxMove);
   opts.contourBudget=contourBudget;opts.unavailableSupportFaces=replaced;opts.protectedFaces=supports;
   let fit;try{fit=field.rebuildContour(g,site,opts);}catch(e){if(!e.pocketValidation)throw e;limited++;continue;}
-  if(fit&&clearsPointRepairs(fit)&&reserve(fit))contourCount++;
+  if(fit){if(!clearsPointRepairs(fit))noteContour('pointConflict');else if(!reserve(fit))noteContour('patchConflict');else{contourCount++;noteContour('accepted');}}
  }
  if(contourBudget.limited)limited++;
  if(fieldBudget.limited)limited++;
@@ -628,7 +630,7 @@ function repairPockets(g,scan,options,pos,locked,progress){
   }
   patch.replace.sort();
  }
- return {patch,boxes,maxDisplacement,rejected,limited,grooves:grooves+opposite,opposite,pocketCount,fieldCount,wideCount,contourCount,supports};
+ return {patch,boxes,maxDisplacement,rejected,limited,grooves:grooves+opposite,opposite,pocketCount,fieldCount,wideCount,contourCount,contourReasons,supports};
 }
 function pointEnvelope(g,moves,v,q){
   const p=point(g,v),end=p.map((x,k)=>x+4.01*(q[k]-x));
@@ -710,7 +712,7 @@ function repair(g,scan,options,progress=()=>{}){
  const featureVertices=vertices.filter(v=>scan.tools?.has(v));
  const smoothed=featureVertices.filter(v=>scan.tools.get(v)==='smooth').length;
  const stats={...scan.stats,smoothed,removed:featureVertices.length-smoothed,filled:vertices.length-featureVertices.length,limited:scan.stats.limited||guardLimited>0||caps.limited>0,guardLimited,rejectedRegions,
-  acceptedVertices:vertices.length,roundPatches:regions,pocketPatches:caps.pocketCount,groovePatches:caps.grooves,oppositeFlanks:caps.opposite,fieldPatches:caps.fieldCount+caps.wideCount+caps.contourCount,shoulderFields:caps.fieldCount,wideFlanks:caps.wideCount,contourPatches:caps.contourCount,rejectedPockets:caps.rejected,
+  acceptedVertices:vertices.length,roundPatches:regions,pocketPatches:caps.pocketCount,groovePatches:caps.grooves,oppositeFlanks:caps.opposite,fieldPatches:caps.fieldCount+caps.wideCount+caps.contourCount,shoulderFields:caps.fieldCount,wideFlanks:caps.wideCount,contourPatches:caps.contourCount,contourReasons:caps.contourReasons,rejectedPockets:caps.rejected,
   pocketValidationLimited:caps.limited,pocketProtectedVertices,colorBlocked:protectedCount,maxDisplacement:Math.max(max,caps.maxDisplacement),...guard};
  let changed=affected(g,moves);
  if(caps.patch){
