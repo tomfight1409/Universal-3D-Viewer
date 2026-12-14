@@ -168,7 +168,7 @@ function find(g,options={},progress=()=>{}){
   }
   if(!radii.length||!region)continue;
   if(!promising&&!known.has(site.vertex)){
-   if(contourSites.length<96)contourSites.push({...site,region,radii});
+   if(contourSites.length<96)contourSites.push({...site,region,radii});else limited=true;
    continue;
   }
   if(faces+region.length>175000){limited=true;break;}
