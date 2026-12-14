@@ -380,6 +380,13 @@ function scan(g,options,progress=()=>{}){
    result.fieldSites.push(site);stored+=site.region.length;
    for(const f of site.region)faces.add(f);
   }
+  result.contourSites=[];
+  let contourStored=0;
+  for(const site of [...(search.contourSites||[]),...result.fieldSites]){
+   if(result.contourSites.length>=96||contourStored+site.region.length>40000){limitedCollars++;continue;}
+   result.contourSites.push(site);contourStored+=site.region.length;
+   for(const f of site.region)faces.add(f);
+  }
   result.stats.fieldSearch=search.stats;
   result.stats.limited||=search.stats.limited;
  }
@@ -559,7 +566,7 @@ function repairPockets(g,scan,options,pos,locked,progress){
  // their wall-probe or triangle neighborhood incidentally. This conservative
  // reservation also covers proposals that may be rejected by the final guard.
  const pointBoxes=[],reservedPoints=new Set();
- if(scan.fieldSites?.length||extra.length){
+ if(scan.fieldSites?.length||scan.contourSites?.length||extra.length){
   for(const [v,q] of scan.moves){
    const box=pointEnvelope(g,scan.moves,v,q);
    if(!boxes.some(b=>overlaps(box,b))){pointBoxes.push(box);reservedPoints.add(v);}
@@ -596,6 +603,17 @@ function repairPockets(g,scan,options,pos,locked,progress){
    if(clearsPointRepairs(fit)&&reserve(fit))wideCount++;
   }
  }
+ let contourCount=0;const contourBudget={};
+ for(const [i,site] of (scan.contourSites||[]).entries()){
+  if(contourBudget.exhausted)break;
+  progress(1,'Zusammenhängende Konturen an weiteren Querschnitten prüfen');
+  const field=root.SurfaceField214||(typeof require==='function'&&require('./surface-field-v214.js'));
+  const opts=pocketOptions(g,site,site.region,options,pos,locked,maxMove);
+  opts.contourBudget=contourBudget;opts.unavailableSupportFaces=replaced;opts.protectedFaces=supports;
+  let fit;try{fit=field.rebuildContour(g,site,opts);}catch(e){if(!e.pocketValidation)throw e;limited++;continue;}
+  if(fit&&clearsPointRepairs(fit)&&reserve(fit))contourCount++;
+ }
+ if(contourBudget.limited)limited++;
  if(fieldBudget.limited)limited++;
  if(flankBudget.limited)limited++;
  let patch;
@@ -608,7 +626,7 @@ function repairPockets(g,scan,options,pos,locked,progress){
   }
   patch.replace.sort();
  }
- return {patch,boxes,maxDisplacement,rejected,limited,grooves:grooves+opposite,opposite,pocketCount,fieldCount,wideCount,supports};
+ return {patch,boxes,maxDisplacement,rejected,limited,grooves:grooves+opposite,opposite,pocketCount,fieldCount,wideCount,contourCount,supports};
 }
 function pointEnvelope(g,moves,v,q){
   const p=point(g,v),end=p.map((x,k)=>x+4.01*(q[k]-x));
@@ -690,7 +708,7 @@ function repair(g,scan,options,progress=()=>{}){
  const featureVertices=vertices.filter(v=>scan.tools?.has(v));
  const smoothed=featureVertices.filter(v=>scan.tools.get(v)==='smooth').length;
  const stats={...scan.stats,smoothed,removed:featureVertices.length-smoothed,filled:vertices.length-featureVertices.length,limited:scan.stats.limited||guardLimited>0||caps.limited>0,guardLimited,rejectedRegions,
-  acceptedVertices:vertices.length,roundPatches:regions,pocketPatches:caps.pocketCount,groovePatches:caps.grooves,oppositeFlanks:caps.opposite,fieldPatches:caps.fieldCount+caps.wideCount,shoulderFields:caps.fieldCount,wideFlanks:caps.wideCount,rejectedPockets:caps.rejected,
+  acceptedVertices:vertices.length,roundPatches:regions,pocketPatches:caps.pocketCount,groovePatches:caps.grooves,oppositeFlanks:caps.opposite,fieldPatches:caps.fieldCount+caps.wideCount+caps.contourCount,shoulderFields:caps.fieldCount,wideFlanks:caps.wideCount,contourPatches:caps.contourCount,rejectedPockets:caps.rejected,
   pocketValidationLimited:caps.limited,pocketProtectedVertices,colorBlocked:protectedCount,maxDisplacement:Math.max(max,caps.maxDisplacement),...guard};
  let changed=affected(g,moves);
  if(caps.patch){
