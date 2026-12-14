@@ -606,6 +606,8 @@ function repairPockets(g,scan,options,pos,locked,progress){
  let contourCount=0;const contourBudget={};
  for(const [i,site] of (scan.contourSites||[]).entries()){
   if(contourBudget.exhausted)break;
+  const fan=g.inc.subarray(g.offsets[site.vertex],g.offsets[site.vertex+1]);
+  if(!fan.length||fan.some(f=>replaced.has(f)||supports.has(f)))continue;
   progress(1,'Zusammenhängende Konturen an weiteren Querschnitten prüfen');
   const field=root.SurfaceField214||(typeof require==='function'&&require('./surface-field-v214.js'));
   const opts=pocketOptions(g,site,site.region,options,pos,locked,maxMove);
