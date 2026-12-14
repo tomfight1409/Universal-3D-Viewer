@@ -199,3 +199,7 @@ Für die Fortsetzung die übrigen Felder und die Prüfgrenze am Original untersu
 
 ## R12 – Konturrekonstruktion (14.12.2026, Entwicklungskandidat)
 Zusätzliche zusammenhängende Querschnittskontur im Zweig feat/v214-r12-contour implementiert, fünf synthetische Testgruppen bestanden. Einzelvorschläge validiert; kein zusätzlicher Erfolg in integrierten synthetischen Fällen nachgewiesen. Keine Freigabe und keine Änderung von main. Verbleibende 27 Bereiche, offene Durchgänge, 8.786 Referenzstrahlen, reale End-to-End-Laufzeit und vollständiger Vierfarben-Export nach [R12-ContourValidation.md](Docs/R12-ContourValidation.md) prüfen.
+
+
+## R12 – Realmodell-Pilot mit radialen Querschnitten
+Auf getrenntem Entwicklungszweig offline 22 Querschnitte am Originalrohr angepasst, 370/449 tiefe Proben verbessert; in 21 zusätzlichen Schnitten 342/419 verbessert, zwei andere Proben verschlechtert. Vier Farben und Face-Attribute erhalten; Nachbarstrebe in Zusatzschnitten unverändert. Python-Referenzkern und fünf bestandene unittest-Tests. Keine Integration in den Viewer, keine R11-Vergleichsmessung; automatische Abschnittserkennung und Neuvernetzung noch offen. Siehe Docs/R12-ContourValidation.md.
