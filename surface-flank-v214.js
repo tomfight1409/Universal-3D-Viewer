@@ -156,7 +156,7 @@ function* proposals(g,faces,opt,priorFit,additional){
      if(!patch)continue;
      const score=patchContinuity(g,patch,true);if(!Number.isFinite(score))continue;
      const supportedArea=[...set].reduce((sum,f)=>sum+g.areas[f],0);
-     best.push({patch,score,shoulders:disk.shoulders,merit:patch.deepest*supportedArea/(1+score/55)});
+     best.push({patch,score,ref:evidence.ref,shoulders:disk.shoulders,merit:patch.deepest*supportedArea/(1+score/55)});
      best.sort(rank);
      if(best.length>12){best.pop();work.limited=true;}
     }
@@ -165,7 +165,7 @@ function* proposals(g,faces,opt,priorFit,additional){
   if(ctx.probes<=0||ctx.work<=0||ctx.audit<=0||work[counter]>=limit){work.limited=true;break;}
  }
  const budget={walk:180000,rays:{left:3000000}};
- for(const {patch,shoulders} of best){
+ for(const {patch,shoulders,ref} of best){
   if(additional&&[...patch.set].some(f=>opt.unavailableSupportFaces?.has(f)||opt.protectedFaces?.has(f)))continue;
   const witnesses=new Set(shoulders);
   if(!Foot.verifySupportedDisk(g,[...patch.set],faces,patch.chart.n,budget,witnesses))continue;
@@ -174,6 +174,10 @@ function* proposals(g,faces,opt,priorFit,additional){
   try{
    const result=checkedAutomaticPatch(g,faces,opt,ctx,patch);
    if(result){
+    if(opt.deep&&opt.grooveRange){
+     const groove=root.SurfaceGroove214||(typeof require==='function'&&require('./surface-groove-v214.js'));
+     result.grooveWidth=groove.width(g,patch,ref);
+    }
     result.stats.flankPatches=1;
     result.supportFaces=Uint32Array.from(witnesses).sort();
     yield result;

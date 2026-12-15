@@ -41,3 +41,7 @@ Bei der Automatik getrennt belegen, ob sich eine echte Vertiefung mit Boden, ein
 ## R16 · Größenangaben
 
 Kraterweite am tatsächlichen Öffnungsrand messen und von Resttiefe, Hub und Rissbreite unterscheiden. Bei fehlender Dateieinheit eine ausdrückliche Zuordnung für den Größenfilter verwenden. [Bedienung](Docs/LocalSurfaceRepair.md)
+
+## R17 · Größenwahl
+
+Die Breite einer lokalen Rinne ist ein Schätzwert quer zum Verlauf. Ein offener Riss erfordert eine eigene Netzprüfung und Bestätigung. Umfang, Grenzen und die Prüfung am realen Modell stehen in [LocalSurfaceRepair](Docs/LocalSurfaceRepair.md) und [TrikeValidation](Docs/TrikeValidation.md).

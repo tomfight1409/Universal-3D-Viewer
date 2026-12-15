@@ -522,6 +522,14 @@ function independentSweeps(g,a,b,clearance){
 }
 function repairPockets(g,scan,options,pos,locked,progress){
  const boxes=[],patches=[],shifts=[],upgrades=[],chosen=new Map();
+ const range=options.deep&&options.grooveRange,sections=new Map();
+ const groove=range&&(root.SurfaceGroove214||(typeof require==='function'&&require('./surface-groove-v214.js')));
+ if(range)groove.accepts(range,null);
+ function track(key,index,fit,kind){
+  if(!range)return;
+  if(!sections.has(key))sections.set(key,[]);
+  sections.get(key).push({index,width:fit.grooveWidth,kind});
+ }
  let sourceCount=0,childCount=0,maxDisplacement=0,rejected=0,limited=0,grooves=0,opposite=0;
  const pending=scan.pockets||[],maxMove=(options.maxMove??1)*(scan.strengths?.reconstruct??1);
  const round=root.SurfaceRound214||(typeof require==='function'&&require('./surface-round-v214.js'));
@@ -541,21 +549,23 @@ function repairPockets(g,scan,options,pos,locked,progress){
   if(boxes.some(prior=>overlaps(prior,b))){rejected++;continue;}
   if(childCount+patch.parents.length>160000){limited++;rejected++;continue;}
   chosen.set(pocket,patches.length);
-  if(fit.baselineFit)upgrades.push({index:patches.length,fit});
+  if(fit.baselineFit)upgrades.push({index:patches.length,fit,pocket});
   boxes.push(b);patches.push(patch);shifts.push(baseline.stats.maxDisplacement);sourceCount+=patch.replace.length;childCount+=patch.parents.length;
   maxDisplacement=Math.max(maxDisplacement,baseline.stats.maxDisplacement);
  }
  // Reserve every accepted base disk before extending any of their seams.
- for(const {index,fit} of upgrades){
+ for(const {index,fit,pocket} of upgrades){
   const next=fit.patch,previous=patches[index],b=pocketBounds(g,next);
   if(boxes.some((box,j)=>j!==index&&overlaps(box,b)))continue;
   const children=childCount+next.parents.length-previous.parents.length;
   if(children>160000){limited++;continue;}
   childCount=children;sourceCount+=next.replace.length-previous.replace.length;
   boxes[index]=b;patches[index]=next;shifts[index]=fit.stats.maxDisplacement;grooves+=fit.stats.groovePatches;
+  track(pocket,index,fit,'extended');
   maxDisplacement=Math.max(maxDisplacement,fit.stats.maxDisplacement);
  }
- const pocketCount=patches.length,envelopes=new Map(),flankBudget={};
+ let pocketCount=patches.length;
+ const envelopes=new Map(),flankBudget={};
  const replaced=new Set(),supports=new Set();
  for(const p of patches)for(const f of p.replace)replaced.add(f);
  function reserve(fit){
@@ -589,7 +599,7 @@ function repairPockets(g,scan,options,pos,locked,progress){
   try{fit=flank.rebuildOppositeFlank(g,pocket.flankRegion,opts,primary?{patch:primary}:null);}
   catch(e){if(!e.pocketValidation)throw e;limited++;continue;}
   if(!fit)continue;
-  if(reserve(fit))opposite++;
+  if(reserve(fit)){opposite++;track(pocket,patches.length-1,fit,'opposite');}
  }
  // A later search must not undo existing point repairs by taking over
  // their wall-probe or triangle neighborhood incidentally. This conservative
@@ -629,7 +639,7 @@ function repairPockets(g,scan,options,pos,locked,progress){
   const opts=pocketOptions(g,pocket,pocket.flankRegion,options,pos,locked,maxMove);
   opts.flankBudget=flankBudget;opts.unavailableSupportFaces=replaced;opts.protectedFaces=supports;
   for(const fit of flank.additionalFits(g,pocket.flankRegion,opts)){
-   if(clearsPointRepairs(fit)&&reserve(fit))wideCount++;
+   if(clearsPointRepairs(fit)&&reserve(fit)){wideCount++;track(fit,patches.length-1,fit,'wide');}
   }
  }
  let contourCount=0;const contourBudget={reasons:{}};
@@ -649,6 +659,24 @@ function repairPockets(g,scan,options,pos,locked,progress){
  if(contourBudget.limited)limited++;
  if(fieldBudget.limited)limited++;
  if(flankBudget.limited)limited++;
+ // Keep even excluded disks in the complete collision and reservation plan.
+ // Removing them here can activate unrelated moves in subsequent stages.
+ const withheld=new Set();
+ let grooveFiltered=0;
+ for(const parts of sections.values()){
+  const width=parts.every(p=>p.width>0)?Math.max(...parts.map(p=>p.width)):null;
+  if(groove.accepts(range,width))continue;
+  grooveFiltered++;
+  for(const {index,kind} of parts){
+   const patch=patches[index];
+   for(const f of patch.replace)withheld.add(f);
+   shifts[index]=0;
+   if(kind==='extended'){grooves--;pocketCount--;}
+   else if(kind==='opposite')opposite--;
+   else wideCount--;
+  }
+ }
+ if(grooveFiltered)maxDisplacement=shifts.reduce((a,b)=>Math.max(a,b),0);
  let patch;
  if(patches.length){
   patch={replace:new Uint32Array(sourceCount),parents:new Uint32Array(childCount),positions:new Float32Array(childCount*9)};
@@ -659,7 +687,7 @@ function repairPockets(g,scan,options,pos,locked,progress){
   }
   patch.replace.sort();
  }
- return {patch,boxes,maxDisplacement,rejected,limited,grooves:grooves+opposite,opposite,pocketCount,fieldCount,wideCount,contourCount,contourReasons,supports};
+ return {patch,boxes,maxDisplacement,rejected,limited,grooves:grooves+opposite,opposite,pocketCount,fieldCount,wideCount,contourCount,contourReasons,supports,withheld,grooveFiltered,grooveSections:sections.size};
 }
 function pointEnvelope(g,moves,v,q){
   const p=point(g,v),end=p.map((x,k)=>x+4.01*(q[k]-x));
@@ -743,6 +771,7 @@ function repair(g,scan,options,progress=()=>{}){
  const smoothed=featureVertices.filter(v=>scan.tools.get(v)==='smooth').length;
  const stats={...scan.stats,smoothed,removed:featureVertices.length-smoothed,filled:vertices.length-featureVertices.length,limited:scan.stats.limited||guardLimited>0||caps.limited>0,guardLimited,rejectedRegions,
   acceptedVertices:vertices.length,roundPatches:regions,pocketPatches:caps.pocketCount,groovePatches:caps.grooves,oppositeFlanks:caps.opposite,fieldPatches:caps.fieldCount+caps.wideCount+caps.contourCount,shoulderFields:caps.fieldCount,wideFlanks:caps.wideCount,contourPatches:caps.contourCount,contourReasons:caps.contourReasons,rejectedPockets:caps.rejected,
+  grooveFiltered:caps.grooveFiltered,grooveSections:caps.grooveSections,
   pocketValidationLimited:caps.limited,pocketProtectedVertices,colorBlocked:protectedCount,maxDisplacement:Math.max(max,caps.maxDisplacement),...guard};
  let changed=affected(g,moves);
  if(caps.patch){
@@ -755,24 +784,25 @@ function repair(g,scan,options,progress=()=>{}){
  stats.standardMs=performance.now()-start;
  const depth=root.SurfaceDepth214||(typeof require==='function'&&require('./surface-depth-v214.js'));
  const stationary=strengths.reconstruct>0?new Set(caps.supports):null;
+ const finish=out=>caps.withheld.size?root.SurfaceGroove214.withoutDisks(out,caps.withheld):out;
  const refined=depth.apply(g,scan.depth,{...options,current:scan.depth.faces.map(f=>options.current[pos.get(f)]),
   original:scan.depth.faces.map(f=>options.original[pos.get(f)])},result,caps.supports,
   stationary?(p,s)=>progress(.8*p,s):progress,stationary);
- if(!stationary)return refined;
+ if(!stationary)return finish(refined);
  const basin=root.SurfaceBasin214||(typeof require==='function'&&require('./surface-basin-v214.js'));
  const params={...options,fillSensitivity:opt.sensitivity,deepStrength:options.deepStrength*strengths.reconstruct};
  const retry=scan.forms?[]:undefined;
  const filled=basin.apply(g,scan,params,pos,locked,refined,stationary,(p,s)=>progress(.8+.15*p,s),retry);
- if(!scan.forms)return filled;
+ if(!scan.forms)return finish(filled);
  const forms=root.SurfaceReconstruct214||(typeof require==='function'&&require('./surface-reconstruct-v214.js'));
  const shaped=forms.apply(g,{...scan.forms,retry},params,pos,locked,filled,stationary,(p,s)=>progress(.95+.025*p,s));
- if(!scan.envelope)return shaped;
+ if(!scan.envelope)return finish(shaped);
  const envelope=root.SurfaceEnvelope214||(typeof require==='function'&&require('./surface-envelope-v214.js'));
  const columns=[];
- const outlined=envelope.apply(g,scan.envelope,params,pos,locked,shaped,stationary,(p,s)=>progress(.975+.0125*p,s),columns);
- if(!scan.closure)return outlined;
+ const outlined=envelope.apply(g,scan.envelope,params,pos,locked,shaped,stationary,(p,s)=>progress(.975+.0125*p,s),columns,caps.withheld);
+ if(!scan.closure)return finish(outlined);
  const closure=root.SurfaceClosure214||(typeof require==='function'&&require('./surface-closure-v214.js'));
- return closure.apply(g,scan.closure,params,pos,locked,outlined,stationary,columns,(p,s)=>progress(.9875+.0125*p,s));
+ return finish(closure.apply(g,scan.closure,params,pos,locked,outlined,stationary,columns,(p,s)=>progress(.9875+.0125*p,s)));
 }
 // Extra manual tools share the full-model movement, color and wall checks.
  // Preserve a previously validated cap; its source and target enclose the

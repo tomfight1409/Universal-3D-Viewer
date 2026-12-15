@@ -159,3 +159,12 @@ Unter „Reparatur“ den Modus „Intelligente Tiefenreparatur“ wählen und �
 „Gesamtes Modell reparieren“ führt die bisherige Suche und alle Schutzprüfungen aus. Der Filter begrenzt ausschließlich das abschließende Verschließen tiefer Krater mit nachgewiesenem Boden aus R15. Er misst die längste direkte Verbindung zwischen zwei Punkten des endgültigen Öffnungsrandes. Beide Grenzen sind eingeschlossen. Ein Bereich von 0,00 bis 0,00 mm lässt alle echten Kraterverschlüsse aus. Abschalten stellt die bisherige Automatik ohne zusätzliche Größenbegrenzung wieder her.
 
 Andere Schritte wie das Anheben flacher Mulden, die Rinnenreparatur und die separate Behandlung offener Netzränder laufen nach ihren bisherigen Regeln. Der Bereich gilt auch nicht für die manuelle Markierung. Eine größere Obergrenze erhöht weder die Erkennungsempfindlichkeit noch den erlaubten Hub. Für den direkten Vergleich vor dem nächsten Versuch „Rückgängig“ wählen oder das Original erneut öffnen.
+
+## R17 · Rinnen und Risse nach Breite auswählen
+
+Beide Filter sind zunächst aus. „Von“ und „Bis“ gelten einschließlich der Grenzen. Die Tasten ändern den Wert um 0,01 mm bis maximal 1,00 mm. Wenn die Datei keine eindeutige Einheit liefert, diese für den aktiven Filter angeben.
+
+* Unter „Intelligente Tiefenreparatur“ die „Rinnenbreite begrenzen“ und „Gesamtes Modell reparieren“ wählen. Es zählt die geschätzte lokale Querbreite der Vertiefung. Eine zusammen rekonstruierte Tasche und ihre Flanken bleiben eine Einheit. Die übrigen Arbeitsschritte, der separate Kraterfilter und die manuelle Markierung bleiben unabhängig.
+* „Offene Risse prüfen …“ führt aus der einfachen Ansicht zu den Reparaturmöglichkeiten im Expertenmodus. „Offene Risse schließen“ und „Rissbreite begrenzen“ einschalten. „Modell prüfen“ wählen, violette Markierungen kontrollieren und nur gewünschte Reparaturarten mit „Jetzt reparieren“ bestätigen. Auch ein konstruktiver Schlitz kann die Kriterien erfüllen.
+
+Bei einem annähernd ebenen, vierkantigen Riss zählt die längere der beiden kurzen Kanten. Beide Längskanten müssen mindestens fünfmal so lang sein. Die Grenze von 2 % Modellspannweite bleibt bestehen. Damit 1 mm überhaupt möglich ist, steigt die maximale Länge bei ausdrücklich eingeschaltetem Breitenfilter von 3 auf 6 mm. Unter 250 mm Modellspannweite liegt die mögliche Breite deshalb unter 1 mm. Ohne Filter gelten die bisherigen Grenzen. Stark gekrümmte, verzweigte und längere offene Risse bleiben außerhalb dieses Werkzeugs.

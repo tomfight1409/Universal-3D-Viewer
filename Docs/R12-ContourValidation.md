@@ -260,3 +260,7 @@ Keine neuen Nullflächen, lokalen Mannigfaltigkeitsfehler oder erkannten Kontakt
 Die sechs zusätzlichen Verschlüsse ersetzen 202 Dreiecke durch 246. In der früheren Muldenstufe kam ein weiterer geprüfter Ersatz von 25 durch 45 Dreiecke hinzu. Alle 8.033 bisherigen Punktverschiebungen sind bitgleich zu R14. Insgesamt 7.088 ersetzte und 7.606 neue Dreiecke, 2.269.288 im Ergebnis. Volumenänderung zum Original +0,060363 mm³. Die Medianqualität im Änderungsbereich steigt von 0,79588 auf 0,81312.
 
 Bei 699 Änderungskomponenten gleiche gerichtete Randgraphen und Eulerzahl. 3.802 orientierte Anschlusskanten identisch. Keine neuen erkannten Nullflächen, lokalen Mannigfaltigkeitsfehler, Selbstkontakte im geprüften Bereich oder neuen Nahtwinkel über 60 Grad. Außerhalb der bestätigten Änderungsmenge bitgleiche Daten. [Abstände und Gegenproben](TrikeValidation.md)
+
+## R17 · 15.12.2026 · Rückvergleich mit markierter Kontur
+
+Die gespeicherte Detailpinselspur am vierfarbigen Vollmodell wurde bei 25 und 100 % wiederholt. Jeweils 1.185 markierte Dreiecke, 38 beziehungsweise 36 bewegte Punkte und acht neu vernetzte Dreiecke. Maske, Punkt-IDs, Positionen, Ersatzflächen, Eltern und Kinder stimmten pro Stärke bytegenau mit R16 überein. GPU, beide Farbströme, Sicherung und Wiederherstellung wurden geprüft. Die nachfolgende Korrektur betrifft ausschließlich den unmarkierten Pfad. [Gesamtmodell](TrikeValidation.md)

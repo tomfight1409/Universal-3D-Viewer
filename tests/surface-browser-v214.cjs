@@ -282,6 +282,17 @@ async function main(){
       assert.equal(await ev("$('surfaceCount').textContent"),flatMark);
       assert.equal(await savedCount(),saved);
       assert(await ev("$('surfaceControls').scrollWidth<=$('surfaceControls').clientWidth+2 && $('surfaceSelect').textContent==='Markieren'"));
+      await tapButton('surfaceCraterLimit');
+      await tapButton('surfaceGrooveLimit');
+      assert(await ev("!$('surfaceGrooveSettings').hidden && !$('surfaceGrooveUnits').hidden"));
+      await ev("$('surfaceGrooveMax').previousElementSibling.click()");
+      assert.equal(await ev("$('surfaceGrooveMaxValue').value"),'0,99 mm');
+      assert.equal(await ev("$('surfaceCraterMax').value"),'0');
+      await tapButton('surfaceEasyAll');
+      await wait("$('surfaceStatus').textContent.includes('Rinnenbreite bitte die Einheit') && !$('surfaceEasyAll').disabled");
+      assert.equal(await ev("$('surfaceCount').textContent"),flatMark);
+      assert.equal(await savedCount(),saved);
+      await tapButton('surfaceGrooveLimit');
       await tapButton('surfaceEasyRepair');
       await wait("!$('surfaceEasyRepair').disabled && !$('surfaceContourDetails').hidden && $('surfaceStatus').textContent.includes('Prüfbericht')");
       const deepResult=await ev("$('surfaceContourReport').textContent");
@@ -445,6 +456,36 @@ async function main(){
       return {stlFaces:1,glbFaces:tri,glbGroups:partInfo.size};
     })()`);
     assert.deepEqual(imports,{stlFaces:1,glbFaces:2,glbGroups:2});
+    // A real open slot, exactly 5 x 1 mm. Verify that neither an unknown unit
+    // nor editing the range leaves a prior proposal available to commit.
+    await ev(`(()=>{
+      const points=[[0,0],[5,0],[5,1],[0,1],[-200,-10],[200,-10],[200,10],[-200,10]];
+      const lines=points.map(([x,y])=>'v '+x+' '+y+' 0');
+      for(let i=0;i<4;i++){const j=(i+1)%4;lines.push('f '+[i+5,j+5,j+1].join(' '),'f '+[i+5,j+1,i+1].join(' '));}
+      const dt=new DataTransfer();dt.items.add(new File([lines.join('\\n')],'Spalt.obj'));
+      $('stage').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));
+    })()`);
+    await wait("tri===8 && !$('repairAnalyze').disabled");
+    await ev("if(!document.body.classList.contains('simple-mode'))$('expertToggle').click();$('repairPanel').open=true;$('repairCrackOpen').click();$('repairCracks').click();$('repairCrackLimit').click()");
+    assert(await ev("$('repairOptions').open && !$('repairCrackSettings').hidden && !$('repairCrackUnits').hidden"));
+    await ev("$('repairAnalyze').click()");
+    await wait("!$('repairAnalyze').disabled");
+    assert(await ev("$('repairStatus').textContent.includes('Einheit der Datei') && $('repairPrepare').disabled"));
+    await ev("$('repairCrackUnit').value='1';$('repairCrackUnit').dispatchEvent(new Event('change'));$('repairAnalyze').click()");
+    await wait("!$('repairAnalyze').disabled");
+    assert(await ev("$('repairDeveloperInfo').textContent.includes('Spalten: 1') && !$('repairPrepare').disabled"));
+    await ev("$('repairCrackMax').previousElementSibling.click()");
+    assert(await ev("$('repairShowMarks').disabled && $('repairPrepare').disabled"));
+    await ev("$('repairAnalyze').click()");
+    await wait("!$('repairAnalyze').disabled");
+    assert(await ev("$('repairDeveloperInfo').textContent.includes('Spalten: 0') && $('repairPrepare').disabled"));
+    await ev("$('repairCrackMax').nextElementSibling.click();$('repairAnalyze').click()");
+    await wait("!$('repairAnalyze').disabled");
+    assert(await ev("$('repairDeveloperInfo').textContent.includes('Spalten: 1') && !$('repairPrepare').disabled"));
+    await ev("(async()=>{const saved=window.confirm;try{window.confirm=()=>true;$('repairPrepare').click();}finally{window.confirm=saved;}})()");
+    await wait("tri===10 && !$('repairUndo').disabled");
+    await ev("(()=>{const saved=window.confirm;try{window.confirm=()=>true;$('repairUndo').click();}finally{window.confirm=saved;}})()");
+    await wait("tri===8 && !$('repairAnalyze').disabled");
     // localhost is a secure context; registration is otherwise automatic at
     // the production HTTPS address. Simulate a network outage and navigate to
     // both exact saved beta URLs through the installed service worker.

@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r16');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r17');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -120,7 +120,7 @@ function refresh(){
   el('Select').setAttribute('aria-pressed',String(marking));
   el('Cancel').hidden=!activeJob||activeJob.kind==='commit';
   for(const field of el('Controls').querySelectorAll('input,select'))field.disabled=!!activeJob||host.locked;
-  refreshCraterRange();
+  refreshRanges();
   el('Subtract').disabled=unavailable;
   el('Count').textContent=count(n)+' Dreiecke ausgewählt'+(n?' · innen türkis, Übergang blau, fixierter Rand gelb':'');
 }
@@ -195,36 +195,11 @@ el('RepairExcess').onchange=optionsChanged;
 el('DeepStrength').oninput=()=>{
   el('DeepValue').textContent=number('DeepStrength')+' %';optionsChanged();
 };
-const craterMin=el('CraterMin'),craterMax=el('CraterMax');
-const craterLabel=n=>(n/100).toFixed(2).replace('.',',')+' mm';
-let unitEpoch;
-function refreshCraterRange(){
-  if(unitEpoch!==host.epoch){
-    unitEpoch=host.epoch;
-    el('CraterUnit').value='';
-  }
-  el('CraterSettings').hidden=!el('CraterLimit').checked;
-  el('CraterUnits').hidden=host.mmPerUnit!=null;
-  for(const field of [craterMin,craterMax]){
-    const n=field.valueAsNumber,label=craterLabel(n);
-    field.previousElementSibling.disabled=field.disabled||n===0;
-    field.nextElementSibling.disabled=field.disabled||n===100;
-    if(field.getAttribute('aria-valuetext')===label)continue;
-    field.setAttribute('aria-valuetext',label);
-    document.getElementById(field.id+'Value').value=label;
-  }
+const craterFilter=RepairWidth214.mount('surfaceCrater'),grooveFilter=RepairWidth214.mount('surfaceGroove');
+function refreshRanges(){
+  for(const control of [craterFilter,grooveFilter])control.refresh(host.epoch,host.mmPerUnit,!!activeJob||host.locked);
 }
-for(const field of [craterMin,craterMax]){
-  field.oninput=()=>{
-    if(craterMin.valueAsNumber>craterMax.valueAsNumber)
-      (field===craterMin?craterMax:craterMin).value=field.value;
-    refreshCraterRange();
-  };
-  field.previousElementSibling.onclick=()=>{field.stepDown();field.oninput();};
-  field.nextElementSibling.onclick=()=>{field.stepUp();field.oninput();};
-}
-el('CraterLimit').onchange=refreshCraterRange;
-refreshCraterRange();
+refreshRanges();
 const levelFields={smooth:'LevelSmooth',fill:'LevelFill',remove:'LevelRemove',reconstruct:'LevelReconstruct'};
 function toolStrengths(){
   return Object.fromEntries(Object.entries(levelFields).map(([name,id])=>[name,number(id)/100]));
@@ -495,6 +470,8 @@ async function buildPlan(token,options){
   scanReport.times={prepareMs:performance.now()-token.started};
   const addTime=(k,v)=>{scanReport.times[k]=(scanReport.times[k]||0)+(v||0);};
   function trackChecks(stats){
+    scanReport.grooveFiltered=(scanReport.grooveFiltered||0)+(stats.grooveFiltered||0);
+    scanReport.grooveSections=(scanReport.grooveSections||0)+(stats.grooveSections||0);
     if(!stats.depth)return;
     const d=stats.depth;
     for(const k of ['attempts','detected','rejected','basinTried'])scanReport[k]=(scanReport[k]||0)+(d[k]||0);
@@ -707,14 +684,15 @@ function depthReport(r,saved){
 el('EasyAll').onclick=()=>run(async token=>{
   el('ContourDetails').hidden=true;el('ContourReport').textContent='';
   const options=simpleOptions();
-  if(options.deep&&el('CraterLimit').checked){
-    const mmPerUnit=host.mmPerUnit??Number(el('CraterUnit').value);
-    if(!(mmPerUnit>0))throw Error('Für die Kratergröße bitte die Einheit der Datei wählen.');
-    options.craterRange={min:number('CraterMin'),max:number('CraterMax'),mmPerUnit};
+  if(options.deep){
+    options.craterRange=craterFilter.read('Kratergröße');
+    options.grooveRange=grooveFilter.read('Rinnenbreite');
   }
+  const width=options.grooveRange,craterLabel=RepairWidth214.label;
   const plan=await buildPlan(token,options),scan=plan.scanReport,range=options.craterRange;
   const summary=count(scan.faces)+' Dreiecke in '+count(scan.groups)+(scan.groups===1?' Objekt':' Objekten')+' untersucht.'+
-    (range?' Tiefe Krater von '+craterLabel(range.min)+' bis '+craterLabel(range.max)+' · '+count(scan.filtered||0)+' wegen Größe ausgelassen.':'');
+    (range?' Tiefe Krater von '+craterLabel(range.min)+' bis '+craterLabel(range.max)+' · '+count(scan.filtered||0)+' wegen Größe ausgelassen.':'')+
+    (width?' Rinnenbreite von '+craterLabel(width.min)+' bis '+craterLabel(width.max)+' · '+count(scan.grooveFiltered)+' von '+count(scan.grooveSections)+' Abschnitten ausgelassen.':'');
   depthReport(scan,false);
   const limit=(scan.limited?' Prüfgrenze bei '+count(scan.limited)+(scan.limited===1?' Objekt':' Objekten')+' erreicht. Weitere Stellen können bestehen bleiben.':'')+
     (scan.blocked?' '+count(scan.blocked)+(scan.blocked===1?' Objekt wegen möglicher Berührung ausgelassen.':' Objekte wegen möglicher Berührung ausgelassen.'):'');

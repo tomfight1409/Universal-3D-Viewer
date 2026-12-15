@@ -325,3 +325,23 @@ Drei vollständige Läufe über „Gesamtes Modell reparieren“ am jeweils unve
 Die Vollbereichsdaten stimmen bitgenau mit R15 überein. Das unabhängige Auslesen der sechs Randkurven und der Vergleich aller Eltern, Ersatzdreiecke, verschobenen Punkte und Masken bestätigen in beiden Teilläufen genau die erwarteten Teilmengen. Beide Grenzen sind einschließlich, hier lag keine Öffnung exakt bei 0,10 mm.
 
 In allen drei Läufen blieben die 228 überwachten Umgebungsdreiecke, 39.444 Wandpaare und beide Ausgänge des Nachbarkanals unverändert. Keine neuen erkannten lokalen Nullflächen oder Kontakte, identische gerichtete Naht und Eulerzahl pro Änderungskomponente, Wiederherstellung geprüft. Die tiefste Reststelle von 0,16157 mm blieb erhalten. Diese Prüfung weist keine neuen Treffer gegenüber R15 nach.
+
+## R17 · 15.12.2026 · Rinnenbreite und offene Risse
+
+Vierfarbiges Original mit 2.268.770 Dreiecken. In Chrome jeweils neu eingelesen. Gesamtes Modell ohne Markierung, Tiefenmodus, 300 % Empfindlichkeit, 100 % Stärke, Kratergrößenfilter aus. Im Vollbereich stimmen die Masken, verschobenen Punkte, Eltern und neuen Dreiecke mit R16 und dem ungefilterten Kontrolllauf überein. Alle vier Farben blieben beim erneuten Einlesen der 3MF erhalten.
+
+Die Messung der 24 Abschnitte im **gesamten Modell** ergab geschätzte Querbreiten von 0,01969 bis 0,11950 mm. 12 liegen bei höchstens 0,04 mm, 20 bei höchstens 0,05 mm. Diese beiden Anzahlen sind aus den ungerundeten Messwerten abgeleitet. Am Bügel bleiben trotz Vollbereich Vertiefungen mit bis zu 0,162 mm Abweichung. Das ist eine Tiefenangabe. Der Breitenregler ändert die Auswahl der Rekonstruktionen.
+
+Das ursprüngliche indexierte Netz hat null offene Kanten. Nach dem Ausklammern von 22 flächenlosen Dreiecken in der separaten Rissdiagnose erscheinen 48 offene Kanten. Die Prüfung mit 0,00 bis 1,00 mm ergab keinen geeigneten vierkantigen Riss. Der positive Test für den Verschluss eines Risses ist deshalb ein synthetischer Test.
+
+Beim Bereich ab 0,10 mm weichen zwei Hintergrundstrahlen vom historischen Stand R11 ab, einer je Richtung. Der strikte Vergleich mit R11 schlug deshalb fehl. Gegen das Original blieb die Hintergrundmaske im Prüfausschnitt deckungsgleich. Der abweichende Materialtreffer hat exakt die ursprüngliche Tiefe und liegt auf einem unveränderten Originaldreieck. Im Vollbereich entsprechen die zwei Strahlen R11. Für den Durchgang wurden zusätzlich die Wände und beide Ausgänge geometrisch geprüft.
+
+| Breite in mm | Abschnitte im Bereich | Ausgelassene Originalflächen | Ausgelassene neue Dreiecke | Bügelproben über 0,05 mm Tiefe von 8.786 |
+|---|---:|---:|---:|---:|
+| 0,00 bis 1,00 | 24 | 0 | 0 | 40 |
+| 0,00 bis 0,10 | 23 | 56 | 86 | 40 |
+| 0,10 bis 1,00 | 1 | 1.070 | 1.222 | 60 |
+
+Für den Vergleich wurde die Messung der Breiten und zugehörigen Quellflächen lokal mitprotokolliert. Der vollständige Messlauf und die Browsergeometrie stimmten bytegenau überein. Bei beiden eingeschränkten Bereichen entsprachen die fehlenden Quellflächen genau den Ausschlüssen. Die übrigen Eltern, Dreiecke und alle 8.033 verschobenen Punkte waren bytegleich. In allen drei Läufen blieben 39.444 Wandpaare, 228 Umgebungsdreiecke und die beiden gemessenen Ausgangsabstände von rund 0,00965 und 0,00479 mm unverändert. Das sind Abstände der Prüfstrahlen zur Geometrie, keine Durchmesser. Der geprüfte Weg blieb über 0,486 mm frei. Die Prüfung belegt den digitalen Zustand. Aus den kleinen Abständen folgt keine Zusage für einen Ausdruck.
+
+Keine neue lokale Nullfläche, kein erkannter neuer Kontakt und keine neue Naht über 60° in den geprüften Änderungen. Abbruch, Sicherung und Wiederherstellung bestanden. Die Anwendung meldet weiterhin eine Prüfgrenze.

@@ -373,3 +373,11 @@ Gegenüber R13 18 verbesserte tiefe Proben und ein zusätzliches Feld. Keine neu
 Entwicklungszweig `codex/v214-r16-crater-range` ab `64a6b4a`. Optionale Begrenzung auf 0,00 bis 1,00 mm mit zwei Schiebern und 0,01-mm-Tasten. Standardmäßig aus. Die Größenprüfung folgt der geometrischen Freigabe und wirkt ausschließlich auf den zusätzlichen Verschluss tiefer Taschen. Die bestehende Demo bietet denselben Einstellbereich.
 
 Drei Läufe am Original mit sechs, vier und zwei freigegebenen Verschlüssen. Beide Zugänge und die gemessenen Kanalwände bleiben frei beziehungsweise unverändert. Vollbereich identisch zu R15. 189 Node- und acht Python-Tests, Browser, 3MF-Rückimport, manueller Pinselvergleich und Touchprobe am synthetischen Modell im Safari-Simulator bestanden. [Prüfprotokoll](RepairValidation.md), [Teilbereiche](TrikeValidation.md) und [Claude-Review](ClaudeReview.md). Die bisherigen Prüfgrenzen bleiben bestehen. Keine Ausweitung auf Risse oder Rinnen und keine Freigabe für physische Geräte.
+
+## R17 · 15.12.2026 · Rinnen und offene Spalten
+
+Zwei optionale Breitenbereiche in 0,01-mm-Schritten bis 1,00 mm. Querschnittsmessung in der automatischen Tiefenreparatur und getrennte, bestätigungspflichtige Netzprüfung für offene Vierkantspalten. Alle Programmdateien der lokalen Vorschau über Port 8221 gegen ihren Prüfstand verglichen. Der bisherige Link hing an einem beendeten lokalen Prozess. Separater Starter auf der SSD.
+
+Im ersten Versuch löste das frühe Entfernen eines Abschnitts zwei zusätzliche Punktbewegungen aus. Im zweiten Versuch gab eine spätere Konturanpassung sechs andere Originalflächen frei. Der geprüfte Stand vererbt die Ausschlüsse bis zur Ausgabe. Beide Teilläufe enthalten genau die vorgesehenen Teilmengen. Der gesonderte R11-Vergleich der zwei Bildpunkte und die Prüfung am Original sind in [TrikeValidation](TrikeValidation.md) festgehalten. Bei allen drei Reglerständen blieben beide Ausgänge und die gemessenen Wände des Durchgangs unverändert.
+
+196 Node- und acht Python-Tests bestanden. Chrome mit WebGL, 3MF-Rückimport, vier Farben, Rückkehr und Sicherung sowie Safari-Simulator mit Touch geprüft. Zwei lesende Claude-Runden. Die private Referenz bleibt auf der SSD. Die öffentliche Seite ist unverändert.

@@ -187,3 +187,7 @@ Die automatische Tiefenreparatur verschließt nun eng begrenzte, nach innen gefa
 ## R16 · 15.12.2026 · Kratergröße
 
 Optionaler Bereich von 0,00 bis 1,00 mm für den abschließenden Verschluss tiefer Krater. Für Risse und Rinnen wäre die lokale Breite quer zum Verlauf getrennt von der Länge zu bestimmen. Eine freie Wahl der Kratergröße genügt dafür nicht. Die getrennte Rekonstruktion beschädigter Wände neben Durchgängen bleibt offen.
+
+## R17 · Breitenwahl
+
+Die getrennten Größenfilter für Krater, Rinnenflanken und offene Vierkantspalten sind in der Entwicklungsfassung verfügbar. Offen bleiben die Abnahme auf einem physischen iPhone, bessere Breitenmessung an stark gebogenen und verzweigten Rinnen sowie eine sparsamere Nachbarprüfung bei vielen offenen Rissen.

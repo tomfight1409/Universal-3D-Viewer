@@ -173,3 +173,7 @@ Die isolierte Stufe ersetzte 202 Dreiecke durch 246. Der vollständige Browserla
 ## R16 · Größenfilter an der tatsächlichen Mündung
 
 Eine auf zwei Nachkommastellen gerundete Anzeige kann zwei Öffnungen beiderseits einer Grenze gleich aussehen lassen. Für die geometrische Freigabe den Abstand am endgültigen festen Rand ungerundet in Millimeter umrechnen. Im synthetischen Test um 1,00 mm entscheidet der Filter auf den beiden Seiten der Grenze unterschiedlich. Beim Vergleichen von Reglerstellungen dasselbe Ausgangsmodell verwenden, weil ein zweiter Lauf auf einem schon reparierten Modell die Menge der Kandidaten verändert.
+
+## R17 · Reservierungen bis zum Abschluss der Reparatur erhalten
+
+Beim frühen Weglassen einer einzelnen Rinnenfläche stieg die Zahl der verschobenen Punkte im Trike-Test von 8.033 auf 8.035. Eine engere Auswahl hatte damit weitere Änderungen ausgelöst. Die gesamte akzeptierte Geometrie bleibt jetzt während der Folgeprüfungen reserviert. Erst bei der Ausgabe werden die ausgeschlossenen Ersatzflächen samt zugehörigen Kinddreiecken entfernt. Im erneuten Lauf bis 0,10 mm waren die Punkt-IDs und Koordinaten bytegleich zum Vollbereich. Eine nachträgliche Konturanpassung gab in der Gegenprobe mit umgekehrtem Bereich noch sechs andere Quellflächen frei. Der Ausschluss muss auch auf nachfolgende Ersatzflächen vererbt werden. Für mehrstufige Filter die tatsächlichen Änderungsmengen prüfen. Eine kleinere Gesamtzahl an Dreiecken allein genügt nicht.

@@ -1009,6 +1009,10 @@ function rebuildPocketAndGroove(g,faces,opt={}){
  try{result=checkedAutomaticPatch(g,faces,opt,ctx,patch);}
  catch(error){if(!error.pocketValidation)throw error;}
  if(!result)return baseline.fit;
+ if(opt.deep&&opt.grooveRange){
+  const groove=root.SurfaceGroove214||(typeof require==='function'&&require('./surface-groove-v214.js'));
+  result.grooveWidth=groove.width(g,patch,baseline.patch.reference,baseline.patch.set);
+ }
  result.stats.groovePatches=1;result.baselineFit=baseline.fit;return result;
 }
 function rebuild(g,faces,opt={}){

@@ -267,3 +267,11 @@ Getrennter Zweig `codex/v214-r16-crater-range` ab R15. Lokale Vorschau auf Port 
 Unter „Reparatur“ die „Intelligente Tiefenreparatur“ auswählen, „Kratergröße begrenzen“ einschalten und „Von“ und „Bis“ zwischen 0,00 und 1,00 mm einstellen. „Gesamtes Modell reparieren“ ausführen. Für Vergleiche zuvor rückgängig machen. Ohne Filter gilt das bisherige Verhalten. Andere Reparaturstufen und die manuelle Markierung sind von der Begrenzung ausgenommen.
 
 [Trike-Ergebnisse](Docs/TrikeValidation.md) mit 6 / 4 / 2 Verschlüssen und unveränderten Durchgängen, [Prüfprotokoll](Docs/RepairValidation.md), [Claude-Review](Docs/ClaudeReview.md). Lokale Auswertungen unter `.private-v214/r16/`. Keine Erhöhung der maximalen Fülltiefe. Abnahme am physischen Telefon und die separate Erkennung von Rissbreiten stehen aus.
+
+## R17 · 15.12.2026 · Getrennte Breitenfilter
+
+Entwicklungszweig `codex/v214-r17-width` ab R16 `edd4dbe`. Der vorige lokale Server war beendet. Die neue ausschließlich lokale Vorschau auf Port 8221 lässt sich mit `Lokale Prüfergebnisse/R17 starten.command` erneut starten. Die SSD muss angeschlossen sein. Öffentliche R11-Seite, R16 und stabile Version unverändert.
+
+Unter „Intelligente Tiefenreparatur“ wirkt „Rinnenbreite begrenzen“ auf „Gesamtes Modell reparieren“. „Offene Risse prüfen …“ führt zur separaten, bestätigungspflichtigen Rissreparatur. Beide Bereiche sind optional von 0,00 bis 1,00 mm einstellbar. Für das Trike ist die Untergrenze null sinnvoll. Alle 24 Rinnenabschnitte im Vollbereich, beide Ausgänge und 39.444 Wandpaare unverändert, 40 Restproben über 0,05 mm. Der positive Rissverschluss wurde synthetisch geprüft. Am Trike kein passender offener Spalt.
+
+Lokale Nachweise unter `.private-v214/r17/` und `.private-v214/r12-abnahme/R17c-Lauf-*`. Ältere R17- und R17b-Versuche sind Diagnosebelege. Der strikte R11-Silhouettenvergleich weicht im dritten Lauf um zwei Bildpunkte ab. Die gesonderte Prüfung ordnet sie der beibehaltenen Originalgeometrie zu. [Abnahme](Docs/TrikeValidation.md) · [Testumfang](Docs/RepairValidation.md) · [Claude](Docs/ClaudeReview.md). Physisches iPhone, lange und verzweigte Risse sowie stabile Veröffentlichung offen.

@@ -175,3 +175,7 @@ Beim Ändern der Kratersuche den paarweisen Test derselben Mündung mit Sackbode
 ## R16 · Größenfilter für tiefe Krater
 
 Bei Änderungen am Größenfilter in der vollständigen Tiefenreparatur die Fälle aus, voller Bereich und getrennte Teilbereiche prüfen. Vergleiche die freigegebenen Randgruppen, Eltern und neuen Dreiecke anhand der tatsächlichen Öffnungsweite. Bei unbekannter Dateieinheit keine stillschweigende Millimeterannahme. [Funktionsumfang](Docs/LocalSurfaceRepair.md)
+
+## R17 · Rinnen und offene Risse
+
+Breitenfilter getrennt testen. Beim Gesamtmodell die ungefilterten Ersatzflächen, Eltern und Punktpositionen gegen den Vollbereich und zwei Teilbereiche vergleichen. Vor der Ausgabe keine belegte Stelle freigeben. Für Risse den 5 × 1 mm großen Prüfspalt, ein Hindernis, fehlende Einheiten, ungültige Altvorschläge und die Rückkehr nach Übernahme prüfen. [Abnahme](Docs/RepairValidation.md)

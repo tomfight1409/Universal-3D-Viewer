@@ -5,7 +5,7 @@ const {build}=require('../surface-analysis-v214');
 const E=require('../surface-envelope-v214');
 const slab=require('./surface-slab-v214.cjs');
 
-function run({kind='dome',mode='defect',seed=1,sign=1,base,opts={},walls=[],blocked=[],setup,change}={}){
+function run({kind='dome',mode='defect',seed=1,sign=1,base,opts={},walls=[],blocked=[],setup,change,withheld}={}){
  const sample=slab(kind,seed,sign,mode);
  const g=change?change(sample.g):sample.g;
  const faces=Uint32Array.from({length:g.faces},(_,i)=>i);
@@ -14,7 +14,7 @@ function run({kind='dome',mode='defect',seed=1,sign=1,base,opts={},walls=[],bloc
  const stats={depth:{maxShift:0},maxDisplacement:0};
  if(setup)setup(g,plan,opt);
  const input=base||{faces:new Uint32Array(),fit:{vertices:new Uint32Array(),positions:new Float32Array(),stats},stats};
- const r=E.apply(g,plan,opt,pos,new Set(blocked),input,new Set(walls));
+ const r=E.apply(g,plan,opt,pos,new Set(blocked),input,new Set(walls),undefined,[],withheld);
  return {g,r,plan,ref:sample.ref,report:r.stats.depth.envelope};
 }
 for(const [kind,seed] of [['plane',2],['dome',1],['curved',4]]){
@@ -103,4 +103,13 @@ test('a second lift retires all prior children once and never duplicates face ID
  assert.notDeepEqual(second.fit.patch.positions,first.positions);
  assert.deepEqual(run({base:r,walls:r.faces}).r.fit.patch,first);
  assert.throws(()=>run({base:{...r,fit:{...r.fit,patch:{...first,parents:Uint32Array.of(0)}}}}),/Flächenbezug/);
+});
+test('a later lift inherits an exclusion without releasing a competing candidate',()=>{
+ const {r:base}=run(),withheld=new Set([base.faces[0]]);
+ const {r,report}=run({base,withheld});
+ assert.equal(report.accepted,0);
+ assert.deepEqual(withheld,new Set(base.faces));
+ const filtered=require('../surface-groove-v214').withoutDisks(r,withheld);
+ assert.equal(filtered.fit.patch,undefined);
+ assert.equal(filtered.faces.length,0);
 });

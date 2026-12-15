@@ -41,3 +41,7 @@ Bei künftigen Reviews auf den tatsächlichen Gegenpart jeder Randkante nach fr�
 ## R16 · Größenfilter prüfen
 
 Die neue Größenbegrenzung gilt ausschließlich für die Schlussstufe der Tiefenreparatur am Gesamtmodell. Bei Grenztests die ungerundete räumliche Randspannweite prüfen. Bei großen Kandidatenmengen auch die bleibenden Suchgrenzen berücksichtigen. [Review](Docs/ClaudeReview.md)
+
+## R17 · Prüfschwerpunkt
+
+Bei Änderungen an Breitenfiltern besonders auf Folgeänderungen nach dem Ausschluss einer Fläche achten. Verschobene Punkte, Eltern und neue Dreiecke einzeln vergleichen. Siehe [ClaudeReview](Docs/ClaudeReview.md).
