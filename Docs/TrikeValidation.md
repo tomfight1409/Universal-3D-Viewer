@@ -407,3 +407,26 @@ Im vergrößerten Ausschnitt mit gleicher Kamera und Beleuchtung änderten sich 
 Im ersten Versuch änderten sich drei von 65 Kontrollstrahlen der zweiten Station hinter der sichtbaren Wand. Die zusätzliche Außenprüfung ließ diese Stelle aus. Danach blieben in allen drei Läufen die 97 Kanalflächen und 228 Nachbarflächen unverändert. Alle 39.444 Wandpaare waren deckungsgleich, je 65 Kontrollstrahlen an beiden Stationen hatten dieselben Materialübergänge. Auf dem 0,486 mm langen geprüften Luftweg blieb die rechnerische Untergrenze des Freiraums bei 0,001872 mm. Der Abstand zum ersten Ausgangsstrahl sank bei voller Höhe von 0,009649 auf 0,009550 mm. Bei 0 und 75 % blieb er unverändert. Am zweiten Ausgang blieben es 0,004790 mm. Diese Abstände sind keine Durchmesser. Beide Ausgänge blieben offen.
 
 Bei 100 % ergeben sich 2.269.336 Dreiecke und eine Volumenänderung von rund +0,06120 mm³ gegenüber dem Original. Die Zusatzstufe änderte 59 Originaldreiecke an neun Punkten. Die Ersatzdreiecke, ihre Eltern und alle früher bewegten Punktpositionen blieben bei jeder Höhe bitgleich zu R19. Bei 0 % waren auch die Änderungsmaske und alle Punktdaten identisch. Keine Übertragung von privaten Modellen oder Kameradaten ins Repository.
+
+## R21 · 15.12.2026 · Umfang, Rückseite und Resttiefe
+
+Drei voneinander unabhängige Läufe in Chrome am vierfarbigen Original mit 2.268.770 Dreiecken. Ohne Markierung über „Außenkontur rekonstruieren“ und „Gesamtes Modell reparieren“. Die Messstellen wurden erst nach dem Lauf ausgewertet. Für das Original wurde das unveränderte Netz separat in dieselbe Ansicht projiziert. Die gespeicherten Sollabstände der festen Referenz stammen aus der R10-Ansicht. Sie sind keine Messung des unbearbeiteten Originals. Die 8.786 festen Bildstrahlen im Bügelbereich beziehen sich auf dieselbe geschätzte Form. „Tief“ bedeutet mehr als 0,05 mm darunter. Mehrere Strahlen können denselben Krater treffen.
+
+| Stand | Bewegte Punkte im Modell | Zusätzliche Konturpunkte höher / tiefer | Tiefe Messpunkte | Größte Resttiefe in mm |
+|---|---:|---:|---:|---:|
+| Original | – | – | 99 | 0,16157 |
+| R10 | – | – | 51 | 0,16157 |
+| R20 bei voller Füllhöhe | 8.042 | – | 37 | 0,16157 |
+| R21 mit 25 % | 8.330 | 217 / 110 | 51 | 0,16157 |
+| R21 mit 75 % | 8.420 | 219 / 114 | 42 | 0,16157 |
+| R21 mit 100 % | 8.377 | 223 / 112 | 37 | 0,16157 |
+
+Bei 100 % blieben gegenüber R20 alle früher bewegten Punktpositionen, Ersatzkoordinaten, Eltern und zu ersetzenden Dreiecke bitgleich. 335 weitere Punkte mit maximal 0,00614 mm Weg beeinflussten 1.624 zusätzliche Dreiecke. Auf 41 Bildstrahlen änderte sich der Abstand zur Referenz. Vier absolute Abstände sanken um mehr als 0,002 mm, keiner stieg um mehr als diesen Wert. Kein neuer Vorzeichenwechsel über die Sollfläche. An sechs bereits erhöhten Proben stieg der Überstand um bis zu 0,000574 mm. Im Ausschnitt A sank die Resttiefe von 0,01447 auf 0,01187 mm. Im Ausschnitt B blieb sie bei 0,16006 mm. Bei 25 und 75 % wechselten gegenüber R20 bei voller Höhe ein bzw. zwei Werte auf die hohe Seite. Dabei ändern sich auch die zugelassenen Ersatzflächen der vorherigen Stufen.
+
+Gegenüber dem unveränderten Original wurden bei 100 % insgesamt 692 absolute Abstände um mehr als 0,002 mm besser und 73 schlechter. Gegen R10 waren es 284 Verbesserungen und drei Verschlechterungen. Die frühere einseitige Muldentiefe ergibt gegen R10 285 bessere und keine schlechtere Probe über dieser Schwelle. Diese Zählweise lässt Überstände unberücksichtigt.
+
+Der separat verfolgte Profilabschnitt umfasst 1.496 ursprüngliche Dreiecke und 602 auswertbare Punkte ohne Endringe. Von zwölf Umfangssektoren enthalten neun bewegte Punkte. R20 bewegte 54 dieser Punkte, R21 bei voller Stärke 64. Der quadratische Mittelwert der Winkel an den Innenkanten lag im Original bei 27,195°, in R20 bei 22,702° und in R21 bei 22,670°. Das 95. Perzentil lag bei 65,78°, 50,18° und 49,95°. Die mittlere absolute radiale Abweichung zur gemeinsamen Profilanpassung sank von 0,006890 auf 0,006872 mm gegenüber R20. Diese Referenz ist kein unabhängiges CAD-Modell. Die Änderung ist klein. Der Bügel wurde nicht vollständig glatt.
+
+Alle drei Läufe bewahrten 97 Flächen des Kanals und 228 umgebende Flächen. Alle 39.444 gegenüberliegenden Wandmessungen sowie je 65 Folgen von Materialübergängen an zwei Stationen blieben identisch. Für den geprüften 0,486 mm langen Luftweg blieb die rechnerische Untergrenze des freien Abstands bei 0,001872 mm. Bei 100 % sank der Abstand am ersten Ausgangsstrahl gegenüber dem Original wie in R20 von 0,009649 auf 0,009550 mm. Bei 25 und 75 % blieb er unverändert. Am zweiten Ausgang blieb er immer bei 0,004790 mm. Diese Werte sind keine Durchmesser. Beide Ausgänge waren frei.
+
+Beim identischen manuellen Detailstrich ergaben 1.185 direkt markierte und 709 ergänzte Dreiecke dieselbe Auswahl von 1.894 Dreiecken bei 25 und 100 %. Größter Punktweg 0,00435 bzw. 0,01253 mm, 96 bzw. 93 bewegte Punkte. Die Orientierung und Freigabe hängen von der jeweiligen Schrittweite ab. Alle bewegten Punktfächer und Eltern der Ersatzflächen lagen innerhalb der angezeigten Auswahl. Beide Läufe kehrten zum Ausgangsstand zurück.

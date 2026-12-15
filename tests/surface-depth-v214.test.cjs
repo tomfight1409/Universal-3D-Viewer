@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),test=require('node:test');
 const {build}=require('../surface-analysis-v214');
 const S=require('../surface-sections-v214'),D=require('../surface-depth-v214');
 const N=54,M=69;
-function fixture({damage=true,skew=0,scale=1,turn=false,neighbor=false,opening=false,groove=false}={}){
+function fixture({damage=true,skew=0,scale=1,turn=false,neighbor=false,opening=false,groove=false,spikes=false}={}){
  const xyz=[],idx=[];
  for(let part=0;part<=(neighbor?1:0);part++){
   const start=xyz.length/3;
@@ -11,7 +11,8 @@ function fixture({damage=true,skew=0,scale=1,turn=false,neighbor=false,opening=f
    const h=i*.12-4,a=(j+(i%2)*skew)*2*Math.PI/N;
    const rough=damage&&!part?Math.max(0,1-(h/1.65)**2-((a-2.8)/1.32)**2):0;
    const dent=rough*(.065+.05*Math.sin(1.7*i+.5*j)*Math.cos(1.8*j-.3*i));
-   const r=1+.025*h+.05*Math.cos(2*a)-dent-(groove&&j===23?.09:0);
+   const ripple=part||!spikes?0:.048*Math.sin(j*1.7)*Math.sin(i*1.31)*Math.max(0,1-((i-32)/12)**2);
+   const r=1+ripple+.025*h+.05*Math.cos(2*a)-dent-(groove&&j===23?.09:0);
    const x=r*Math.cos(a)+.03*h*h+part*2.7,y=r*Math.sin(a);
    xyz.push(...(turn?[.6*x-.8*h,y,.8*x+.6*h]:[x,y,h]).map(v=>scale*v));
    if(i+1===M||opening&&i===33&&j===24)continue;
@@ -125,6 +126,8 @@ test('Worker rejects truncated paint evidence before subsetting the marked regio
  options.original=faces.map(()=>5);
  await ctx.onmessage({data:{id:3,type:'preview',faces,options}});
  assert.ok(reply.result?.stats.depth.moved>0,reply.error);
+ await ctx.onmessage({data:{id:4,type:'preview',faces,options:{...options,contour:true}}});
+ assert.ok(reply.result?.stats.depth.contour,reply.error);
 });
 test('Stationary witnesses and prior changes retain every corner, including their color parents',()=>{
  const g=fixture({skew:.38}),plan=planFor(g),opt=options(plan);
@@ -208,4 +211,90 @@ test('Transition search refuses truncated walks, missing witnesses and a clean c
  const clean=fixture({damage:false,opening:true,turn:true,skew:.38,neighbor:true});
  const trial=candidates(clean,plan.arcs[0],permit,full(),()=>0);
  assert.equal(trial.moves.size,0);
+});
+
+test('Contour band stays on the marked curved oval and corrects signed errors towards the clean reference',()=>{
+ const g=fixture({neighbor:true,spikes:true}),clean=fixture({damage:false,neighbor:true});
+ const mark=Uint32Array.from({length:2*(M-1)*N},(_,i)=>i)
+  .filter(f=>Math.floor(f/2)%N<30&&Math.floor(f/2)%N>18&&f>2*19*N&&f<2*52*N);
+ const full=D.band(g,mark),plan=planFor(g,full);
+ assert.ok(full.length>mark.length&&mark.every(f=>full.includes(f)));
+ assert.ok(full.every(f=>f<2*(M-1)*N));
+ const opt={...options(plan),contour:true},pos=new Map([...plan.faces].map((f,i)=>[f,i]));
+ const base=D.apply(g,plan,opt),count=base.fit.vertices.length;
+ function run(strength,extra={},locked=new Set(),fixed=new Set()){
+  const out=D.polish(g,plan,{...opt,deepStrength:strength,...extra},base,locked,fixed,pos,null);
+  assert.deepEqual(out.fit.positions.subarray(0,3*count),base.fit.positions);
+  assert.equal(new Set(out.fit.vertices).size,out.fit.vertices.length);
+  assert.ok(out.faces.every(f=>full.includes(f)));
+  return out.fit;
+ }
+ const fullFit=run(1),stats={...fullFit.stats.depth.contour};
+ assert.ok(stats.up&&stats.down&&stats.sections);
+ const length=fit=>{
+  let d=0;
+  for(let i=count;i<fit.vertices.length;i++){
+   const v=fit.vertices[i],p=S.point(g,v),q=fit.positions.subarray(i*3,i*3+3),goal=S.point(clean,v);
+   assert.ok(S.norm(S.add(goal,q,-1))<S.norm(S.add(goal,p,-1)));
+   d+=S.norm(S.add(q,p,-1));
+  }
+  return d;
+ };
+ const strong=length(fullFit),weak=length(run(.25));
+ assert.ok(weak>0&&weak<strong);
+ assert.equal(run(1,{contour:false}),base.fit);
+ for(const key of ['original','current'])assert.equal(run(1,{[key]:plan.faces.map((f,i)=>i)}),base.fit);
+ assert.equal(run(1,{},new Set(g.idx)),base.fit);
+ assert.equal(run(1,{},new Set(),new Set(full)),base.fit);
+});
+
+test('A curved oval must not be shaved beside a unilateral depression',()=>{
+ const g=fixture({neighbor:true});
+ const mark=Uint32Array.from({length:2*(M-1)*N},(_,i)=>i)
+  .filter(f=>Math.floor(f/2)%N<30&&Math.floor(f/2)%N>18&&f>2*19*N&&f<2*52*N);
+ const plan=planFor(g,D.band(g,mark)),opt={...options(plan),contour:true};
+ const base=D.apply(g,plan,opt),pos=new Map([...plan.faces].map((f,i)=>[f,i]));
+ const out=D.polish(g,plan,opt,base,new Set(),new Set(),pos,null);
+ assert.equal(out.stats.depth.contour.down,0);
+});
+
+test('The free surface pass levels a local peak or pit without moving the rectangular rim or the rear sheet',()=>{
+ const n=15,m=n*n,center=(m-1)/2;
+ function run(height,open=false,steep=false){
+  const xyz=[],idx=[];
+  for(let i=0;i<m;i++){
+   const radius=Math.abs(i-center);
+   const lip=steep?(radius===1?-.14:radius===n?.14:0):0;
+   xyz.push(i%n,Math.floor(i/n),i===center?height:lip);
+  }
+  for(let i=0;i<m;i++)xyz.push(i%n,Math.floor(i/n),-3);
+  for(let i=0;i<m-n;i++)if(i%n<n-1){
+   for(const [a,b,c] of [[i,i+1,i+n+1],[i,i+n+1,i+n]]){
+    idx.push(a,b,c);if(!open)idx.push(m+a,m+c,m+b);
+   }
+  }
+  if(!open)for(let i=0;i<n-1;i++)for(const [a,b] of [[i,i+1],[n*i+n-1,n*i+2*n-1],[m-1-i,m-2-i],[n*i+n,n*i]]){
+   idx.push(b,a,m+a,b,m+a,m+b);
+  }
+  const g=build({xyz:Float32Array.from(xyz),idx:Uint32Array.from(idx)});
+  const faces=Uint32Array.from({length:g.faces},(_,i)=>i);
+  const plan={tracks:[],arcs:[],faces,stats:{reasons:{}}};
+  const opt={...options(plan),contour:true},base=D.apply(g,plan,opt);
+  const pos=new Map([...faces].map(f=>[f,f]));
+  // Hold the uneven lip fixed so the floor alone is eligible.
+  const fixed=new Set(steep?faces.filter(f=>!g.idx.subarray(3*f,3*f+3).includes(center)):[]);
+  const fit=D.polish(g,plan,opt,base,new Set(),fixed,pos,faces).fit;
+  assert.ok(fit.vertices.every(v=>v<n*(n-1)&&v>=n&&v%n>0&&v%n<n-1));
+  return fit;
+ }
+ for(const h of [-.23,.23]){
+  const fit=run(h),i=fit.vertices.indexOf(center);
+  assert.ok(i>=0);
+  assert.ok(Math.abs(fit.positions[3*i+2])<Math.abs(h));
+  assert.equal(run(h,true).vertices.length,0);
+ }
+ assert.equal(run(0).vertices.length,0);
+ const deep=run(-.3,false,true);
+ assert.ok(deep.stats.depth.contour.floors>0&&deep.vertices.includes(center));
+ assert.ok(!run(-.3,true,true).vertices.includes(center));
 });

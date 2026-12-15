@@ -93,3 +93,7 @@ Die Scheibenprüfung verlangt eine einfache orientierte Schleife und Eulerzahl 1
 Pro gerichteter Randkante wird genau eine umgekehrte Kante gesucht. Bei einem bereits ersetzten Nachbarn erfolgt die Zuordnung über die beiden exakten Float32-Endpunkte in der bisherigen Ersatzgeometrie. Fehlende oder mehrdeutige Zuordnungen verwerfen den Kandidaten. Geprüft werden beide Anschlusszustände, positiver lokaler Volumengewinn, freie Umgebung, Berührungen, Ausrichtung, Hub, aktuelle und ursprüngliche Farben. Bei Erfolg werden Stützflächen und beanspruchter Raum für spätere Kandidaten gesperrt. Die neuen Dreiecke erhalten geprüfte Elternbezüge. Alte Auswahl-IDs sind nach dem Geometriewechsel ungültig.
 
 Die zusätzliche Suche begrenzt die Zahl der Starts auf 320.000, der einzeln verfolgten Fronten auf 160.000, der vorgemerkten Stellen auf 4.000 und der Verschlüsse auf 192. Weitere Grenzen gelten für lokale Prüfungen, Kontaktpaare und Strahlen. Die numerische Prüfsumme vermeidet doppelte Suchen. Ein gleicher Wert kann höchstens einen Vorschlag auslassen. Geometrie, Farben und Freigabe hängen stets an den vollständigen Referenzen.
+
+## R21 · Reihenfolge der Bearbeitung
+
+Die Konturkorrektur folgt den Ersatzflächen der Tiefenreparatur. Sie verschiebt bestehende Punkte und erzeugt keine weiteren Dreiecke. Die Prüfung bei voller Stärke vergleicht frühere Ersatzkoordinaten, Eltern, entfernte Faces und Positionen aller bereits bewegten Punkte bitweise mit R20. Geänderte Indizes werden weiterhin allein beim Aufbau des gesicherten Modellstands vergeben.

@@ -149,7 +149,7 @@ function basis(z,a){
 }
 function predict(row,x){let s=0;for(let i=0;i<P;i++)s+=row[i]*x[i];return s;}
 // Cholesky on this complete, equally spaced angular grid. Discard ill-conditioned evidence.
-function solve(M,y){
+function solve(M,y,P=y.length){
  const scale=M[0];
  for(let i=0;i<P;i++){
   for(let j=0;j<=i;j++){
@@ -217,6 +217,11 @@ function sample(t,p){
  return {rho,h,u,theta,dir:add(F.u.map(q=>q*x/rho),F.v,y/rho),observed:at(a)*(1-f)+at(b)*f,
   target:Math.min(a0,a1),agreement:Math.abs(a0-a1),edge:Math.min(u,cuts.length-1-u)*step};
 }
-const api={track,budget,fit,sample,principal,add,dot,cross,unit,norm,point,tri,quant,note};
+// Signed departure from the mean of both interleaved profile estimates.
+function deviation(t,i,j){
+ const c=t.cuts[i],row=basis(2*i/(t.cuts.length-1)-1,tau*j/N);
+ return c.radii[j]-.5*t.r*(predict(row,t.models[0])+predict(row,t.models[1]));
+}
+const api={solve,deviation,track,budget,fit,sample,principal,add,dot,cross,unit,norm,point,tri,quant,note};
 root.SurfaceSections214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

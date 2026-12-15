@@ -57,3 +57,7 @@ Bei der Kontrolle die hintere Wand auch im Fall eines Punktkontakts als eigenst�
 ## R20 · Flanken prüfen
 
 Bei einem Review der Flankenkorrektur die freie Sicht nach außen in der gesamten Gruppe, die vorherigen Ersatzflächen und die getrennte Prüfung weiterer Objektgruppen berücksichtigen. Eine örtlich plausible Gegenwand allein reicht für die Freigabe nicht aus. [Prüfung und Grenzen](Docs/ClaudeReview.md)
+
+## R21 · Unabhängige Konturprüfung
+
+Beim Review der Konturkorrektur echte Stützflächen von der Reservierung eines ganzen Profilabschnitts unterscheiden. Ein unsicheres Profil darf nicht in der Freiformkorrektur wieder bearbeitet werden. Gegen die Sollform des synthetischen Modells und die reale Durchgangsprüfung kontrollieren. [Bewertung](Docs/ClaudeReview.md)

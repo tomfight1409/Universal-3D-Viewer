@@ -301,3 +301,11 @@ Vom vierfarbigen Original aus ohne Markierung mit 300 % Empfindlichkeit, 100 % R
 Der erste Entwurf veränderte eine Innenwand. Erst die zusätzliche Außenprüfung stellte alle Materialübergänge der Kontrollstrahlen wieder her. Der Luftweg ist offen. Der Abstand zum ersten Ausgangsstrahl sank bei voller Höhe um 0,00010 mm. Nächster Schritt ist der Nachweis eines geschlossenen Bodens bei seitlich verzweigten Hohlräumen.
 
 Lokale Nachweise unter `.private-v214/r12-abnahme/R20-Lauf-*` für 100, 75 und 0 %. Unter `.private-v214/r20/` liegen `Trike-R20.png`, `Trike-R20.3mf`, `Messstellen.log`, `Ausgaenge.json`, `fein.log`, `qa.log` und der verworfene `Erststand/`. Start auf dem Mac über `Lokale Prüfergebnisse/R20 starten.command`. [Referenz](Docs/TrikeValidation.md) · [Prüfungen](Docs/RepairValidation.md) · [Claude](Docs/ClaudeReview.md)
+
+## R21 · 15.12.2026 · Automatische Außenkontur
+
+Zweig `codex/v214-r21-contour` ab R20 `d5ef3ec`. Getrennte lokale Beta mit eigener Cachekennung. Standard bleibt voreingestellt. Unter „Reparatur“ einmal „Außenkontur rekonstruieren“ wählen, Reparaturstärke zunächst auf 100 % lassen und „Gesamtes Modell reparieren“ drücken. Die manuelle Variante ergänzt vor der Anzeige verfolgte Profilrückseiten. Im Zweifel die Auswahl vor „Reparieren“ rundum ansehen. Frühere Modi bleiben erhalten.
+
+Die wichtigste Grenze bleibt der Übergang am Bügel. Von 8.786 Messpunkten liegen im Original 99 und bei voller Stärke in R20 wie R21 noch 37 tiefer als 0,05 mm. Der tiefste Punkt bleibt 0,16157 mm unter der Referenz. Zehn zusätzliche Punktbewegungen am umlaufend gemessenen Schaft, sechs geringfügig größere bestehende Überstände im Bildfeld. Der geprüfte Durchgang blieb bei 25, 75 und 100 % frei. Keine Abnahme als vollständig glatte Oberfläche.
+
+Die drei endgültigen Vollmodellläufe liegen unter `.private-v214/r12-abnahme/R21c-Lauf-*`. R21 und R21b dort sind verworfene Zwischenstände. Unter `.private-v214/r21/` liegen Vergleichsbild und Export `Trike-R21.png` und `Trike-R21.3mf`, Prüfprotokolle, Umfangsmessung und die beiden Claude-Antworten. Auf dem Mac startet `Lokale Prüfergebnisse/R21 starten.command` den geprüften Stand auf Port 8225. [Abnahme](Docs/RepairValidation.md), [Messungen](Docs/TrikeValidation.md), [Review](Docs/ClaudeReview.md) und [nächster offener Schritt](Docs/Roadmap.md). Keine Ersetzung der Hauptseite.

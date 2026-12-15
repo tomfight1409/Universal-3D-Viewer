@@ -191,3 +191,7 @@ Bei Änderungen an der Füllhöhe die getrennten Dreiecksfächer in `tests/surfa
 ## R20 · Außenrand und Innenwand
 
 Bei Eingriffen an eingedrückten Flanken dieselbe Falte frei, gekapselt und mit getrenntem Nachbarteil in `tests/surface-rims-v214.test.cjs` prüfen. Bei der Abnahme neben dem eigentlichen Luftweg auch die Materialübergänge hinter der sichtbaren Fläche und beide Abstände der Ausgangsstrahlen gesondert vergleichen. Modell, Strahlen und Kamera dienen nur der nachträglichen Prüfung. [Referenz](Docs/TrikeValidation.md)
+
+## R21 · Außenkontur
+
+Standard und Tiefenreparatur getrennt erhalten. In der Konturautomatik muss die Markierung bereits vor der Freigabe den erkannten Umfang zeigen. Für den Abtrag die fehlerfreie Seite eines einseitig beschädigten Ovals und zusätzlich ein gleiches Profil mit echten Erhöhungen prüfen. Beim Gesamtmodell die gesamte Prüffläche, den umlaufenden Abschnitt und den benachbarten Luftweg getrennt auswerten. [Messverfahren](Docs/TrikeValidation.md)

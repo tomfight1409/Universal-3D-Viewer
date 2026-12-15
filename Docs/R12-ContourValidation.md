@@ -276,3 +276,7 @@ Der identische markierte Verlauf am vollständigen vierfarbigen Original erfasst
 ## R20 · Ergänzende Gegenprobe
 
 Für die automatische Tiefenreparatur die gesamte Folge der Materialübergänge über die erste Wand hinaus vergleichen. Beide Ausgangsstrahlen separat auswerten. [Messwerte und Grenzen](TrikeValidation.md) · [Gerätetests](RepairValidation.md)
+
+## R21 · Prüfbezug für den Umfang
+
+Die zusätzliche Korrektur nutzt die Profilfolge nur innerhalb geprüfter Enden. Bei der Auswahl direkt vom Strich getroffene und über den Profilverlauf ergänzte Dreiecke getrennt zählen. Auf demselben Original die Änderung über zwölf Umfangssektoren, die festen Tiefenstrahlen und das benachbarte Luftvolumen getrennt prüfen. [Auswertung](TrikeValidation.md)

@@ -95,7 +95,9 @@ function backFace(g,v,s,t,b,forbidden){
   const h=Spatial.rayTriangle(origin,dir,Spatial.points(g,f));
   if(h<nearest){nearest=h;id=f;}
  },b))return -1;
- return id>=0&&t.faces.has(id)&&!forbidden.has(id)&&nearest>1.27*s.rho&&dot(dir,normal(g,id))>.42?id:-1;
+ if(id<0||!t.faces.has(id)||forbidden.has(id)||!(nearest>1.27*s.rho&&dot(dir,normal(g,id))>.42))return -1;
+ b.anchors?.add(id);
+ return id;
 }
 function metric(ps){
  const [a,b,c]=ps,u=add(b,a,-1),v=add(c,a,-1),w=add(c,b,-1),n=cross(u,v),area=norm(n);
@@ -152,6 +154,271 @@ function rounded(p,dir,d){
  const smaller=add(p,dir,Math.max(0,d-2*slack)).map(Math.fround);
  return norm(add(smaller,p,-1))<=d?smaller:p;
 }
+// A section's radial residual retains intentional departures from the smooth
+// global profile. Interpolate it across the candidate in four directions.
+// Do not use a radial sample with multiple intersections, even as a shoulder.
+function contourOffset(t,s){
+ const n=t.cuts[0].radii.length,x=s.theta*n/(2*Math.PI),delta=s.target-s.rho;
+ const signed=delta>0?1:-1;
+ if(s.agreement>.024*t.r||Math.abs(delta)<.002*t.r||Math.abs(s.rho-s.observed)>.055*t.r)return 0;
+ const j=Math.round(x),i=Math.round(s.u),pairs=[];
+ for(const [dx,dy] of [[5,0],[0,1],[4,1],[-4,1]]){
+  const pair=[];
+  for(const sign of [-1,1]){
+   const k=i+sign*dy,a=(j+sign*dx+n)%n,c=t.cuts[k];
+   if(!c||c.uncertain[a])break;
+   const val=S.deviation(t,k,a);
+   if(!Number.isFinite(val))break;
+   pair.push(val);
+  }
+  if(pair.length===2)pairs.push((pair[0]+pair[1])*.5);
+ }
+ if(pairs.length<3)return 0;
+ const target=s.target+.5*s.agreement;
+ const local=target+quant(pairs)-s.rho;
+ if(signed*local<.002*t.r||pairs.filter(d=>signed*(target+d-s.rho)>0).length<3)return 0;
+ // Stay on the near side of both fits and the locally supported surface.
+ const amount=Math.min(Math.abs(local),signed*(s.target-s.rho)-(signed<0?s.agreement:0));
+ return signed*Math.max(0,amount-.0015*t.r);
+}
+
+// Interpolate the radial error of the immediate fan on the curved profile.
+// Mean value coordinates reproduce any linear drift (tilt, gentle taper).
+function radialOffset(t,s,p,ring,L){
+ const ref=a=>a.rho-a.target-.5*a.agreement,around=[];
+ for(const q of ring){
+  const u=S.sample(t,q);if(!u)return;
+  const d=add(q,p,-1),x=dot(t.F.n,d),y=dot(cross(t.F.n,s.dir),d),r=Math.hypot(x,y);
+  if(r<.12*L||r>3*L)return;
+  around.push({a:Math.atan2(y,x),r,dr:ref(u)-ref(s)});
+ }
+ around.sort((x,y)=>x.a-y.a);
+ const w=new Float64Array(around.length);
+ for(let i=0;i<around.length;i++){
+  const j=(i+1)%around.length,angle=around[j].a-around[i].a+(j?0:2*Math.PI);
+  if(angle>=2.95)return;
+  const k=Math.tan(angle/2);
+  w[i]+=k/around[i].r;w[j]+=k/around[j].r;
+ }
+ const offset=around.reduce((v,q,i)=>v+w[i]*q.dr,0)/w.reduce((a,x)=>a+x,0);
+ const reserve=.012*L;
+ if(Math.abs(offset)<reserve||around.filter(q=>q.dr*offset>0).length<around.length*.5)return;
+ return Math.sign(offset)*(Math.abs(offset)-reserve);
+}
+
+// Estimate height above a local tangent plane without the central vertex.
+// Comparing two robust quadratic fits avoids mistaking ovality, taper or
+// curvature of the centre line for a bump. No smoothing across a crease.
+function surfaceOffset(g,v,domain,N,L,b){
+ const p=point(g,v),U=unit(cross(N,Math.abs(N[0])<.7?[1,0,0]:[0,1,0])),V=cross(N,U);
+ const start=fan(g,v),seen=new Set(start),queue=[...start],samples=[],used=new Set([v]);
+ let sectors=0;
+ for(let i=0;i<queue.length;i++){
+  if(--b.walk<=0||i>160)return;
+  const f=queue[i];if(dot(normal(g,f),N)<.65)return;
+  let expand=false;
+  for(const w of tri(g,f)){
+   const d=add(point(g,w),p,-1),x=dot(d,U)/L,y=dot(d,V)/L,z=dot(d,N)/L,l=Math.hypot(x,y);
+   if(l<2.15)expand=true;
+   if(used.has(w)||l<.38||l>3.45)continue;
+   used.add(w);
+   sectors|=1<<(Math.round(4*Math.atan2(y,x)/Math.PI+8)%8);
+   samples.push({row:[1,x,y,x*x,x*y,y*y],z,l});
+  }
+  if(expand)for(const h of g.neighbors.subarray(3*f,3*f+3)){
+   if(h<0)return;
+   if(domain.has(h)&&!seen.has(h)){queue.push(h);seen.add(h);}
+  }
+ }
+ if(samples.length<13||sectors!==255)return;
+ function fit(radius){
+  let c;
+  const rows=samples.filter(s=>s.l<radius);
+  if(rows.length<10)return;
+  for(let it=0;it<3;it++){
+   const A=new Float64Array(36),y=new Float64Array(6);
+   for(const {row,z,l} of rows){
+    const error=c?Math.abs(z-row.reduce((r,x,i)=>r+c[i]*x,0)):0;
+    const w=1/((1+l*l*.2)*Math.max(1,error/.025));
+    for(let i=0;i<6;i++){
+     y[i]+=w*z*row[i];
+     for(let j=0;j<=i;j++)A[6*i+j]+=w*row[i]*row[j];
+    }
+   }
+   c=S.solve(A,y);
+   if(!c||Math.hypot(c[1],c[2])>.55||Math.hypot(c[3],c[4],c[5])>.48)return;
+  }
+  const scatter=quant(rows.map(({z,row})=>Math.abs(z-row.reduce((r,x,i)=>r+c[i]*x,0))));
+  return {z:c[0],scatter};
+ }
+ const near=fit(2.45),far=fit(3.46);
+ if(!near||!far||near.z*far.z<=0)return;
+ const m=Math.min(Math.abs(near.z),Math.abs(far.z));
+ const noise=Math.max(.006,near.scatter,far.scatter,Math.abs(near.z-far.z)*.5);
+ if(m>.48||m<1.6*noise)return;
+ return Math.sign(near.z)*(m-noise)*L;
+}
+
+// A sharp, bounded depression is not a graph over the wider tangent
+// plane. Only approach a convex combination of the intact rim. Every
+// edge must rise away from the floor. A flat countersink is excluded.
+function floorStep(p,ring,N,L){
+ if(ring.length<5||ring.length>10)return;
+ const d=ring.map(q=>add(q,p,-1)),h=d.map(q=>dot(q,N));
+ const lo=Math.min(...h),hi=Math.max(...h);
+ if(lo<.12*L||hi-lo<.25*L||hi>L||d.some(x=>norm(x)>2*L))return;
+ const mean=d.reduce((a,x)=>add(a,x,1/ring.length),[0,0,0]);
+ if(dot(unit(mean),N)<.5)return;
+ return {dir:unit(mean),limit:Math.min(lo*.85,.2*L,norm(mean)*.5)};
+}
+function exterior(g,previous,fs,p,q,N,ring,b){
+ const U=unit(cross(N,add(ring[0],p,-1))),V=cross(N,U),skip=new Set(fs);
+ let first=false,last=false;
+ for(let i=0;i<32;i++){
+  const a=i*Math.PI/16,dir=unit(add(add(N,U,2.1*Math.cos(a)),V,2.1*Math.sin(a)));
+  const ok=fs.every(f=>dot(normal(g,f),dir)>.05)&&[p,q].every(x=>
+   Spatial.clearRay(g,x,dir,skip,b)&&(!previous||Spatial.clearRay(previous,x,dir,null,b)));
+  if(b.left<=0)return false;
+  if(ok&&last)return true;
+  if(!i)first=ok;
+  last=ok;
+ }
+ return first&&last;
+}
+function polish(g,plan,opt,base,locked,stationary,pos,flat,progress=()=>{}){
+ if(!opt.contour||!(opt.deepStrength>0&&opt.deepStrength<=1))return base;
+ if(![opt.current,opt.original].every(a=>a instanceof Uint32Array&&a.length===opt.current.length))throw Error('Unvollständige Farbbelege für die Kontur.');
+ const report=base.stats.depth,stats=report.contour||(report.contour={up:0,down:0,sections:0,free:0,limited:false});
+ if(base.faces.length+(base.fit.patch?.parents.length||0)>200000){
+  base.stats.limited=report.limited=stats.limited=true;return base;
+ }
+ const Basin=root.SurfaceBasin214||(typeof require==='function'&&require('./surface-basin-v214.js'));
+ const previous=Basin.previousGeometry(g,base),reserved=new Set(base.faces);
+ const b={left:14000000,walk:1600000,guard:{left:30000000,angles:5000000},reasons:{}};
+ const moves=new Map(),floors=new Map(),lower=new Set(),ends=new Set(),walls=new Set();
+ const owners=new Map(),bands=flat?[{local:flat}]:plan.tracks;
+ for(const {model} of plan.tracks)for(const v of model.ends)ends.add(v);
+ let peak=0;
+ for(const [index,{model:t,local}] of bands.entries()){
+  progress(index/bands.length,'Außenkontur und Gegenflächen vergleichen');
+  // A budget stop never commits a partial band.
+  const domain=new Set(local),ids=new Set();
+  if(domain.size>130000){stats.limited=true;break;}
+  for(const f of local)for(const v of tri(g,f))ids.add(v);
+  for(const v of ids){
+   if(b.left<=0||b.walk<=0||moves.size>=2400){stats.limited=true;break;}
+   if(ends.has(v)||locked.has(v)||moves.has(v)||!closed(g,v))continue;
+   const fs=fan(g,v),i=pos.get(fs[0]);
+   if(i===undefined||i>=opt.current.length||opt.current[i]>0xffffff||opt.original[i]>0xffffff||
+      fs.some(f=>!domain.has(f)||reserved.has(f)||stationary.has(f)||walls.has(f)||
+       opt.current[pos.get(f)]!==opt.current[i]||opt.original[pos.get(f)]!==opt.original[i]))continue;
+   const p=point(g,v),ring=Array.from(fs,f=>point(g,g.idx[3*f+(tri(g,f).indexOf(v)+1)%3]));
+   const L=quant(ring.map(q=>norm(add(q,p,-1))));
+   if(!(L>0))continue;
+   let dir,delta,limit,floorNormal;
+   if(t){
+    const s=S.sample(t,p);
+    if(!s||s.edge<.15*t.r||s.rho<.6*t.r||s.rho>1.5*t.r||fs.some(f=>dot(s.dir,normal(g,f))<.55))continue;
+    delta=contourOffset(t,s);
+    if(!delta)continue;
+    // Distinguish an isolated spike from the healthy flank of an oval.
+    // Require tilt across the fan and a measured axial extremum for a cut.
+    if(delta<0){
+     const n=unit(fs.reduce((a,f)=>add(a,normal(g,f),g.areas[f]),[0,0,0]));
+     if(!fs.some(f=>dot(n,normal(g,f))<.978))continue;
+     const a=ring.map(q=>S.sample(t,q)).filter(Boolean);
+     if(![-1,1].every(sign=>a.some(x=>sign*(x.h-s.h)>.45*L&&x.rho-x.target<s.rho-s.target-.022*L)))continue;
+    }
+    const local=radialOffset(t,s,p,ring,L);
+    if(!(local*delta>0))continue;
+    dir=s.dir;limit=Math.min(.06*t.r,.22*L,Math.abs(local),Math.abs(delta))*Math.min(1,s.edge/t.r);
+    if(delta<0)limit=Math.min(limit,.024*t.r);
+    const back=backFace(g,v,s,t,b,reserved);
+    if(back<0||tri(g,back).some(w=>moves.has(w)))continue;
+    walls.add(back);
+   }else{
+    dir=unit(fs.reduce((a,f)=>add(a,normal(g,f),g.areas[f]),[0,0,0]));
+    if(fs.some(f=>dot(normal(g,f),dir)<.42)||!fs.some(f=>dot(normal(g,f),dir)<.994))continue;
+    const floor=floorStep(p,ring,dir,L);
+    if(floor){
+     floorNormal=dir;dir=floor.dir;delta=limit=floor.limit;
+     if(fs.some(f=>dot(normal(g,f),dir)<.20||tri(g,f).some(w=>moves.has(w)||locked.has(w))))continue;
+    }else{
+     if(fs.some(f=>dot(normal(g,f),dir)<.76))continue;
+     delta=surfaceOffset(g,v,domain,dir,L,b);
+     if(!delta)continue;
+     limit=Math.min(Math.abs(delta),.22*L);
+    }
+    const support=new Set(),foot=root.SurfaceFootprint214||(typeof require==='function'&&require('./surface-footprint-v214.js'));
+    const collar=new Set();
+    for(const f of fs)for(const h of g.neighbors.subarray(f*3,f*3+3))if(domain.has(h))collar.add(h);
+    if(!foot.verifyBackedDisk(g,fs,collar,floorNormal||dir,{rays:b,walk:6000},support)||
+       [...support].some(f=>reserved.has(f)||tri(g,f).some(w=>moves.has(w))))continue;
+    for(const f of support)walls.add(f);
+   }
+   const q=rounded(p,delta<0?dir.map(x=>-x):dir,.99*opt.deepStrength*Math.min(opt.maxMove,limit));
+   const step=add(q,p,-1),sign=Math.sign(delta);
+   if(!(norm(step)>0)||fs.some(f=>sign*dot(step,normal(g,f))<=0))continue;
+   const range=box([p,add(p,step,4.01),...ring]);
+   let clear=true;
+   if(previous&&(!Spatial.queryGroup(previous,range,()=>{clear=false;return false;},b)||!clear))continue;
+   if(floorNormal){
+    if(!exterior(g,previous,fs,p,q,floorNormal,ring,b))continue;
+    for(const f of fs)for(const w of tri(g,f))for(const h of fan(g,w))walls.add(h);
+   }else if(!t){
+    const skip=new Set(fs);
+    if([p,q].some(x=>!Spatial.clearRay(g,x,dir,skip,b)||previous&&!Spatial.clearRay(previous,x,dir,null,b)))continue;
+   }
+   moves.set(v,q);if(t)owners.set(v,t);
+   if(floorNormal)floors.set(v,{N:floorNormal,ring});
+   if(delta<0)lower.add(v);
+  }
+  if(stats.limited)break;
+ }
+ if(stats.limited||b.left<=0||b.walk<=0){
+  stats.limited=base.stats.limited=report.limited=true;return base;
+ }
+ if(!moves.size)return base;
+ try{
+  if(!guard(g,moves,b)){stats.rejected=true;return base;}
+ }catch(e){
+  stats.rejected=true;
+  if(/Prüfbudget/.test(e.message))base.stats.limited=report.limited=stats.limited=true;
+  else if(!/Kein stabiler überlappungsfreier Vorschlag/.test(e.message))throw e;
+  return base;
+ }
+ const old=base.fit,vertices=new Uint32Array(old.vertices.length+moves.size),positions=new Float32Array(3*vertices.length);
+ vertices.set(old.vertices);positions.set(old.positions);
+ let j=old.vertices.length,down=0;
+ for(const [v,q] of moves){
+  const step=add(q,point(g,v),-1),d=norm(step);
+  const floor=floors.get(v);
+  if(floor&&!exterior(g,previous,fan(g,v),point(g,v),q,floor.N,floor.ring,b)){
+   stats.rejected=true;return base;
+  }
+  if(!(d>0&&d<=opt.maxMove)||fan(g,v).some(f=>(lower.has(v)?-1:1)*dot(step,normal(g,f))<=0)){
+   stats.rejected=true;return base;
+  }
+  peak=Math.max(peak,d);vertices[j]=v;positions.set(q,3*j++);if(lower.has(v))down++;
+ }
+ const features=new Uint32Array((old.featureVertices?.length||0)+moves.size);
+ if(old.featureVertices)features.set(old.featureVertices);
+ features.set(vertices.subarray(old.vertices.length),features.length-moves.size);
+ const changed=affected(g,moves);
+ for(const f of walls)stationary.add(f);
+ const faces=Uint32Array.from([...base.faces,...changed]).sort();
+ report.maxShift=Math.max(report.maxShift,peak);
+ stats.down+=down;stats.up+=moves.size-down;
+ if(flat){
+  stats.free+=moves.size;
+  stats.floors=Array.from(moves.keys()).filter(v=>floors.has(v)).length;
+ }
+ else stats.sections=new Set(Array.from(moves.keys(),v=>owners.get(v))).size;
+ const updated={...base.stats,acceptedVertices:vertices.length,filled:(base.stats.filled||0)+moves.size-down,
+  removed:(base.stats.removed||0)+down,maxDisplacement:Math.max(base.stats.maxDisplacement,peak)};
+ return {faces,stats:updated,fit:{...old,stats:updated,vertices,positions,featureVertices:features,reason:'',reasonCode:undefined}};
+}
+
 function propose(g,t,local,opt,permitted,forbidden,b){
  const moves=new Map(),goals=new Map(),candidates=new Set(),r=t.r;
  for(const f of local)for(const v of tri(g,f))candidates.add(v);
@@ -366,7 +633,7 @@ function apply(g,plan,options,base=empty(),supports=[],progress=()=>{},stationar
  const old=base.fit,patch=old.patch,prior=new Set(base.faces),lookup=new Map();
  faces.forEach((f,i)=>lookup.set(f,i));
  const locked=new Set(opt.lockedVertices),moves=new Map(),swaps=new Map(),boxes=[];
- const b={reasons:{...stats.reasons},stationary,left:22000000,guard:{left:72000000,angles:10000000},pairs:16000000};
+ const b={reasons:{...stats.reasons},stationary,anchors:options.anchors,left:22000000,guard:{left:72000000,angles:10000000},pairs:16000000};
  const report={...stats,reasons:b.reasons,accepted:0,flipped:0,second:0,maxShift:0,collisionMs:0,remeshMs:0};
  // Stationary support triangles may serve as opposing walls. Lock all
  // three corners against movement and flips. Only changed faces require
@@ -510,6 +777,29 @@ function apply(g,plan,options,base=empty(),supports=[],progress=()=>{},stationar
   positions:concat(Float32Array,patch?.positions,extra)};
  return {faces:Uint32Array.from(new Set([...base.faces,...affected(g,moves),...ids])).sort(),stats:combined,fit:result};
 }
-const api={prepare,apply,compare,refine,metric};root.SurfaceDepth214=api;
+// Expand the visible selection before showing it, never during commit.
+// Only contiguous stations with a direct stroke on a verified ring count.
+function band(g,marked,progress){
+ const selected=new Set(marked);
+ for(const {model:t,local} of prepare(g,[],marked,progress).tracks){
+  const hits=new Set(),station=v=>dot(add(point(g,v),t.F.origin,-1),t.F.n);
+  for(const f of local)for(const v of tri(g,f)){
+   const s=S.sample(t,point(g,v));
+   if(s)hits.add(Math.round(s.u));
+  }
+  for(let i=0;i<t.cuts.length;i++){
+   if(!hits.has(i))continue;
+   const first=i;
+   while(hits.has(i+1))i++;
+   if(i-first<3)continue;
+   for(const f of t.faces)if(tri(g,f).every(v=>{
+    const z=station(v);return z>=t.cuts[first].h&&z<=t.cuts[i].h;
+   }))selected.add(f);
+   if(selected.size>100000)return marked;
+  }
+ }
+ return Uint32Array.from(selected).sort();
+}
+const api={band,polish,prepare,apply,compare,refine,metric};root.SurfaceDepth214=api;
 if(typeof module==='object')module.exports=api;
 })(globalThis);

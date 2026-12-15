@@ -57,3 +57,7 @@ Ein gemeinsamer Punkt allein belegt keine Verbindung zweier Oberflächen. Nur vo
 ## R20 · Rückseiten in der Tiefenreparatur
 
 Die neue Flankensuche ist auf den automatischen Tiefenmodus mit positiver Füllhöhe beschränkt. Keine Kamera-, Farb- oder Referenzdaten zur Formsuche nutzen. Einen freien Luftweg und eine unveränderte Wand getrennt bewerten. [Messverfahren](Docs/TrikeValidation.md)
+
+## R21 · Beidseitige Korrektur
+
+Vor dem Absenken prüfen, ob eine Erhebung auch gegenüber den lokalen Nachbarn und entlang des Profils belegt ist. Änderungen an gesunden Stellen und Überstände separat auswerten. Eine niedrigere mittlere Abweichung kann beides verdecken. [Prüfung](Docs/RepairValidation.md)

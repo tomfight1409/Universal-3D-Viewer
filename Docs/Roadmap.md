@@ -203,3 +203,7 @@ Die verbleibenden Messstellen nach durchlaufenden Luftwegen, absichtlichen Profi
 ## R20 · Verbleibende tiefe Stellen
 
 Vor einem weiteren Flächenersatz den Verlauf der seitlichen Luftwege über mehrere zusammenhängende Schnitte untersuchen. Für eine geschlossene Sackmulde den Boden und die erreichbare Außenseite nachweisen. Den Abstand zu beiden Ausgangsstrahlen und die Materialübergänge auch hinter der ersten Wand weiter prüfen. Den Versuch mit einer abgedeckten und einer offenen Flanke auf weitere reale Modelle ausweiten.
+
+## Nach R21 · Seitlich verbundene Hohlräume
+
+Die tiefe Reststelle am Übergang bleibt offen. Nächste getrennte Untersuchung ist eine lokale Rekonstruktion des Außenmantels mit einem explizit geschützten Luftvolumen. Zunächst auf identischen Außenkonturen mit blindem Boden, seitlichem Ausgang und durchgehendem Kanal prüfen, ob der geschützte Querschnitt und beide Ausgänge erhalten bleiben. Erst nach dieser Gegenprobe die automatisch erkannten Mündungen am Original testen. Die Suchbreite allein zu erhöhen hat in einem Versuch die Kanalwand erfasst.

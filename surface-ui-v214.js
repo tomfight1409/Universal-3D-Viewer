@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r20');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r21');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -109,7 +109,7 @@ function refresh(){
   el('Clear').classList.toggle('has-selection',!!n);
   el('Clear').textContent=simple()?'Markierung löschen':'Auswahl leeren';
   el('Select').textContent=simple()?'Markieren':(marking?'Navigieren':'Bereich markieren');
-  const noTools=el('Method').value!=='deep'&&Object.values(levelFields).every(id=>Number(el(id).value)===0);
+  const noTools=el('Method').value==='standard'&&Object.values(levelFields).every(id=>Number(el(id).value)===0);
   el('EasyRepair').disabled=unavailable||!n||noTools;
   el('EasyRepair').textContent=activeJob?.simpleRepair?'Wird repariert …':'Reparieren';
   el('EasyRepair').setAttribute('aria-busy',String(!!activeJob?.simpleRepair));
@@ -188,10 +188,15 @@ function settings(){
 el('EasySensitivity').oninput=()=>{el('EasyValue').textContent=number('EasySensitivity')+' %';};
 el('Method').onchange=()=>{
   const deep=el('Method').value==='deep';
-  el('DeepSettings').hidden=!deep;el('Levels').hidden=deep;
+  const contour=el('Method').value==='contour';
+  el('DeepSettings').hidden=!deep;el('Levels').hidden=deep||contour;
+  el('ContourSettings').hidden=!contour;el('EasyRange').hidden=contour;
   el('ContourDetails').hidden=true;optionsChanged();refresh();
 };
 el('RepairExcess').onchange=optionsChanged;
+el('ContourStrength').oninput=()=>{
+  el('ContourValue').textContent=number('ContourStrength')+' %';optionsChanged();
+};
 el('DeepStrength').oninput=()=>{
   el('DeepValue').textContent=number('DeepStrength')+' %';optionsChanged();
 };
@@ -299,7 +304,14 @@ async function selectedStroke(s,token){
   const subtract=!s.simple&&el('Subtract').getAttribute('aria-pressed')==='true';
   for(const f of result.faces)if(subtract)ids.delete(f);else ids.add(f);
   if(ids.size>100000)throw Error('Maximal 100.000 ausgewählte Dreiecke pro Objekt.');
-  const sorted=Uint32Array.from(ids).sort();
+  const directCount=ids.size;
+  let sorted=Uint32Array.from(ids).sort();
+  if(s.simple&&result.faces.length&&el('Method').value==='contour'){
+    const band=await request('contourBand',{faces:result.faces,options:{deep:true}});check(token);
+    for(const f of band.faces)ids.add(f);
+    if(ids.size<=100000)sorted=Uint32Array.from(ids).sort();
+  }
+  const expanded=sorted.length>directCount;
   const zones=sorted.length?await request('zones',{faces:sorted}):null;check(token);
   if(zones){
     selection.set(g,sorted);zoneMaps.set(g,zones);
@@ -315,7 +327,7 @@ async function selectedStroke(s,token){
     pockets.set(g,retained);
   }else{selection.delete(g);zoneMaps.delete(g);pockets.delete(g);}
   invalidate();markers();
-  status(s.simple?(result.faces.length?'Bereich markiert. Weiter markieren oder „Reparieren“ drücken.':'Keine Oberfläche getroffen. Die Stelle direkt am Modell antippen.'):count(result.faces.length)+' Dreiecke getroffen · '+count(tally())+' ausgewählt.');
+  status(expanded?'Markierung auf der Rückseite ergänzt. Rundum prüfen und „Reparieren“ drücken.':s.simple?(result.faces.length?'Bereich markiert. Weiter markieren oder „Reparieren“ drücken.':'Keine Oberfläche getroffen. Die Stelle direkt am Modell antippen.'):count(result.faces.length)+' Dreiecke getroffen · '+count(tally())+' ausgewählt.');
 }
 const canvas=host.canvas,stage=canvas.parentElement;
 const xy=(e,r)=>[e.clientX-r.left,e.clientY-r.top];
@@ -335,7 +347,7 @@ stage.addEventListener('pointerdown',e=>{
   if(!host.chunks.length){run(async token=>{check(token);status('Netz bereit. Bereich auf der Oberfläche markieren.');});return;}
   if(mode!=='lasso'&&!host.pickFace(e.clientX,e.clientY))return;
   stop(e);const r=canvas.getBoundingClientRect();
-  const baseRadius=easy?28:number('Radius'),level=number('EasySensitivity')/100;
+  const baseRadius=easy?28:number('Radius'),level=el('Method').value==='contour'?3:number('EasySensitivity')/100;
   // 100% keeps the original angle tolerance. Higher levels can follow
   // steeper hit faces within the same visible, connected detail stroke.
   const sensitivity=easy ? .55*Math.min(1,level)+.225*Math.max(0,level-1) : number('Sensitivity')/100;
@@ -504,6 +516,8 @@ async function buildPlan(token,options){
     const d=fit.stats.depth;
     if(d){
       for(const k of ['accepted','flipped','second','moved','arcs','arcPoints','basins','basinSource','basinNew'])scanReport['deep'+k]=(scanReport['deep'+k]||0)+(d[k]||0);
+      if(d.contour?.rejected)scanReport.profileRejected=true;
+      if(d.contour)for(const k of ['up','down','sections','free'])scanReport['profile'+k]=(scanReport['profile'+k]||0)+d.contour[k];
       if(d.forms)for(const k of ['accepted','plane','curved','edge','excess','source','children','cuts','flips']){
         scanReport['form'+k]=(scanReport['form'+k]||0)+d.forms[k];
       }
@@ -589,6 +603,7 @@ async function buildPlan(token,options){
   }
   if(options.deep)depthReport(scanReport,false);
   if(!rows.size&&!token.wholeModel){
+    if(options.contour)throw Error('Die Form ist hier zu unsicher. „Gesamtes Modell reparieren“ prüft auch die Umgebung.');
     if(options.deep)throw Error('Keine sicher auffüllbare Rohrfläche in der Markierung. Einzelheiten im Prüfbericht.');
     if(!token.simpleRepair)throw Error('Keine Änderung in der Auswahl.');
     const reasons={
@@ -632,11 +647,12 @@ el('Apply').onclick=()=>{
   },'commit');
 };
 function simpleOptions(){
-  const deep=el('Method').value==='deep';
+  const contour=el('Method').value==='contour',deep=contour||el('Method').value==='deep';
   const levels=deep?{fill:1,reconstruct:1,smooth:0,remove:0}:toolStrengths();
   if(!Object.values(levels).some(v=>v>0))throw Error('Alle Reparaturstärken sind aus. Zum Reparieren mindestens einen Regler erhöhen.');
-  return {deep,repairExcess:deep&&el('RepairExcess').checked,deepStrength:number('DeepStrength')/100,toolStrengths:levels,tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
-    colorProtection:true,wallProtection:true,fillSensitivity:number('EasySensitivity')/100};
+  return {deep,contour,repairExcess:contour||deep&&el('RepairExcess').checked,
+    deepStrength:number(contour?'ContourStrength':'DeepStrength')/100,toolStrengths:levels,tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
+    colorProtection:true,wallProtection:true,fillSensitivity:contour?3:number('EasySensitivity')/100};
 }
 const reasonLabels={
   axis:'Rohrachse unklar',shape:'Kein sicherer Außenquerschnitt',short:'Zu wenige verbundene Schnitte',
@@ -668,6 +684,8 @@ function depthReport(r,saved){
       count((r.detected||0)-(r.deepaccepted||0))+' Abschnitte ausgelassen',
       count((r.contourReasons.open||0)+(r.contourReasons.branch||0))+' Prüfstopps an möglichen Öffnungen',
       r.limited?'Prüfgrenze erreicht':'Innerhalb der Prüfgrenzen');
+    if(r.profileup!==undefined)lines.push('Konturkorrektur · '+n('profileup')+' Punkte angehoben, '+n('profiledown')+' abgesenkt, davon '+n('profilefree')+' an freien Flächen');
+    if(r.profileRejected)lines.push('Ein Konturschritt wurde bei der Sicherheitsprüfung verworfen.');
     if(r.basinTried)lines.push('Tiefe Mulden · '+n('deepbasins')+(saved?' repariert bei ':' vorgesehen bei ')+n('basinTried')+' geprüften Randvarianten',
       n('deepbasinSource')+' alte und '+n('deepbasinNew')+' neue Dreiecke · '+(saved?'Ersatz gesichert':'Ersatz geplant'));
     if(r.formChecked!==undefined){
@@ -694,7 +712,8 @@ function depthReport(r,saved){
 el('EasyAll').onclick=()=>run(async token=>{
   el('ContourDetails').hidden=true;el('ContourReport').textContent='';
   const options=simpleOptions();
-  if(options.deep){
+  if(options.contour)options.fillHeight=1;
+  else if(options.deep){
     options.fillHeight=number('FillHeight')/100;
     options.craterRange=craterFilter.read('Kratergröße');
     options.grooveRange=grooveFilter.read('Rinnenbreite');
@@ -702,7 +721,7 @@ el('EasyAll').onclick=()=>run(async token=>{
   const width=options.grooveRange,craterLabel=RepairWidth214.label;
   const plan=await buildPlan(token,options),scan=plan.scanReport,range=options.craterRange;
   const summary=count(scan.faces)+' Dreiecke in '+count(scan.groups)+(scan.groups===1?' Objekt':' Objekten')+' untersucht.'+
-    (options.fillHeight?' Füllhöhe für Restmulden '+Math.round(options.fillHeight*100)+' %.'+
+    (options.fillHeight&&!options.contour?' Füllhöhe für Restmulden '+Math.round(options.fillHeight*100)+' %.'+
       (!scan.heightAccepted?' Keine zusätzliche Mulde bei dieser Höhe freigegeben.':''):'')+
     (range?' Tiefe Krater von '+craterLabel(range.min)+' bis '+craterLabel(range.max)+' · '+count(scan.filtered||0)+' wegen Größe ausgelassen.':'')+
     (width?' Rinnenbreite von '+craterLabel(width.min)+' bis '+craterLabel(width.max)+' · '+count(scan.grooveFiltered)+' von '+count(scan.grooveSections)+' Abschnitten ausgelassen.':'');
@@ -714,6 +733,9 @@ el('EasyAll').onclick=()=>run(async token=>{
     status(summary+' Keine sichere Änderung gefunden.'+limit,'ready');return;
   }
   await commitPlan(token,plan);
+  if(options.contour){
+    status(summary+' '+count(scan.moved)+' Punkte bewegt, davon '+count(scan.removed)+' abgesenkt. Details im Prüfbericht.'+limit+' Rückgängig ist möglich.','ready');return;
+  }
   const changes=[];
   const filled=scan.moved-scan.smoothed-scan.removed;
   if(filled)changes.push(count(filled)+(filled===1?' Punkt angehoben':' Punkte angehoben'));
@@ -747,6 +769,9 @@ el('EasyRepair').onclick=()=>run(async token=>{
   await commitPlan(token,plan);
   if(options.deep){
     const scan=plan.scanReport;
+    if(options.contour){
+      status('Markierung gesichert. '+count(scan.moved)+' Punkte bewegt, davon '+count(scan.removed)+' abgesenkt.'+(scan.limited?' Prüfgrenze erreicht.':'')+' Rückgängig ist möglich.','ready');return;
+    }
     status(count(scan.deepaccepted)+(scan.deepaccepted===1?' Rohrabschnitt':' Rohrabschnitte')+' gesichert. '+count(scan.deepflipped)+' Dreiecke neu vernetzt. Größter Hub '+host.formatDistance(scan.maxShift)+'.'+(scan.limited?' Prüfgrenze erreicht.':'')+' Rückgängig ist möglich.','ready');return;
   }
   const partial=plan.unchangedGroups?' Einzelne markierte Objekte ergaben keine sichere Änderung.':'';

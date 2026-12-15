@@ -797,11 +797,15 @@ function repair(g,scan,options,progress=()=>{}){
  if(!scan.depth)return result;
  stats.standardMs=performance.now()-start;
  const depth=root.SurfaceDepth214||(typeof require==='function'&&require('./surface-depth-v214.js'));
- const stationary=strengths.reconstruct>0?new Set(caps.supports):null;
+ // In later passes the entire accepted tube is off limits. For its own
+ // finishing pass only the actual support faces and edits are immutable.
+ const reserved=strengths.reconstruct>0?new Set(caps.supports):null;
+ const anchors=options.contour&&reserved?new Set(caps.supports):null;
+ const stationary=anchors?{has:f=>reserved.has(f)||anchors.has(f),add:f=>anchors.add(f)}:reserved;
  const finish=out=>caps.withheld.size?root.SurfaceGroove214.withoutDisks(out,caps.withheld):out;
- const refined=depth.apply(g,scan.depth,{...options,current:scan.depth.faces.map(f=>options.current[pos.get(f)]),
+ const refined=depth.apply(g,scan.depth,{...options,anchors,current:scan.depth.faces.map(f=>options.current[pos.get(f)]),
   original:scan.depth.faces.map(f=>options.original[pos.get(f)])},result,caps.supports,
-  stationary?(p,s)=>progress(.8*p,s):progress,stationary);
+  stationary?(p,s)=>progress(.8*p,s):progress,reserved);
  if(!stationary)return finish(refined);
  const basin=root.SurfaceBasin214||(typeof require==='function'&&require('./surface-basin-v214.js'));
  const params={...options,fillSensitivity:opt.sensitivity,deepStrength:options.deepStrength*strengths.reconstruct};
@@ -816,7 +820,14 @@ function repair(g,scan,options,progress=()=>{}){
  const outlined=envelope.apply(g,scan.envelope,params,pos,locked,shaped,stationary,(p,s)=>progress(.975+.0125*p,s),columns,caps.withheld);
  if(!scan.closure)return finish(outlined);
  const closure=root.SurfaceClosure214||(typeof require==='function'&&require('./surface-closure-v214.js'));
- return finish(closure.apply(g,scan.closure,params,pos,locked,outlined,stationary,columns,(p,s)=>progress(.9875+.0125*p,s),additional));
+ const closed=closure.apply(g,scan.closure,params,pos,locked,outlined,stationary,columns,(p,s)=>progress(.9875+(anchors ? .005 : .0125)*p,s),additional);
+ if(!anchors)return finish(closed);
+ const tube=depth.polish(g,scan.depth,params,closed,locked,anchors,pos,null,(p,s)=>progress(.993+.004*p,s));
+ for(const {local} of scan.depth.tracks)for(const f of local)reserved.add(f);
+ const flat=new Set();
+ for(const a of scan.depth.arcs)for(const f of a.ids)if(pos.has(f))flat.add(f);
+ for(const site of scan.fieldSites||[])for(const f of site.region)if(pos.has(f))flat.add(f);
+ return finish(depth.polish(g,scan.depth,params,tube,locked,stationary,pos,flat,(_,s)=>progress(.998,s)));
 }
 // Extra manual tools share the full-model movement, color and wall checks.
  // Preserve a previously validated cap; its source and target enclose the

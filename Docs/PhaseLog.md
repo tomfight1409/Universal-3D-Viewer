@@ -399,3 +399,9 @@ Beide Ausgänge und der Luftweg blieben bei 0, 75 und 100 % frei. Die Prüfgrenz
 Auf `codex/v214-r20-pockets` nach R19 eine lokale, einseitig begrenzte Korrektur von eingedrückten Außenflanken ergänzt. Beim ersten Versuch blieben beide Kanalwände an allen festen Messpaaren gleich, drei Kontrollstrahlen änderten sich aber tiefer im Modell. Den Stand verworfen und zwei freie Richtungen bis aus der Gruppe vor und nach der Bewegung verlangt. Danach beide Stationen mit jeweils 65 identischen Übergangsfolgen.
 
 Ohne Markierung am vierfarbigen Original bei voller Höhe neun zusätzliche Punkte im Gesamtmodell angehoben. Zwei Messpunkte derselben Flanke verbesserten sich um jeweils mehr als 0,015 mm. Kein zusätzlicher Überstand in den festen Proben, 37 tiefe Proben bleiben. Der erste Ausgang hat rund 0,00010 mm weniger Abstand zum Prüfstrahl. Beide Ausgänge sind offen. 208 Node-Tests und acht Python-Tests bestanden. [Trike](TrikeValidation.md) · [Tests](RepairValidation.md) · [Lesender Review](ClaudeReview.md)
+
+## 15.12.2026 · V2.14 Beta R21
+
+Konturmodus mit einer Stärke für Detailmarkierung und Gesamtmodell. Vor der Umsetzung Konzept mit Claude besprochen, anschließend unabhängigen Diff-Review ausgewertet. Die erste Gegenprobe zeigte übermäßigen Abtrag am gesunden Oval. Eine breitere Suche traf außerdem fünf Kanalflächen. Beide Varianten wurden verworfen. Lokale radiale Interpolation, gesonderter Spitzennachweis, zwei quadratische Freiformanpassungen und ein enger begrenzter Weg für steile Böden sind im geprüften Stand enthalten.
+
+211 Node- und acht Python-Tests, schmale Chrome-Ansicht und Safari-Simulator bestanden. Drei Vollmodellläufe mit 100, 75 und 25 % sowie zwei gleiche manuelle Striche bei 25 und 100 % auf dem unveränderten Trike. Sicherungen, Rückkehr und bei voller Stärke Export mit Rückimport bestanden. Durchgang offen, tiefste Reststelle unverändert. [Prüfzahlen und Grenzen](TrikeValidation.md) und [Review](ClaudeReview.md).

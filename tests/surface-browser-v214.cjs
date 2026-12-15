@@ -263,7 +263,16 @@ async function main(){
       // the selection or saving a new project. Test the narrow dock as well.
       assert.equal(await ev("$('surfaceMethod').value"),'standard');
       const method=value=>ev(`(()=>{const e=$('surfaceMethod');e.value='${value}';e.dispatchEvent(new Event('change'));})()`);
+      await method('contour');
+      assert(await ev("!$('surfaceContourSettings').hidden && $('surfaceDeepSettings').hidden && $('surfaceLevels').hidden && $('surfaceEasyRange').hidden"));
+      await ev("$('surfaceContourStrength').value=45;$('surfaceContourStrength').dispatchEvent(new Event('input'))");
+      assert.equal(await ev("$('surfaceContourValue').textContent"),'45 %');
+      assert(await ev(`(()=>{const s=$('surfaceContourStrength');s.scrollIntoView({block:'center'});
+        const r=s.getBoundingClientRect();return r.width>0&&r.right<=innerWidth&&
+        document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===s&&
+        $('surfaceContourSettings').scrollWidth<=$('surfaceContourSettings').clientWidth+1;})()`));
       await method('deep');
+      assert(await ev("$('surfaceContourSettings').hidden && !$('surfaceEasyRange').hidden"));
       await ev("$('surfaceDeepStrength').value=25;$('surfaceDeepStrength').dispatchEvent(new Event('input'))");
       assert(await ev("!$('surfaceDeepSettings').hidden && $('surfaceLevels').hidden && $('surfaceDeepValue').textContent==='25 %'"));
       assert(await ev("$('surfaceFillHeight').value==='0' && !$('surfaceFillHeight').disabled"));
