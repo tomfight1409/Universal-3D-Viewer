@@ -251,3 +251,11 @@ Zweig `codex/v214-r14-envelope` ab `8da779e`. Getrennte Entwicklungsversion. R13
 Unter Reparatur „Intelligente Tiefenreparatur“ auswählen. Die Referenzläufe nutzten 300 % Empfindlichkeit, 100 % Stärke und „Gesamtes Modell reparieren“ ohne Markierung. Die neue Stufe ergänzt zusammenhängende Mulden auf ebenen und gekrümmten Oberflächen. Frühere Ersatzflächen nur vollständig ablösen und den gemeinsamen Freiraum schützen. [Verfahren](Docs/LocalSurfaceRepair.md) und [Review](Docs/ClaudeReview.md).
 
 Der Bügel ist teilweise verbessert. 18 zusätzliche tiefe Proben gegenüber R13. Die tiefste Stelle bleibt bei etwa 0,162 mm. Der seitliche Luftweg sowie 39.444 Wandpaare sind unverändert. Im Schnitt an Messstelle 11 gehört die sichtbare Öffnung zu einem nach außen durchgängigen Weg. Die Füllung dort nicht pauschal verstärken. Als Nächstes übrige tiefe Mulden mit rückgefalteten Flanken getrennt von belegten Zugängen untersuchen. Lokale Prüflimits, 43 Restproben über 0,05 mm, physischer iPhone-Test und Druckversuch bleiben offen. [Messwerte](Docs/TrikeValidation.md)
+
+## R15 · 15.12.2026 · Automatischer Kraterverschluss
+
+Entwicklungszweig `codex/v214-r15-closure` ab R14 `b5038c8`. Lokale Vorschau auf Port 8219 über `.private-v214/r15/R15-starten.command`. R14 auf 8218, öffentliche R11-Seite und stabile Version bleiben erhalten. Referenzablauf unter Reparatur mit „Intelligente Tiefenreparatur“, Empfindlichkeit 300 %, Stärke 100 % und „Gesamtes Modell reparieren“ ohne Markierung. Standard- und Detailpinselpfad unverändert.
+
+Sechs gefaltete Krater am gesamten Trike geschlossen, davon zwei im Bügelschnitt belegt. Beide Ausgänge des Nachbarkanals und 39.444 Wandpaare unverändert. 40 von 8.786 Messpunkten bleiben über 0,05 mm tief, Maximum 0,162 mm. Prüfgrenzen bleiben sichtbar. Kein automatischer Verschluss beliebiger offener Ränder. Nächster Schritt ist die getrennte Rekonstruktion beschädigter Seitenwände neben bestätigten Luftwegen. Physische Geräte- und Druckprüfung offen.
+
+[Prüfprotokoll](Docs/RepairValidation.md) · [Vergleich](Docs/TrikeValidation.md) · [Claude](Docs/ClaudeReview.md). Private Ergebnisse, PDF, Testexport und Quellen unter `.private-v214/r12-abnahme/R15-Befund.md`.

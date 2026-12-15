@@ -179,3 +179,7 @@ Die zusätzliche Formerkennung im automatischen Tiefenmodus ist implementiert. F
 ## R14 · 15.12.2026 · Restliche Rückfaltungen
 
 Vor einer weiteren Ausweitung die tiefsten verbleibenden Messungen nach Art der Umgebung trennen. Bei einem offenen seitlichen Luftweg ist die geschätzte Außenhöhe allein kein Füllziel. Für seitlich überhängende und mehrfach durchstoßene Bereiche wäre eine räumliche Trennung zwischen Kraterboden, Durchgangswänden und zusammenhängendem Außenraum zu prüfen. Das Verfahren zuerst an geschlossenen Gegenmodellen mit zwei eng benachbarten Öffnungen und anschließend am unveränderten Gesamtmodell erproben. Mindestabstand im Durchgang und maximale absolute Resttiefe zusammen beurteilen. Reales iPhone und praktische Beurteilung bleiben offen.
+
+## R15 · 15.12.2026 · Stand und nächste Prüfung
+
+Die automatische Tiefenreparatur verschließt nun eng begrenzte, nach innen gefaltete Sacktaschen. Offen bleiben unregelmäßige breitere Taschen und Bereiche mit mehr als einer Mündung. Als Nächstes bei den übrigen tiefen Stellen die verbundenen Luftwege räumlich verfolgen und prüfen, ob sich ihre Seitenwände unabhängig von den Ausgängen rekonstruieren lassen. Unklare Öffnungen beibehalten. Weitere Gegenproben mit absichtlich geformten Sacklöchern und die Abnahme auf einem physischen iPhone stehen aus.

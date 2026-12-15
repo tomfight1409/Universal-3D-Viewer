@@ -33,3 +33,7 @@ Die automatische Tiefenreparatur darf lokale Sollflächen nur aus geometrischen 
 ## R14 · Vertiefungen neben Durchgängen
 
 Die äußere Hüllfläche ist eine Schätzung. Vor dem Auffüllen müssen umlaufende geometrische Stützen, ein geschlossener Boden und ausreichend freier Raum nachweisbar sein. Bei widersprüchlicher Evidenz die betroffene Stelle erhalten. Die Anzahl korrigierter Flächen sagt nichts über die tiefste Stelle aus. [Messverfahren](Docs/RepairValidation.md)
+
+## R15 · Tiefe Sacktaschen
+
+Bei der Automatik getrennt belegen, ob sich eine echte Vertiefung mit Boden, ein offener Netzrand oder ein Kanal mit zweitem Ausgang hinter einer sichtbaren Öffnung verbirgt. Die Zahl der geschlossenen Taschen am Gesamtmodell und die Änderung am untersuchten Ausschnitt getrennt ausweisen. [Prüfung](Docs/TrikeValidation.md)

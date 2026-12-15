@@ -362,7 +362,7 @@ function components(g,old){
 }
 // Replacing a prior patch is atomic. Only entire edge-connected components
 // may be retired. A child always references a face of the original mesh.
-function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{}){
+function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{},reserved=[]){
  const start=performance.now(),report=base.stats.depth,old=base.fit.patch;
  const stats=report.envelope={examined:0,accepted:0,refined:0,source:0,children:0,
   reasons:{},searchMs:plan.searchMs,limited:plan.limited};
@@ -406,7 +406,7 @@ function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{}){
   }
   for(const f of around)prior.add(f);
   for(const f of support)stationary.add(f);
-  boxes.push(box);state.columns.push(item.column);extra.push(fit.patch);
+  boxes.push(box);state.columns.push(item.column);reserved.push(item.column);extra.push(fit.patch);
   stats.accepted++;stats.refined+=Number(item.parts.size>0);
   stats.source+=fit.patch.replace.length;stats.children+=fit.patch.parents.length;
   report.maxShift=Math.max(report.maxShift,fit.stats.maxDisplacement);
@@ -424,7 +424,7 @@ function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{}){
  report.limited||=stats.limited;base.stats.limited||=report.limited;
  return Basin.combine(base,extra,boxes,report);
 }
-const api={prepare,apply};
+const api={prepare,apply,frame,clearance};
 root.SurfaceEnvelope214=api;
 if(typeof module==='object')module.exports=api;
 })(globalThis);

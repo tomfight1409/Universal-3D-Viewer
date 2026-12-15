@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r14');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r15');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -469,6 +469,10 @@ async function buildPlan(token,options){
     for(const k of ['attempts','detected','rejected','basinTried'])scanReport[k]=(scanReport[k]||0)+(d[k]||0);
     for(const [k,v] of Object.entries(d.reasons))scanReport.contourReasons[k]=(scanReport.contourReasons[k]||0)+v;
     for(const k of ['sectionMs','fitMs','collisionMs','remeshMs','basinMs'])addTime(k,d[k]);
+    if(d.closure){
+      addTime('closureMs',(d.closure.ms||0)+d.closure.searchMs);
+      scanReport.closureChecked=(scanReport.closureChecked||0)+d.closure.checked;
+    }
     if(d.envelope){
       addTime('envelopeMs',(d.envelope.ms||0)+d.envelope.searchMs);
       scanReport.envelopeChecked=(scanReport.envelopeChecked||0)+d.envelope.examined;
@@ -489,6 +493,7 @@ async function buildPlan(token,options){
       if(d.envelope)for(const k of ['accepted','refined','source','children']){
         scanReport['envelope'+k]=(scanReport['envelope'+k]||0)+d.envelope[k];
       }
+      if(d.closure)scanReport.closed=(scanReport.closed||0)+d.closure.accepted;
       scanReport.maxShift=Math.max(scanReport.maxShift||0,d.maxShift);
     }
     scanReport.maxMove=Math.max(scanReport.maxMove||0,fit.stats.maxDisplacement||0);
@@ -656,10 +661,13 @@ function depthReport(r,saved){
       lines.push('Außenkontur · '+n('envelopeChecked')+' Randvarianten geprüft',
         n('envelopeaccepted')+(saved?' Bereiche aufgefüllt':' Bereiche vorgesehen')+' · davon '+n('enveloperefined')+' nachgebessert');
     }
+    if(r.closureChecked!==undefined){
+      lines.push('Tiefe Krater · '+n('closureChecked')+' Randvarianten geprüft · '+n('closed')+(saved?' geschlossen':' zum Schließen vorgesehen'));
+    }
     if(r.blocked)lines.push(n('blocked')+' Objekte wegen Nachbarabstand ausgelassen');
   }
   for(const [k,v] of Object.entries(r.contourReasons))if(v)lines.push(count(v)+' × '+(reasonLabels[k]||'Weitere Prüfung'));
-  if(r.attempts!==undefined)for(const [k,label] of Object.entries({prepareMs:'Vorbereitung',searchMs:'Schadenssuche',standardMs:'Standardprüfung und Reparatur',sectionMs:'Querschnitte',fitMs:'Kontur und Zuordnung',remeshMs:'Neuvernetzung',collisionMs:'Netz- und Kontaktprüfung',basinMs:'Tiefe Mulden',formMs:'Weitere Formen',envelopeMs:'Außenkontur',saveMs:'Projektsicherung',renderMs:'Grafikübernahme'})){
+  if(r.attempts!==undefined)for(const [k,label] of Object.entries({prepareMs:'Vorbereitung',searchMs:'Schadenssuche',standardMs:'Standardprüfung und Reparatur',sectionMs:'Querschnitte',fitMs:'Kontur und Zuordnung',remeshMs:'Neuvernetzung',collisionMs:'Netz- und Kontaktprüfung',basinMs:'Tiefe Mulden',formMs:'Weitere Formen',envelopeMs:'Außenkontur',closureMs:'Kraterverschluss',saveMs:'Projektsicherung',renderMs:'Grafikübernahme'})){
     if(Number.isFinite(r.times[k]))lines.push(label+' · '+(r.times[k]/1000).toLocaleString('de-DE',{maximumFractionDigits:3})+' s');
   }
   el('ContourReport').textContent=lines.join('\n');el('ContourDetails').hidden=!lines.length;
@@ -684,6 +692,7 @@ el('EasyAll').onclick=()=>run(async token=>{
   if(scan.deepbasins)changes.push(count(scan.deepbasins)+(scan.deepbasins===1?' tiefe Mulde':' tiefe Mulden')+' neu aufgebaut');
   if(scan.formaccepted)changes.push(count(scan.formaccepted)+(scan.formaccepted===1?' weitere Stelle':' weitere Stellen')+' rekonstruiert'+(scan.formexcess?' (davon '+count(scan.formexcess)+' mit Abtrag)':''));
   if(scan.envelopeaccepted)changes.push('Außenkontur an '+count(scan.envelopeaccepted)+(scan.envelopeaccepted===1?' Stelle':' Stellen')+' ergänzt');
+  if(scan.closed)changes.push(count(scan.closed)+(scan.closed===1?' tiefer Krater geschlossen':' tiefe Krater geschlossen'));
   if(scan.smoothed)changes.push(count(scan.smoothed)+(scan.smoothed===1?' Punkt geglättet':' Punkte geglättet'));
   if(scan.removed)changes.push(count(scan.removed)+(scan.removed===1?' Punkt abgetragen':' Punkte abgetragen'));
   if(scan.pockets)changes.push(count(scan.pockets)+(scan.pockets===1?' Kratertasche rekonstruiert':' Kratertaschen rekonstruiert'));

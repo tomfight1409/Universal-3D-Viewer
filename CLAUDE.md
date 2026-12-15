@@ -33,3 +33,7 @@ Bei Vorschlägen zur Flächenrekonstruktion zuerst die geometrischen Gegenbeispi
 ## R14 · Freiraum vor neuen Dreiecken
 
 Bei einem Review der Tiefenreparatur die gesamte Fläche zwischen den Strahlen und den gemeinsamen Bewegungsraum mehrerer Eingriffe einbeziehen. Zwischen Originalflächen, zuvor eingesetzten Dreiecken und den unveränderten Zeugen der Umgebung unterscheiden. [Bewertung der Hinweise](Docs/ClaudeReview.md)
+
+## R15 · Prüfung des Kraterverschlusses
+
+Bei künftigen Reviews auf den tatsächlichen Gegenpart jeder Randkante nach früherer Neuvernetzung achten. Prüfen, ob ein größerer Umfang der Farbprüfung zuvor zurückgestellte ältere Kandidaten freigibt. [Review und Entscheidungen](Docs/ClaudeReview.md)

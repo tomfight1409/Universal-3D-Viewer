@@ -163,3 +163,9 @@ Ein regelmäßig abgesenkter Boden auf einer Sattelfläche passierte die bisheri
 Ein freier Strahl durch die Dreiecksmitte belegt keinen freien Raum vor dem gesamten Dreieck. Aus der lesenden Prüfung mit Claude entstand eine Gegenprobe mit schmalem Hindernis. Die Prüfung des ganzen Dreiecksprismas weist den Eingriff zurück. Für mehrere Änderungen im selben Lauf muss der Platz auch nach der ersten Freigabe reserviert bleiben.
 
 Beim stärkeren Nachfüllen am Trike vergrößerte sich der absolute Fehler an einer Stelle um rund 0,0027 mm. Eine begrenzte zweite Anhebung und konsequenter Schutz der Stützflächen erhalten einen kleineren, gemessenen Fortschritt. Die maximalen Abweichungen separat ausweisen. Die bloße Anzahl verbesserter Proben beweist keine vollständige Wiederherstellung. [Abnahme](TrikeValidation.md)
+
+## R15 · 15.12.2026 · Die kleinste sichere Öffnung prüfen
+
+Eine passende Außenkontur allein genügt bei gefalteten Taschen nicht. Eine erste Variante bezog ein flaches Nachbardreieck aus dem geschützten Durchgang ein. Bei der engeren Grenze bleiben flache Randfacetten im Bestand, anschließend muss der vollständige Nachweis für die kleinere Tasche erneut gelingen. Am Referenzmodell blieben damit 228 überwachte Dreiecke und beide Kanalausgänge unverändert. Die Schnitte belegen zwei tatsächliche Füllungen am Bügel. Für die tiefste Reststelle liegt kein sicherer Verschluss vor.
+
+Die isolierte Stufe ersetzte 202 Dreiecke durch 246. Der vollständige Browserlauf bearbeitete zusätzlich eine bereits früher untersuchte Mulde mit 25 alten und 45 neuen Dreiecken. Der größere Bereich für die Nachbarschaftsprüfung ist auch für vorangehende Stufen sichtbar. Deshalb immer den gesamten Browserlauf gegen die letzte Version prüfen, auch bei bitgleichen Ergebnissen der neuen Einzelstufe. [Prüfprotokoll](RepairValidation.md)

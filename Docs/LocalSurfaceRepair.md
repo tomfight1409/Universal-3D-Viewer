@@ -140,3 +140,14 @@ Im einfachen Menü unter Reparatur den Modus „Intelligente Tiefenreparatur“ 
 Um eine Vertiefung zu erkennen, prüft die Suche, wie weit eine von außen angesetzte Kugel bei verschiedenen Neigungen mit den beiden Nachbarringen kollidieren würde. Mehrere Schwellwerte fassen benachbarte Punkte zusammen. Nur eine topologische Scheibe mit einer einfachen projizierten Randkontur kann weiterkommen. Drei umlaufende Messringe auf der angrenzenden Fläche liefern je 20 Richtungen. Gegenüberliegende Messungen, getrennte Winkelgruppen und robuste quadratische Anpassungen müssen zusammenpassen. Die konservativste Schätzung samt Fehlerreserve begrenzt die Füllhöhe.
 
 Der Ansatz benötigt keine feste Rohrachse. Er setzt eine lokal als Höhenfeld beschreibbare Außenkontur voraus. Rückfaltungen, ein fehlender oder zweifelhafter Boden sowie geschützte Nachbarflächen können eine Füllung verhindern. Auch eine regelmäßig abgesenkte Fläche mit der Krümmung der Umgebung kann ein Gestaltungselement sein. Eine eindeutige Erkennung der gestalterischen Absicht aus dem Netz ist nicht möglich.
+
+## R15 · Enge Öffnungen mit nachgewiesenem Boden
+
+In „Intelligente Tiefenreparatur“ sucht „Gesamtes Modell reparieren“ ohne Markierung zusätzlich nach tiefen, innen gefalteten Taschen. Der Regler für Empfindlichkeit beeinflusst die Auswahl der Startkanten. Die Stärke begrenzt zusammen mit dem zulässigen Hub die Tiefe einer vollständigen Füllung. Reicht der Hub nicht aus, entfällt dieser Verschluss. Der markierte Detailpinsel und der separate Verschluss ausgewählter offener Lochränder behalten ihre bisherige Funktion.
+
+1. An abrupten Knicken wächst die Nachbarschaft nach kürzester Weglänge entlang ursprünglicher Kanten. Pro Start höchstens 48 abgearbeitete Punkte. Unvollständige Fächer, verzweigte Grenzen und isolierte Nachbarbauteile genügen nicht.
+2. Ein Kandidat benötigt eine zusammenhängende Scheibe mit einer gerichteten Randkurve aus 3 bis 14 Kanten. Die Öffnung muss kompakt sein. Die Wand muss sich nach innen zurückfalten, der Boden unterschiedlich tief liegen und durch Material gestützt sein. Flache regelmäßige Bohrungsböden werden gesondert geprüft.
+3. Flache Randdreiecke größerer Mündungen bleiben wenn möglich erhalten. Die verbleibende Scheibe durchläuft die Formprüfung erneut. Die Automatik verwendet die Normalen direkt an den aktuellen Anschlusskanten und begrenzt die Abweichung von der lokalen Randebene.
+4. Farbgrenzen, nicht nachgewiesene Rückwände, gefährdete Stützflächen, belegte Freiräume, zu große Knicke oder Kontakte verhindern die Übernahme. Hinweise zur [Neuvernetzung](Remeshing.md).
+
+Die Suche ist geometrisch und begrenzt. Ein konstruktiv gewollter Sackraum kann wie ein Schaden aussehen. Die Stufe erkennt keine allgemeine Konstruktionsabsicht. Offene Ränder ohne nachgewiesenen Boden, Durchgänge und größere verzweigte Hohlräume werden hier nicht pauschal verschlossen.

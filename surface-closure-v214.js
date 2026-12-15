@@ -1,0 +1,301 @@
+/* Seek short, separating mouths on folded pits. All distances are along
+ * original edges. A spatially close second strut cannot enter that flood. */
+(function(root){
+'use strict';
+const S=root.SurfaceSections214||(typeof require==='function'&&require('./surface-sections-v214.js'));
+const Spatial=root.SurfaceSpatial214||(typeof require==='function'&&require('./surface-spatial-v214.js'));
+const Foot=root.SurfaceFootprint214||(typeof require==='function'&&require('./surface-footprint-v214.js'));
+const Basin=root.SurfaceBasin214||(typeof require==='function'&&require('./surface-basin-v214.js'));
+const R=(root.SurfaceRound214||(typeof require==='function'&&require('./surface-round-v214.js'))).flankGeometry;
+const E=root.SurfaceEnvelope214||(typeof require==='function'&&require('./surface-envelope-v214.js'));
+const {dot,cross,unit,norm,point,tri,quant,add}=S;
+const sub=(a,b)=>add(a,b,-1);
+const normal=(g,f)=>g.normals.subarray(3*f,3*f+3);
+const fan=(g,v)=>g.inc.subarray(g.offsets[v],g.offsets[v+1]);
+
+function mouth(g,set,outer){
+ const disk=R.boundaryDisk(g,set);
+ if(!disk)return;
+ const {ring,vertices}=disk;
+ if(ring.length<3||ring.length>14)return;
+ const o=ring.reduce((s,v)=>add(s,point(g,v),1/ring.length),[0,0,0]);
+ const p=ring.map(v=>sub(point(g,v),o)),a=p.reduce((s,q,i)=>add(s,cross(q,p[(i+1)%p.length])),[0,0,0]);
+ const N=unit(a),r=Math.sqrt(norm(a)/(2*Math.PI));if(!(r>0))return;
+ const err=Math.sqrt(p.reduce((s,v)=>s+dot(v,N)**2,0)/p.length)/r;
+ if(outer){
+  // The tighter rim can become asymmetric. Its new vertices have
+  // already been checked against the original mouth plane below.
+  if(dot(N,outer.N)<.92||err>.2||p.some(v=>norm(v)>2.35*r||Math.abs(dot(v,N))>.35*r))return;
+ }else if(err>.12||p.some(v=>norm(v)>1.95*r||Math.abs(dot(v,N))>.13*r))return;
+ const rim=new Set(ring),heights=[];
+ for(const v of vertices){
+  if(g.offsets[v+1]-g.offsets[v]>24)return;
+  if(rim.has(v))continue;
+  const delta=sub(point(g,v),o),h=-dot(delta,N);
+  if(h<-.08*r||h>4*r||norm(add(delta,N,h))>2.25*r)return;
+  heights.push(h/r);
+ }
+ const depth=Math.max(...heights)*r;
+ if(!(depth>.7*r)||heights.length<3||quant(heights,.65)<.35)return;
+ let reversed=0,rough=0,area=0;
+ const outside=new Set(),lip=[];
+ for(const f of set){
+  const n=normal(g,f);
+  if(dot(n,N)<-.06)reversed++;
+  area+=g.areas[f];
+  for(const h of g.neighbors.subarray(3*f,3*f+3)){
+   if(h<0)return;
+   if(set.has(h)){
+    if(h>f&&dot(n,normal(g,h))<.62)rough++;
+   }else{
+    outside.add(h);lip.push(dot(N,normal(g,h)));
+   }
+  }
+ }
+ if(reversed<2||rough<4||lip.length!==ring.length||outside.size<3)return;
+ const avg=lip.reduce((s,t)=>s+t,0)/lip.length;
+ if(avg<.77||Math.min(...lip)<.42)return;
+ const ratio=area/(Math.PI*r*r);
+ if(ratio<1.6||ratio>18)return;
+ // A uniform offset or a single machined flat floor is not enough
+ // evidence of damage, even when the neck itself is concave.
+ if(quant(heights,.9)-quant(heights,.1)<.27)return;
+ const d={ring,vertices,N,o,r,depth,set,outside,rim};
+ if(Basin.planarFloor(g,d)){
+  let bottom=0;
+  for(const f of set)if(dot(normal(g,f),N)>.94&&
+   tri(g,f).every(v=>-dot(sub(point(g,v),o),N)>depth-.075*r))bottom+=g.areas[f];
+  if(bottom>.21*Math.PI*r*r)return;
+ }
+ return {...d,score:avg-.7*err+.06*Math.min(3,depth/r)+.015*Math.min(7,ratio)};
+}
+
+// Dijkstra frontiers on a small disc. The stamp arrays avoid a per-seed
+// allocation over the full model. Incomplete floods never become patches.
+function prepare(g,opt,progress=()=>{}){
+ const start=performance.now(),{xyz,idx,areas,normals,neighbors,offsets,inc}=g;
+ const stats={seeds:0,tried:0,limited:false},found=[],keys=new Set();
+ const marker=new Int32Array(g.vertices),dist=new Float64Array(g.vertices);
+ const visited=new Uint32Array(g.faces),front=new Uint32Array(96),patch=new Uint32Array(140);
+ const threshold=.43-.105*(3-(opt.fillSensitivity??1));
+ function length(v,w){
+  const a=3*v,b=3*w;
+  return Math.sqrt((xyz[a]-xyz[b])**2+(xyz[a+1]-xyz[b+1])**2+(xyz[a+2]-xyz[b+2])**2);
+ }
+ function flood(v){
+  const stamp=++stats.seeds;
+  let m=1,count=0,area=0,x=0,y=0,z=0;
+  front[0]=v;dist[v]=0;marker[v]=stamp;
+  for(let i=1;i<=48&&m;i++){
+   let k=0;
+   for(let j=1;j<m;j++)if(dist[front[j]]<dist[front[k]])k=j;
+   const a=front[k];front[k]=front[--m];marker[a]=-stamp;
+   if(offsets[a+1]-offsets[a]>24)return;
+   for(let j=offsets[a];j<offsets[a+1];j++){
+    const f=inc[j],h=3*f;
+    if(visited[f]!==stamp){
+     if(count===patch.length||!areas[f])return;
+     visited[f]=stamp;patch[count++]=f;
+     area+=areas[f];x+=areas[f]*normals[h];y+=areas[f]*normals[h+1];z+=areas[f]*normals[h+2];
+    }
+    const w=idx[h]===a?idx[h+1]:idx[h+1]===a?idx[h+2]:idx[h];
+    if(marker[w]===-stamp)continue;
+    const cost=dist[a]+length(a,w);
+    if(marker[w]!==stamp){
+     if(m===front.length)return;
+     marker[w]=stamp;front[m++]=w;dist[w]=cost;
+    }else if(cost<dist[w])dist[w]=cost;
+   }
+   if(i<3||m>14||m<3||count!==2*i+m-2||area*area<2.56*(x*x+y*y+z*z))continue;
+   let boundary=0,perimeter=0;
+   for(let j=0;j<count;j++){
+    const h=3*patch[j];
+    for(let b=0;b<3;b++)if(visited[neighbors[h+b]]!==stamp){
+     boundary++;perimeter+=length(idx[h+b],idx[h+(b+1)%3]);
+    }
+   }
+   if(boundary!==m||perimeter*perimeter>21*Math.sqrt(x*x+y*y+z*z))continue;
+   const ids=patch.slice(0,count).sort();
+   // Only skip redundant searches. Never use a fingerprint for geometry,
+   // parent IDs or authorization. A collision can only omit a proposal.
+   let lo=2166136261,hi=0;
+   for(const f of ids){lo=Math.imul(lo^f,16777619);hi=Math.imul(hi+f,65599);}
+   const key=(lo>>>0)*2097152+(hi&2097151);
+   if(keys.has(key))continue;
+   if(keys.size>=160000||found.length>=4000){stats.limited=true;return;}
+   keys.add(key);stats.tried++;
+   const d=mouth(g,new Set(ids));
+   if(d&&d.depth<=opt.maxMove)found.push({ids,score:d.score});
+  }
+ }
+ // Test vertices at abrupt bends, independently of camera and color.
+ for(let v=0;v<g.vertices;v++){
+  if((v&65535)===0)progress(v/g.vertices,'Engstellen tiefer Krater verfolgen');
+  if(stats.limited||stats.seeds>=320000){stats.limited=true;break;}
+  if(offsets[v+1]-offsets[v]>24)continue;
+  for(let j=offsets[v];j<offsets[v+1];j++){
+   const h=3*inc[j],k=idx[h]===v?0:idx[h+1]===v?1:2,b=3*neighbors[h+k];
+   if(b>=0&&normals[h]*normals[b]+normals[h+1]*normals[b+1]+normals[h+2]*normals[b+2]<threshold){
+    flood(v);break;
+   }
+  }
+ }
+ const extra=new Set(),sites=[];
+ for(const {ids} of found.sort((a,b)=>b.score-a.score)){
+  if(extra.size>=100000){stats.limited=true;break;}
+  sites.push(ids);
+  for(const f of ids)for(const v of tri(g,f))for(const h of fan(g,v))extra.add(h);
+ }
+ stats.searchMs=performance.now()-start;
+ return {stats,sites,faces:Uint32Array.from(extra)};
+}
+// A neighboring triangle may already have been replaced. Resolve the
+// *current* mate of every rim edge by its two fixed Float32 endpoints.
+function shoulders(g,d,state){
+ const {ring,N}=d,{previous,altered,b}=state;
+ const keys=new Map(ring.map((v,i)=>[point(g,v).join(','),i]));
+ const sides=new Map(),addSide=(i,j,n)=>{
+  if(i===undefined||j===undefined||i!==(j+1)%ring.length)return;
+  sides.set(j,sides.has(j)?null:n);
+ };
+ for(const h of d.outside)if(!altered.has(h)){
+  const t=tri(g,h);
+  for(let k=0;k<3;k++)addSide(keys.get(point(g,t[k]).join(',')),keys.get(point(g,t[(k+1)%3]).join(',')),normal(g,h));
+ }
+ if(previous&&!Spatial.queryGroup(previous,Basin.bounds(ring.map(v=>point(g,v))),f=>{
+  const t=Spatial.points(previous,f),ids=t.map(p=>keys.get(p.join(',')));
+  for(let k=0;k<3;k++)addSide(ids[k],ids[(k+1)%3],unit(cross(sub(t[1],t[0]),sub(t[2],t[0]))));
+ },b.rays))return;
+ if(sides.size!==ring.length||[...sides.values()].some(n=>!n||dot(n,N)<.42))return;
+ return new Map(ring.map((v,i)=>[v,sides.get(i)]));
+}
+function reference(g,d,chart,sides){
+ const {ring,N}=d,levels=[];
+ // Linear extrapolation from each edge gives an upper estimate on a
+ // convex quadratic. Half the slope recovers the central sagitta.
+ for(let i=0;i<ring.length;i++){
+  const n=sides.get(ring[i]),[x,y,z]=chart.uv[i];
+  levels.push(z+.5*(x*dot(n,chart.u)+y*dot(n,chart.v))/dot(n,N));
+ }
+ const center=quant(levels);
+ if(Math.abs(center)>.14||quant(levels,.75)-quant(levels,.25)>.24)return;
+ // The shoulders establish the orientation. Avoid projecting a bulge
+ // out of a narrow neck, and keep sag within half the fit tolerance.
+ const error=.025,h=Math.min(0,Math.max(-error/2,center));
+ return {at:(x,y)=>h*Math.max(0,1-4.41*(x*x+y*y)),error};
+}
+function continuous(g,d,patch,sides){
+ if(!Number.isFinite(R.patchContinuity(g,patch,true)))return false;
+ const {verts,keys,children}=patch,{o}=d;
+ const volume=p=>dot(sub(p[0],o),cross(sub(p[1],o),sub(p[2],o)));
+ let net=0;
+ for(const f of d.set)net-=volume(Spatial.points(g,f));
+ for(const t of children){
+  const p=t.map(i=>verts[i]),n=unit(cross(sub(p[1],p[0]),sub(p[2],p[0])));
+  net+=volume(p);
+  for(let k=0;k<3;k++){
+   const a=keys[t[k]],b=keys[t[(k+1)%3]];
+   if(a<0||b<0)continue;
+   const i=d.ring.indexOf(a);
+   if(i<0||!sides.has(a))return false;
+   if(d.ring[(i+1)%d.ring.length]===b&&dot(sides.get(a),n)<.5)return false;
+  }
+ }
+ return net>0;
+}
+// A geodesic front can run just beyond the actual opening. Keep flat
+// lips in the original mesh, including any triangles that already form
+// the edge of a neighboring channel. Revalidate the entire smaller disk.
+function tighten(g,d){
+ const {o,N,r,set}=d;
+ // Keep the three or four anchors of a minimal mouth together.
+ if(d.ring.length<=4)return d;
+ const keep=new Set(set);
+ for(const f of set){
+  if(dot(N,normal(g,f))<.94||!g.neighbors.subarray(3*f,3*f+3).some(h=>!set.has(h)))continue;
+  if(tri(g,f).every(v=>Math.abs(dot(N,sub(point(g,v),o)))<=.1*r))keep.delete(f);
+ }
+ return keep.size===set.size?d:mouth(g,keep,d);
+}
+function close(g,ids,state){
+ const {pos,opt,prior,stationary,locked,previous,boxes,columns,b,reject}=state;
+ if(ids.some(f=>prior.has(f)||stationary.has(f)))return reject('protected');
+ const outer=mouth(g,new Set(ids)),d=outer&&tighten(g,outer);if(!d)return reject('shape');
+ const {vertices,set,N}=d,around=new Set();
+ for(const v of vertices){
+  if(locked.has(v))return reject('color');
+  for(const f of fan(g,v))around.add(f);
+ }
+ if([...around].some(f=>!pos.has(f)))return reject('scope');
+ const fs=Uint32Array.from(around).sort(),local={maxMove:opt.maxMove*opt.deepStrength,fillSensitivity:opt.fillSensitivity,
+  current:fs.map(f=>opt.current[pos.get(f)]),original:fs.map(f=>opt.original[pos.get(f)])};
+ if(d.depth>local.maxMove)return reject('depth');
+ if(local.current.some(c=>c!==local.current[0]||c>0xffffff)||
+    local.original.some(c=>c!==local.original[0]||c>0xffffff))return reject('color');
+ const ctx=R.automaticContext(g,fs,local,state.edgeCache);
+ if(!ctx||[...vertices].some(v=>ctx.locked.has(v)))return reject('edge');
+ const chart=E.frame(g,d);if(!chart)return reject('rim');
+ const sides=shoulders(g,d,state);
+ if(!sides)return reject('seam');
+ const ref=reference(g,d,chart,sides);if(!ref)return reject('fit');
+ const support=new Set(),budget={rays:b.rays,walk:62000};
+ if(!Foot.verifyBackedDisk(g,[...set],fs,N,budget,support)||[...support].some(f=>prior.has(f))){
+  if(budget.walk<=0)b.limited=true;
+  return reject('wall');
+ }
+ const patch=R.triangulate(chart,ref,{...d,uv:chart.uv,folded:true,riseReserve:1-opt.deepStrength},ctx,local);
+ if(!patch||patch.children.length>4*set.size||!(patch.max<=local.maxMove))return reject('mesh');
+ if(!continuous(g,d,patch,sides))return reject('angle');
+ const box=Basin.bounds([...patch.verts,...Array.from(vertices,v=>point(g,v))]);
+ if(boxes.some(q=>Basin.overlaps(q,box))||columns.some(q=>Basin.overlaps(q,box)))return reject('reserved');
+ const column=E.clearance(g,d,patch,previous,new Set(),b);
+ if(!column||boxes.some(q=>Basin.overlaps(q,column)))return reject('clearance');
+ if(!Basin.clearVolume(g,d,patch,previous,b,box))return reject('volume');
+ if(!R.valid(g,patch,ctx))return reject('contact');
+ let fit;
+ try{fit=R.checkedAutomaticPatch(g,fs,local,ctx,patch);}
+ catch(error){
+  if(!error.geometryValidation)throw error;
+  if(/Prüflimit/.test(error.message))b.limited=true;
+  return reject('invalid');
+ }
+ if(!fit||fit.vertices.length)return reject('invalid');
+ return {fit,box,column,around,support};
+}
+function apply(g,plan,opt,pos,locked,base,stationary,columns=[],progress=()=>{}){
+ const start=performance.now(),report=base.stats.depth;
+ const stats=report.closure={...plan.stats,accepted:0,checked:0,source:0,children:0,reasons:{}};
+ if(stats.limited)report.limited=base.stats.limited=true;
+ if(!(opt.deepStrength>0&&opt.deepStrength<=1)||!plan.sites.length)return base;
+ const parents=base.fit.patch?.parents.length||0;
+ if(base.faces.length+parents>200000){
+  base.stats.limited=report.limited=stats.limited=true;return base;
+ }
+ const prior=new Set(base.faces),boxes=[],extra=[];
+ const reject=k=>{stats.reasons[k]=(stats.reasons[k]||0)+1;};
+ const b={rays:{left:32000000},pairs:5000000};
+ const state={pos,opt,prior,altered:new Set(base.faces),stationary,locked,previous:Basin.previousGeometry(g,base),
+  boxes,columns,b,reject,edgeCache:new Map()};
+ for(const ids of plan.sites){
+  if(b.rays.left<=0||b.pairs<=0||extra.length>=192){b.limited=true;break;}
+  if(!(stats.checked%32))progress(stats.checked/plan.sites.length,'Kraterböden und Durchgänge prüfen');
+  stats.checked++;
+  const item=close(g,ids,state);
+  if(!item)continue;
+  const {fit,box,column,around,support}=item;
+  if(parents+stats.children+fit.patch.parents.length>160000){b.limited=true;break;}
+  for(const f of around)prior.add(f);
+  for(const f of support)stationary.add(f);
+  boxes.push(box);columns.push(column);extra.push(fit.patch);
+  stats.accepted++;stats.source+=fit.patch.replace.length;stats.children+=fit.patch.parents.length;
+  report.maxShift=Math.max(report.maxShift,fit.stats.maxDisplacement);
+ }
+ stats.ms=performance.now()-start;
+ stats.limited||=!!b.limited||b.rays.left<=0||b.pairs<=0;
+ report.limited||=stats.limited;base.stats.limited||=report.limited;
+ return Basin.combine(base,extra,boxes,report);
+}
+const api={prepare,apply};
+root.SurfaceClosure214=api;
+if(typeof module==='object')module.exports=api;
+})(globalThis);

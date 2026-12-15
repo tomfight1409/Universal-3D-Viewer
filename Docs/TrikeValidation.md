@@ -294,3 +294,20 @@ Direkt gegenüber R13 verbessern sich 20 der 8.786 Proben, darunter 18 tiefe. Ke
 Beide Kanalwände bleiben an 39.444 Messpaaren identisch. 97 Kerndreiecke und 228 überwachte Umgebungsdreiecke unverändert. Kein Verlust unter 34.118 offenen Sichtstrahlen, alle Materialübergänge der je 65 Profile an den Stellen 7 und 11 gleich. 487 Stützstellen entlang des 0,486 mm langen Luftwegs ergeben weiterhin mindestens 0,001872 mm Abstand zur Oberfläche unter Berücksichtigung der Abtastung. Das ist keine Öffnungsweite.
 
 Zusätzlich wurden die beiden Endpunkte des Weges entlang der Blickrichtung bis ins Freie geprüft. Projektion der vor den Endpunkten liegenden Dreiecksanteile ergibt am Original sowie bei R13 und R14 freie Strahlen mit rund 0,00965 und 0,00479 mm Mindestabstand zum Netz. Die Achsen liegen rund 0,20649 mm auseinander. Der gemeinsame Schnitt durch diese Achsen ist bei R13 und R14 deckungsgleich. In der Schnittebene liegt Material zwischen beiden Zugängen. Die Verbindung verläuft teilweise aus der Ebene heraus. Am Messpunkt 11 würde ein durchgehender Hub bis zur geschätzten Zielhöhe einen dieser Zugänge versperren. Das belegt einen realen Konflikt an dieser Stelle. Die konstruktive Absicht und die Ursache der übrigen Restvertiefungen bleiben offen.
+
+## R15 · 15.12.2026 · Zwei gefaltete Taschen am Bügel
+
+Drei vollständige, unmarkierte Läufe am vierfarbigen Original mit 2.268.770 Dreiecken. Bei 300 % Empfindlichkeit und 100 % Tiefenstärke erhielten alle Läufe bitgleiche Änderungsdaten. Die Suchstufe untersucht im gesamten Objekt 126.658 Starts, 48.105 unterschiedliche Fronten und 316 Randvarianten. Sie schließt sechs Taschen. Die neue Suche selbst erreichte hier kein Limit. Andere Stufen meldeten weiterhin Prüfgrenzen.
+
+Am Bügel sinkt der Abstand zur geschätzten Kontur bei zwei im Schnitt nachgewiesenen Füllungen von 0,07155 auf 0,01508 mm und von 0,05648 auf 0,00883 mm. Beide Schnittfenster zeigen einen tatsächlichen Materialzuwachs ohne lokalen Abtrag. Gleiche Kamera, Beleuchtung und Maßstäbe im privaten Bildvergleich. Das Ausmaß der Füllung ist digital am Netz gemessen. Die Zielkontur bleibt eine Schätzung.
+
+| Messung | R14 | R15 |
+| --- | ---: | ---: |
+| Messpunkte tiefer als 0,05 mm von 8.786 | 43 | 40 |
+| Ursprünglich tiefe Proben mit absolutem Restabstand unter 0,015 mm von 817 | 111 | 120 |
+| Gegen R10 um mehr als 0,002 mm näher, tiefe Proben | 177 | 189 |
+| Größte Resttiefe in mm | 0,16157 | 0,16157 |
+
+Gegen R14 liegen 22 Proben mehr als 0,002 mm näher, darunter 12 tiefe. Keine liegt um mehr als 0,002 mm weiter weg. Größte Verschlechterung 0,00167 mm. Überfüllung zählt bei allen absoluten Abständen mit. Bei den 14 festgelegten Einzelstellen und den Medianen der 30 Bereiche kein weiterer Gewinn über dieser Schwelle. Gegen R10 bleiben drei bessere Einzelstellen und sieben bessere Bereichsmediane sowie drei schlechtere Messstrahlen im Gesamtraster. Proben zählen keine Löcher.
+
+Die 97 Kerndreiecke und 228 überwachten Umgebungsdreiecke am Durchgang blieben unangetastet. 39.444 Wandpaare beiderseits des Kanals sind identisch zum Original. Die je 65 Tiefenstrahlen an den Stellen 7 und 11 sowie 34.118 zuvor freie Sichtstrahlen zeigen keine Blockade. Die 0,486 mm lange räumliche Prüflinie behält bei 487 Proben eine konservative untere Abstandsgrenze von 0,00187 mm. Die beiden Austrittsstrahlen haben weiter mindestens rund 0,00965 und 0,00479 mm Abstand zum Netz. Das sind lokale Messungen ohne Aussage zur Druckbarkeit der Öffnung.

@@ -411,7 +411,11 @@ function scan(g,options,progress=()=>{}){
  result.faces=Uint32Array.from(faces).sort();
  if(result.forms){
   const envelope=root.SurfaceEnvelope214||(typeof require==='function'&&require('./surface-envelope-v214.js'));
-  result.envelope=envelope.prepare(g,result.faces,options,progress);
+  result.envelope=envelope.prepare(g,result.faces,options,(p,s)=>progress(.94*p,s));
+  const closure=root.SurfaceClosure214||(typeof require==='function'&&require('./surface-closure-v214.js'));
+  result.closure=closure.prepare(g,options,(p,s)=>progress(.94+.06*p,s));
+  for(const f of result.closure.faces)faces.add(f);
+  result.stats.limited||=result.closure.stats.limited;
   for(const f of result.envelope.faces)faces.add(f);
   result.faces=Uint32Array.from(faces).sort();
   result.stats.limited||=result.envelope.limited;
@@ -764,7 +768,11 @@ function repair(g,scan,options,progress=()=>{}){
  const shaped=forms.apply(g,{...scan.forms,retry},params,pos,locked,filled,stationary,(p,s)=>progress(.95+.025*p,s));
  if(!scan.envelope)return shaped;
  const envelope=root.SurfaceEnvelope214||(typeof require==='function'&&require('./surface-envelope-v214.js'));
- return envelope.apply(g,scan.envelope,params,pos,locked,shaped,stationary,(p,s)=>progress(.975+.025*p,s));
+ const columns=[];
+ const outlined=envelope.apply(g,scan.envelope,params,pos,locked,shaped,stationary,(p,s)=>progress(.975+.0125*p,s),columns);
+ if(!scan.closure)return outlined;
+ const closure=root.SurfaceClosure214||(typeof require==='function'&&require('./surface-closure-v214.js'));
+ return closure.apply(g,scan.closure,params,pos,locked,outlined,stationary,columns,(p,s)=>progress(.9875+.0125*p,s));
 }
 // Extra manual tools share the full-model movement, color and wall checks.
  // Preserve a previously validated cap; its source and target enclose the

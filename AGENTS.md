@@ -167,3 +167,7 @@ Die zusätzliche Formerkennung gehört ausschließlich zum Gesamtmodell im Tiefe
 ## R14 · Gemeinsame Mulden und Nachfüllung
 
 Im Tiefenmodus zusätzliche Prüfungen aus `tests/surface-envelope-v214.test.cjs` ausführen. Unmarkiert das ganze Modell über die Bedienoberfläche prüfen. Direkten Vergleich gegen R13 und Langzeitvergleich gegen R10 getrennt ausweisen. Die Abweichung zur lokalen Sollfläche als Betrag auswerten. Vorherigen Ersatz nur als vollständige zusammenhängende Komponente ablösen und feste Messstrahlen ausschließlich zur Auswertung verwenden. [Trike-Prüfung](Docs/TrikeValidation.md)
+
+## R15 · Schutz bei engen Öffnungen
+
+Beim Ändern der Kratersuche den paarweisen Test derselben Mündung mit Sackboden und mit Durchgang ausführen. Am Vollmodell die Änderungsbereiche aller Stufen einschließlich zusätzlich freigegebener Vorgängertreffer prüfen. Deckungsgleiche Schnitte durch neue Füllungen sowie den Abstand beider Ausgänge des benachbarten Luftwegs nachweisen. Private Ansichtsdaten bleiben außerhalb der Anwendung und der Versionsverwaltung. [Messverfahren](Docs/TrikeValidation.md)
