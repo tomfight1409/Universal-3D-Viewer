@@ -159,3 +159,7 @@ Eine unterbrochene Ringfolge darf nur an einem tatsächlich übernommenen Abschn
 ## R12c · Tiefe Mulden
 
 Bei Änderungen an `surface-basin-v214.js` zusätzlich die kleine und die große ebene Sackmulde sowie den durchgehenden Kanal, die fehlende Rückseite und das eingeschlossene Fremdteil in `tests/surface-basin-v214.test.cjs` prüfen. Für den Trike-Vergleich alle bisherigen Verschiebungen und Ersatzflächen auf Erhalt prüfen. Randversuche getrennt von Übernahmen zählen. [Abnahme](Docs/R12-ContourValidation.md)
+
+## R13 · Automatische Flächen und Kanten
+
+Die zusätzliche Formerkennung gehört ausschließlich zum Gesamtmodell im Tiefenmodus. Bei Änderungen die geschlossenen Prüfkörper in `tests/surface-reconstruct-v214.test.cjs` und die mobile Gesamtmodellprüfung in `tests/surface-browser-v214.cjs` ausführen. Ebene Kuppen, wiederholte Reliefs, schmale Rückwandspitzen zwischen Messstrahlen und Nachbargruppen als Gegenproben erhalten. Bei neuem Abtrag das gesamte Schutzvolumen prüfen. Nur die geprüfte Differenz gegenüber R12c als neuen Nutzen ausweisen. [Prüfprotokoll](Docs/RepairValidation.md)

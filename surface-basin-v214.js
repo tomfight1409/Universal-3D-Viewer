@@ -101,14 +101,14 @@ function profile(g,site,limit=28){
 
 // A machined blind pocket can have an irregular triangulation and a
 // partially sloped candidate rim. Protect the floor independently of it.
-function planarFloor(g,d){
+function planarFloor(g,d,sign=1){
  // A coarse triangulation may split the floor into pieces joined
  // only at a vertex. Count their coplanar area across the whole disk.
  for(const f of d.set){
   const n=normal(g,f);
   if(dot(n,d.N)<.72)continue;
   const anchor=point(g,g.idx[3*f]);
-  if(dot(n,add(anchor,d.o,-1))>-.18*d.r)continue;
+  if(sign*dot(n,add(anchor,d.o,-1))>-.18*d.r)continue;
   let area=g.areas[f];
   for(const k of d.set){
    if(k===f||dot(n,normal(g,k))<.9998)continue;
@@ -119,7 +119,7 @@ function planarFloor(g,d){
  }
  return false;
 }
-function mouth(g,d,reason){
+function mouth(g,d,reason,reference){
  const {set,ring,r,o,N}=d,rim=new Set(ring);
  const outside=new Set(),normalSamples=[];
  let kinks=0,rough=0,edges=0,total=0;
@@ -134,7 +134,12 @@ function mouth(g,d,reason){
    if(c<.342)kinks++;
   }
  }
- if(quant([...set].map(f=>dot(normal(g,f),N)),.2)>.42||rough<.15*edges||kinks<.035*edges||total<1.23*Math.PI*r*r||d.err<.035||planarFloor(g,d))return reason('regular');
+ const alignment=quant([...set].map(f=>dot(normal(g,f),N)),.2);
+ if(d.err<.035||planarFloor(g,d))return reason('regular');
+ if(reference){
+  // A noisy but less folded floor needs an independently supported model.
+  if(alignment>.80||rough<.09*edges||kinks<1||total<1.10*Math.PI*r*r)return reason('regular');
+ }else if(alignment>.42||rough<.15*edges||kinks<.035*edges||total<1.23*Math.PI*r*r)return reason('regular');
  const radius=2.1*r,u=unit(cross(N,add(point(g,ring[0]),o,-1))),v=cross(N,u);
  const p2=id=>{
   const q=add(point(g,id),o,-1);
@@ -160,7 +165,7 @@ function mouth(g,d,reason){
  // Infer the central rise from neighboring slopes, retaining a margin
  // for the disagreement between the measured lip and the outer profile.
  const ref={at:(x,y)=>Math.max(-.07,Math.min(.04,rise)-.04)*(1-(x*x+y*y)*4.41),error:.04};
- return {disk:{...d,uv,rim,folded:true},chart,ref,outside};
+ return {disk:{...d,uv,rim,folded:true},chart,ref,outside,reference};
 }
 
 // Cast through three rings in one BVH query. Each accepted support must be
@@ -213,7 +218,8 @@ function shoulders(g,d,m,b,prior,support){
  }
  // The wider fit must place the healthy surface beyond the rim center.
  // Never raise the cap to that extrapolated height.
- return fits[0]>.025&&fits[1]>.04&&Math.abs(fits[0]-fits[1])<.16;
+ if(!(fits[0]>.025&&fits[1]>.04&&Math.abs(fits[0]-fits[1])<.16))return false;
+ return !m.reference||m.reference(m,fixed);
 }
 function bounds(points){
  const q=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
@@ -285,7 +291,7 @@ function rebuild(g,d,state){
  // A previously moved vertex appears in every incident face of prior,
  // so the test also fixes all vertices shared with an earlier repair.
  if([...set].some(f=>stationary.has(f)||prior.has(f)))return reason('reservedFan');
- const m=mouth(g,d,reason);if(!m)return;
+ const m=mouth(g,d,reason,state.reference);if(!m)return;
  const {disk,chart,ref,outside}=m;
  const around=new Set();
  for(const v of vertices){
@@ -331,7 +337,7 @@ function rebuild(g,d,state){
  for(const f of samples)support.add(f);
  return {fit,support,box,around};
 }
-function apply(g,scan,opt,pos,locked,base,stationary,progress=()=>{}){
+function apply(g,scan,opt,pos,locked,base,stationary,progress=()=>{},retry){
  const report=base.stats.depth,allowed=new Uint8Array(g.vertices),prior=new Set(base.faces);
  report.basins=report.basinSource=report.basinNew=report.basinTried=0;
  if(!(opt.deepStrength>0))return base;
@@ -346,7 +352,8 @@ function apply(g,scan,opt,pos,locked,base,stationary,progress=()=>{}){
  }
  const sites=candidates(g,allowed),seen=new Set(),extra=[],boxes=[];
  const b={rays:{left:30000000},samples:65000000,pairs:4000000,limited:false};
- const reason=key=>{report.reasons[key]=(report.reasons[key]||0)+1;};
+ let lastReason;
+ const reason=key=>{lastReason=key;report.reasons[key]=(report.reasons[key]||0)+1;};
  const state={prior,stationary,pos,opt,locked,b,previous:previousGeometry(g,base),boxes,reason,edgeCache:new Map()};
  const limit=Math.min(sites.length,MAX_SITES);
  let children=base.fit.patch?.parents.length||0;
@@ -363,6 +370,10 @@ function apply(g,scan,opt,pos,locked,base,stationary,progress=()=>{}){
    if(seen.has(key))continue;
    seen.add(key);report.basinTried++;
    const item=rebuild(g,d,state);
+   if(retry&&!item&&lastReason==='regular'){
+    if(retry.length<640)retry.push(d);
+    else b.limited=true;
+   }
    if(!item)continue;
    const {fit,support,box,around}=item;
    if(children+fit.patch.parents.length>MAX_CHILDREN){b.limited=true;break;}
@@ -378,6 +389,9 @@ function apply(g,scan,opt,pos,locked,base,stationary,progress=()=>{}){
  report.basinMs=performance.now()-start;
  report.limited||=b.limited||b.rays.left<0||b.pairs<0||b.samples<0;
  base.stats.limited||=report.limited;
+ return combine(base,extra,boxes,report);
+}
+function combine(base,extra,boxes,report){
  if(!extra.length)return base;
  const old=base.fit,patch=old.patch;
  const join=(Type,key,first=patch?.[key])=>{
@@ -393,6 +407,6 @@ function apply(g,scan,opt,pos,locked,base,stationary,progress=()=>{}){
  return {...base,faces:join(Uint32Array,'replace',base.faces).sort(),fit:{...old,pocketBounds,reason:'',reasonCode:undefined,
   patch:{replace:join(Uint32Array,'replace').sort(),parents:join(Uint32Array,'parents'),positions:join(Float32Array,'positions')}}};
 }
-const api={apply};root.SurfaceBasin214=api;
+const api={apply,rebuild,combine,previousGeometry,planarFloor,bounds,overlaps};root.SurfaceBasin214=api;
 if(typeof module==='object')module.exports=api;
 })(globalThis);

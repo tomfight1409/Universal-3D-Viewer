@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r12c');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r13');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -190,6 +190,7 @@ el('Method').onchange=()=>{
   el('DeepSettings').hidden=!deep;el('Levels').hidden=deep;
   el('ContourDetails').hidden=true;optionsChanged();refresh();
 };
+el('RepairExcess').onchange=optionsChanged;
 el('DeepStrength').oninput=()=>{
   el('DeepValue').textContent=number('DeepStrength')+' %';optionsChanged();
 };
@@ -468,12 +469,19 @@ async function buildPlan(token,options){
     for(const k of ['attempts','detected','rejected','basinTried'])scanReport[k]=(scanReport[k]||0)+(d[k]||0);
     for(const [k,v] of Object.entries(d.reasons))scanReport.contourReasons[k]=(scanReport.contourReasons[k]||0)+v;
     for(const k of ['sectionMs','fitMs','collisionMs','remeshMs','basinMs'])addTime(k,d[k]);
+    if(d.forms){
+      addTime('formMs',d.forms.formMs+d.forms.formSearchMs);
+      scanReport.formChecked=(scanReport.formChecked||0)+d.forms.examined;
+    }
     for(const k of ['searchMs','standardMs'])addTime(k,stats[k]);
   }
   function record(fit){
     const d=fit.stats.depth;
     if(d){
       for(const k of ['accepted','flipped','second','moved','arcs','arcPoints','basins','basinSource','basinNew'])scanReport['deep'+k]=(scanReport['deep'+k]||0)+(d[k]||0);
+      if(d.forms)for(const k of ['accepted','plane','curved','edge','excess','source','children','cuts','flips']){
+        scanReport['form'+k]=(scanReport['form'+k]||0)+d.forms[k];
+      }
       scanReport.maxShift=Math.max(scanReport.maxShift||0,d.maxShift);
     }
     scanReport.maxMove=Math.max(scanReport.maxMove||0,fit.stats.maxDisplacement||0);
@@ -597,17 +605,18 @@ function simpleOptions(){
   const deep=el('Method').value==='deep';
   const levels=deep?{fill:1,reconstruct:1,smooth:0,remove:0}:toolStrengths();
   if(!Object.values(levels).some(v=>v>0))throw Error('Alle Reparaturstärken sind aus. Zum Reparieren mindestens einen Regler erhöhen.');
-  return {deep,deepStrength:number('DeepStrength')/100,toolStrengths:levels,tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
+  return {deep,repairExcess:deep&&el('RepairExcess').checked,deepStrength:number('DeepStrength')/100,toolStrengths:levels,tool:'fill',restoreRounding:true,strength:.85,maxMove:1,edgeProtection:true,formProtection:true,
     colorProtection:true,wallProtection:true,fillSensitivity:number('EasySensitivity')/100};
 }
 const reasonLabels={
   axis:'Rohrachse unklar',shape:'Kein sicherer Außenquerschnitt',short:'Zu wenige verbundene Schnitte',
   open:'Offener oder uneindeutiger Rand',branch:'Verzweigung oder möglicher Durchgang',
   transition:'Wechsel der Form',fold:'Mehrdeutige Innenkontur',ambiguous:'Schnitt trifft einen Eckpunkt',
-  regular:'Regelmäßige Form geschützt',fit:'Referenzflächen weichen ab',span:'Lokale Suchgrenze',
+  regular:'Regelmäßige Form oder zu geringe Faltung',fit:'Referenzflächen weichen ab',span:'Lokale Suchgrenze',
   protected:'Rand, Farbnaht oder frühere Reparatur geschützt',boundary:'Zu wenig markierte Fläche',
   wall:'Rückwand oder Abstand unsicher',contact:'Netzprüfung fehlgeschlagen',conflict:'Überlappende Reparatur',
   deficit:'Keine bestätigte Vertiefung',limit:'Verschiebungsgrenze',sites:'Lokale Ansätze',charts:'Flächenprüfungen',
+  designed:'Gleichmäßiger Boden oder regelmäßiges Detail',ridge:'Kantenverlauf mehrdeutig',
   rise:'Rundung am Rand unklar',samples:'Zu wenig Randflächen',projection:'Rand überlappt in der Projektion',
   candidates:'Vorschläge',reservedFan:'Belegte Nachbarschaft',reference:'Unklare Referenz',
   regularOrChannel:'Regelmäßige Mulde oder Kanal',crossSections:'Querschnitte unvollständig',
@@ -631,10 +640,15 @@ function depthReport(r,saved){
       r.limited?'Prüfgrenze erreicht':'Innerhalb der Prüfgrenzen');
     if(r.basinTried)lines.push('Tiefe Mulden · '+n('deepbasins')+(saved?' repariert bei ':' vorgesehen bei ')+n('basinTried')+' geprüften Randvarianten',
       n('deepbasinSource')+' alte und '+n('deepbasinNew')+' neue Dreiecke · '+(saved?'Ersatz gesichert':'Ersatz geplant'));
+    if(r.formChecked!==undefined){
+      lines.push('Formerkennung · '+n('formChecked')+' Ansatzpunkte geprüft',
+        (saved?'Neu aufgebaut':'Vorgesehen')+' · '+n('formplane')+' ebene, '+n('formcurved')+' gekrümmte Bereiche, '+n('formedge')+' Kanten',
+        'Davon '+n('formexcess')+' mit Abtrag · '+n('formsource')+' alte und '+n('formchildren')+' neue Dreiecke');
+    }
     if(r.blocked)lines.push(n('blocked')+' Objekte wegen Nachbarabstand ausgelassen');
   }
   for(const [k,v] of Object.entries(r.contourReasons))if(v)lines.push(count(v)+' × '+(reasonLabels[k]||'Weitere Prüfung'));
-  if(r.attempts!==undefined)for(const [k,label] of Object.entries({prepareMs:'Vorbereitung',searchMs:'Schadenssuche',standardMs:'Standardprüfung und Reparatur',sectionMs:'Querschnitte',fitMs:'Kontur und Zuordnung',remeshMs:'Neuvernetzung',collisionMs:'Netz- und Kontaktprüfung',basinMs:'Tiefe Mulden',saveMs:'Projektsicherung',renderMs:'Grafikübernahme'})){
+  if(r.attempts!==undefined)for(const [k,label] of Object.entries({prepareMs:'Vorbereitung',searchMs:'Schadenssuche',standardMs:'Standardprüfung und Reparatur',sectionMs:'Querschnitte',fitMs:'Kontur und Zuordnung',remeshMs:'Neuvernetzung',collisionMs:'Netz- und Kontaktprüfung',basinMs:'Tiefe Mulden',formMs:'Weitere Formen',saveMs:'Projektsicherung',renderMs:'Grafikübernahme'})){
     if(Number.isFinite(r.times[k]))lines.push(label+' · '+(r.times[k]/1000).toLocaleString('de-DE',{maximumFractionDigits:3})+' s');
   }
   el('ContourReport').textContent=lines.join('\n');el('ContourDetails').hidden=!lines.length;
@@ -657,6 +671,7 @@ el('EasyAll').onclick=()=>run(async token=>{
   if(scan.deepaccepted)changes.push(count(scan.deepaccepted)+(scan.deepaccepted===1?' Rohrabschnitt':' Rohrabschnitte')+' bearbeitet, '+count(scan.deepflipped)+' Dreiecke neu vernetzt');
   else if(scan.attempts!==undefined)changes.push('keine zusätzliche Rohrkorrektur');
   if(scan.deepbasins)changes.push(count(scan.deepbasins)+(scan.deepbasins===1?' tiefe Mulde':' tiefe Mulden')+' neu aufgebaut');
+  if(scan.formaccepted)changes.push(count(scan.formaccepted)+(scan.formaccepted===1?' weitere Stelle':' weitere Stellen')+' rekonstruiert'+(scan.formexcess?' (davon '+count(scan.formexcess)+' mit Abtrag)':''));
   if(scan.smoothed)changes.push(count(scan.smoothed)+(scan.smoothed===1?' Punkt geglättet':' Punkte geglättet'));
   if(scan.removed)changes.push(count(scan.removed)+(scan.removed===1?' Punkt abgetragen':' Punkte abgetragen'));
   if(scan.pockets)changes.push(count(scan.pockets)+(scan.pockets===1?' Kratertasche rekonstruiert':' Kratertaschen rekonstruiert'));

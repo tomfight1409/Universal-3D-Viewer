@@ -214,6 +214,38 @@ module.exports=async function testModelScan({ev,wait,send,port}){
       assert.equal(await countBackups(),before);
     }else assert.match(await status(),/abgetragen.*gesichert/);
   }
+  // A full closed slab has a rough bump. A tiny separate part just below
+  // the repaired plane must block the cut, even between sample rays.
+  const {g}=require('./surface-slab-v214.cjs')('plane',1,-1);
+  const slab=Array.from(g.idx).flatMap(v=>Array.from(g.xyz.subarray(3*v,3*v+3)));
+  for(const neighbor of [true,false]){
+    await ev(`(async()=>{
+      const parts=[Float32Array.from(${JSON.stringify(slab)})];
+      if(${neighbor})parts.push(Float32Array.of(.09,.04,-.08,.12,.04,-.08,.09,.07,-.08));
+      const rows=parts.map((p,part)=>({p,c:new Uint8Array(p.length).fill(192),original:new Uint8Array(p.length).fill(127),part,label:'Teil '+part}));
+      const name='Kuppe.u3dv',meta={version:1,name,units:'millimeter',triangles:parts.reduce((n,p)=>n+p.length/9,0),count:rows.length};
+      await PaintEditor.openProjectFile(new File([ProjectBackup2135.pack(meta,rows)],name));
+      $('repairOpen').click();
+      $('surfaceMethod').value='deep';$('surfaceMethod').dispatchEvent(new Event('change'));
+    })()`);
+    const before=await countBackups();
+    assert(await ev("$('surfaceRepairExcess').checked && !$('surfaceDeepSettings').hidden && $('surfaceControls').scrollWidth<=$('surfaceControls').clientWidth+2"));
+    if(!neighbor){
+      await ev("$('surfaceRepairExcess').click()");
+      await tap();await wait("$('surfaceStatus').textContent.includes('Keine sichere Änderung gefunden')");await ready();
+      assert.equal(await countBackups(),before);
+      await ev("$('surfaceRepairExcess').click()");
+    }
+    await tap();await ready();
+    if(neighbor){
+      assert.match(await status(),/1 Objekt wegen möglicher Berührung ausgelassen/);
+      assert.equal(await countBackups(),before);
+    }else{
+      assert.match(await status(),/1 weitere Stelle rekonstruiert.*1 mit Abtrag.*gesichert/);
+      assert.match(await ev("$('surfaceContourReport').textContent"),/Neu aufgebaut · 1 ebene/);
+      assert.equal(await countBackups(),before+2);
+    }
+  }
   await send('Emulation.clearDeviceMetricsOverride');
-  return {applied,rebuilt,foldNeighborVeto:true,unchangedFlat:true,cancelled:true,readbackRestart:[0,0,1],overlapRejected:true,unaffectedGroups:partial,gpuFailureRollback:true,snapshots};
+  return {applied,rebuilt,automaticBumpAndWallVeto:true,foldNeighborVeto:true,unchangedFlat:true,cancelled:true,readbackRestart:[0,0,1],overlapRejected:true,unaffectedGroups:partial,gpuFailureRollback:true,snapshots};
 };

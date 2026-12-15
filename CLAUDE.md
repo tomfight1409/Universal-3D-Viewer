@@ -25,3 +25,7 @@ Bei Teilbögen besonders auf scheinbare Vertiefungen durch Achsenversatz, die gl
 ## R12c · Prüfauftrag für Änderungen an tiefen Mulden
 
 Bei der unabhängigen Prüfung den Übergang zwischen der bisherigen Reparatur und der neuen Ersatzfläche betrachten. Besonders wichtig sind die tatsächlichen Float32-Positionen, der freie Raum über dem Ersatz, festgehaltene Rückwände, getrennte ebene Bodenstücke und die Zuordnung beider Farbströme. Einzelheiten in [ClaudeReview.md](Docs/ClaudeReview.md).
+
+## R13 · Lesende Gegenprüfung
+
+Bei Vorschlägen zur Flächenrekonstruktion zuerst die geometrischen Gegenbeispiele und die getrennten Grenzen der Rohr-, Flächen- und Kantenerkennung prüfen. Für eine Beule ist die Referenznormale nach außen gerichtet. Den Abstand ins Material und das Vorzeichen des Höhenfehlers getrennt beurteilen. [Review und Entscheidungen](Docs/ClaudeReview.md)

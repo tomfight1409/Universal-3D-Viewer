@@ -157,3 +157,18 @@ Die Befehle aus dem Abschnitt R12 gelten weiterhin. Die privaten Daten zur Messu
 - Safari 26.3 im Simulator eines iPhone 17 Pro, ein Gesamtlauf mit Originaldatei. Ohne Markierung meldet Safari ebenfalls 16 zusätzliche Mulden. Rund 105,5 s bis zur Übernahme. Prüfsummen der Positionspuffer nach Rückkehr identisch. Keine Übertragung der Chrome-Messungen auf reale Mobilgeräte. Ein physisches iPhone und ein Probedruck stehen aus.
 
 [Geometrie und Laufzeiten](R12-ContourValidation.md) · [Kanalprüfung](TrikeValidation.md) · [Unabhängige Prüfung](ClaudeReview.md)
+
+## R13 · 15.12.2026 · Automatische Flächen und Kanten
+
+Die 16 zusätzlichen Fälle in `tests/surface-reconstruct-v214.test.cjs` nutzen das reproduzierbare Raster aus `tests/surface-slab-v214.cjs`. Es hat 25 × 25 Punkte je Seite und 0,25 mm Rasterabstand. Der Algorithmus erhält keine Referenzfunktion. Die Nachprüfung vergleicht die Eckpunkthöhen mit der bekannten Funktion, die gerichteten Randkanten und die geschlossene Gesamtvernetzung. Die Eingabe bleibt unverändert.
+
+| Synthetisches Beispiel bei 300 % Empfindlichkeit und 100 % Stärke | Größter Höhenfehler vorher | Danach | Dreiecke im Eingriff |
+|---|---:|---:|---:|
+| Ebene mit Krater | 0,458 mm | unter 0,001 mm | 30 → 30 |
+| Sattel mit Krater | 0,458 mm | 0,0026 mm | 30 → 30 |
+| Gerade konvexe Kante mit versetztem Netz | 0,458 mm | unter 0,001 mm | 30 → 42 |
+| Kuppel mit Beule | 0,458 mm | 0,0032 mm | 30 → 30 |
+
+Die versetzte Kante benötigt sechs gemeinsam genutzte Teilungspunkte. Weitere Prüfungen betreffen beide Vorzeichen auf glatten Grundformen, eine gedrehte Fläche, halbe Stärke, deaktivierten Abtrag, beide Farbströme und eine Punktsperre. Offene Fläche, ebene Sackmulde, Nut, glatte Erhebung, ebene Kuppe, Wiederholung, dünne Rückwand und versetzte Rückwandspitze blieben in diesen Beispielen erhalten. Die Werte sind Eckpunktfehler dieser Testgeometrien. Sie begründen keine allgemeine Genauigkeit.
+
+172 JavaScript-Tests mit `node --test tests/*.test.cjs` und acht Python-Tests mit `python3 -B -m unittest discover -s tools -p 'test_r12*.py'` bestanden. `node tests/surface-browser-v214.cjs` bestand in Chrome 159 einschließlich Import, Schnitt, Gruppen, GPU-Auswahl, Speicherfehlern, Offline-Wechsel und mobiler Breite 390 px. Die neue mobile Probe öffnet eine geschlossene Platte als Projekt. Sie prüft den ausgeschalteten Abtrag, die Sperre bei einem separaten Nachbardreieck unter der Fläche und die erfolgreiche Übernahme mit zwei Sicherungen bei freier Umgebung.

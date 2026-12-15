@@ -25,3 +25,7 @@ Zusätzliche Messstellen auf einem Teilbogen getrennt von geschlossenen Rohrabsc
 ## R12c · Begriffe im Reparaturbericht
 
 Ein untersuchter Rand ist ein Versuch. Erst eine bestätigte und gespeicherte Ersatzfläche zählt als reparierte Mulde. Messpunkte, Mulden und Netzdreiecke getrennt ausweisen. Die Abweichung zur geschätzten Rundung schließt auch einen Materialüberschuss ein.
+
+## R13 · Formbeleg vor Materialänderung
+
+Die automatische Tiefenreparatur darf lokale Sollflächen nur aus geometrischen Nachbarn ableiten. Kameradaten, Referenzstrahlen, Modellnamen und Farben sind keine Suchmerkmale. Einen Höhenfehler gegen die bekannte synthetische Sollfläche getrennt vom geschätzten Abstand im Referenzmodell angeben. Zusätzliche Bereiche im Gesamtmodell belegen für sich keinen Fortschritt am Bügel.

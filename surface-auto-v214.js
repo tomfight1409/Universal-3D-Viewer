@@ -400,6 +400,13 @@ function scan(g,options,progress=()=>{}){
   for(const f of result.depth.faces)faces.add(f);
   result.stats.limited||=result.depth.stats.limited;
   result.stats.depth=result.depth.stats;
+  if(strengths.reconstruct){
+   const forms=root.SurfaceReconstruct214||(typeof require==='function'&&require('./surface-reconstruct-v214.js'));
+   result.forms=forms.prepare(g,options,progress);
+   result.stats.depth.formSearchMs=result.forms.stats.formSearchMs;
+   result.stats.limited||=result.forms.stats.limited;
+   for(const f of result.forms.faces)faces.add(f);
+  }
  }
  result.faces=Uint32Array.from(faces).sort();
  result.stats.limited||=limitedCollars>0;
@@ -742,8 +749,12 @@ function repair(g,scan,options,progress=()=>{}){
   stationary?(p,s)=>progress(.8*p,s):progress,stationary);
  if(!stationary)return refined;
  const basin=root.SurfaceBasin214||(typeof require==='function'&&require('./surface-basin-v214.js'));
- return basin.apply(g,scan,{...options,fillSensitivity:opt.sensitivity,deepStrength:options.deepStrength*strengths.reconstruct},
-  pos,locked,refined,stationary,(p,s)=>progress(.8+.2*p,s));
+ const params={...options,fillSensitivity:opt.sensitivity,deepStrength:options.deepStrength*strengths.reconstruct};
+ const retry=scan.forms?[]:undefined;
+ const filled=basin.apply(g,scan,params,pos,locked,refined,stationary,(p,s)=>progress(.8+.15*p,s),retry);
+ if(!scan.forms)return filled;
+ const forms=root.SurfaceReconstruct214||(typeof require==='function'&&require('./surface-reconstruct-v214.js'));
+ return forms.apply(g,{...scan.forms,retry},params,pos,locked,filled,stationary,(p,s)=>progress(.95+.05*p,s));
 }
 // Extra manual tools share the full-model movement, color and wall checks.
  // Preserve a previously validated cap; its source and target enclose the

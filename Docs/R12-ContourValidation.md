@@ -229,3 +229,20 @@ Chrome 159 mit WebGL 2 und SwiftShader. R11 bis R12b sind die archivierten Messr
 | Grafikübernahme | 0,211 s | 0,206 s |
 
 R12c bleibt ein Entwicklungsstand. Die größte Restvertiefung, die Wiederherstellung der vollständigen Rundung und die Abnahme auf einem physischen iPhone bleiben offen.
+
+## R13 · 15.12.2026 · Erweiterung über Rohrformen hinaus
+
+Im Chrome-Gesamtmodelltest wurde jeweils das vierfarbige Original mit leerer Markierung, 300 % Empfindlichkeit, 100 % Tiefenstärke und aktivierter Beulenprüfung geladen. Alle drei Läufe lieferten identische Geometrie und Sicherungen. Abbruch und Rückkehr zum Vorher-Stand gelangen jeweils. Die automatischen Prüfgrenzen wurden angezeigt.
+
+| Stand | Lauf 1 | Lauf 2 | Lauf 3 | Median | Höchste beobachtete Summe der Chrome-RSS |
+|---|---:|---:|---:|---:|---:|
+| R12c | 91,980 s | 93,532 s | 91,080 s | 91,980 s | 2.071 MiB |
+| R13 | 97,182 s | 95,187 s | 95,049 s | 95,187 s | 2.091 MiB |
+
+Der Median steigt um 3,207 s. Die zusätzliche Formprüfung berichtet im Median 1,030 s. Die Laufzeitdifferenz enthält auch Schwankungen der übrigen Phasen. Die RSS-Stichproben summieren Chrome-Prozesse und können gemeinsam genutzten Speicher mehrfach erfassen. Der anschließende zusätzliche Schutzraum hinter einem Abtrag für andere Objektgruppen ist in der Zeitreihe noch nicht enthalten. Am einteiligen Trike gab es keinen solchen Abtrag.
+
+Alle früheren 8.033 Punktbewegungen und sämtliche R12c-Ersatzdreiecke bleiben erhalten. Die zwei zusätzlichen Eingriffe ersetzen zusammen 29 durch 83 Dreiecke mit 17 unveränderten gerichteten Randkanten. Das Volumen steigt gegenüber R12c um rund 0,00003765 mm³. Der Median der Dreiecksqualität in diesen beiden Bereichen steigt von 0,783 auf 0,900. Insgesamt 2.268.752 Ergebnisdreiecke, 31.539 betroffene Quelldreiecke und rund 0,05923 mm³ Volumenzuwachs zum Original. Die Geometrie außerhalb ist bitgleich. Keine neuen Nullflächen, keine Treffer in der lokalen Überschneidungsprüfung, unveränderte orientierte Randgraphen und Eulerzahlen je betroffener Komponente, kein neuer Anschluss über 60°. Der vollständige 3MF-Rückimport stimmt in den 70 geprüften GPU-Blöcken für Positionen und Farben überein. Beide Farbströme wurden getrennt im Projekt geprüft.
+
+Die [Messungen am Bügel](TrikeValidation.md) ergeben gegenüber R12c keine zusätzliche Verbesserung. Ein weitergehender Versuch mit rückgefalteten Flächen verschlechterte einzelne absolute Abstände auch bei begrenzter Höhe und wurde verworfen.
+
+Die separate Chrome-Endkontrolle mit dem erweiterten Abstandsvolumen ergab wieder exakt dieselben sechs Änderungsdaten und eine bytegleiche 3MF-Datei wie Lauf 1. Dieser Lauf war parallel zur Simulatorprüfung und ist getrennt von der Zeitreihe. In Safari 26.3 auf dem simulierten iPhone 17 Pro dauerte der Lauf am Original 114,7 s bis zur Übernahme. Nach Rückgängig stimmten die GPU-Prüfsummen der Positionen mit dem Ausgangszustand überein. Kein Test auf physischer iPhone-Hardware und keine Freigabe für die Hauptseite.

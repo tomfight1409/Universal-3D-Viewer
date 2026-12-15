@@ -124,3 +124,11 @@ Die Angabe „davon auf … Teilbögen“ im Bericht zählt zusätzliche Punktbe
 Unter **Reparatur** die **Intelligente Tiefenreparatur** wählen und **Gesamtes Modell reparieren** drücken. Die Messreihe verwendet 300 % Empfindlichkeit und 100 % Tiefenstärke. Die zusätzliche Suche beginnt automatisch nach der Rohrprüfung. Im Bericht stehen untersuchte Randvarianten, übernommene Mulden und die Zahl der ersetzten und neuen Dreiecke getrennt. Mit **Rückgängig** lässt sich der gesicherte Ausgangsstand laden.
 
 Ein sichtbarer dunkler Fleck kann auch zu einem seitlichen Durchgang gehören. Unklare Stellen bleiben bestehen. Die automatische Suche hat feste Arbeitsgrenzen. Der markierte Modus und die Standardreparatur bleiben auf dem Funktionsstand von R12b.
+
+## R13 · Flächen und Kanten ohne Markierung
+
+Im einfachen Menü **Reparatur → Intelligente Tiefenreparatur → Gesamtes Modell reparieren** wählen. Die Empfindlichkeit beeinflusst, welche Unregelmäßigkeiten geprüft werden. Die Reparaturstärke steuert die Annäherung an die geschätzte Form. Der Haken **Beulen am gesamten Modell abtragen** ist im Tiefenmodus anfangs gesetzt. Wer nur auffüllen möchte, nimmt den Haken heraus. Die Anwendung zeigt den Prüfbericht und nach erfolgreicher Sicherung **Rückgängig** an.
+
+Die Suche umfasst alle Objektgruppen. Aufwendige Prüfungen sind begrenzt. Die Automatik kann kleine unregelmäßige Krater in ebenen und allmählich gekrümmten Flächen, unregelmäßige Beulen und Ausbrüche an geraden konvexen Kanten bearbeiten. Für die Kante braucht sie zwei ebene Flanken und erhaltene Abschnitte auf beiden Seiten des Schadens. Gewollte Reliefs können wie Schäden aussehen. Bei unklarer Form, offener Rückseite, möglichem Kontakt oder geschützter Farbe bleibt der Vorschlag aus. Eine sichere Unterscheidung jeder beabsichtigten Vertiefung ist aus dem Dreiecksnetz allein unmöglich.
+
+Die manuelle Tiefenreparatur bleibt auf die markierte Rohrfläche beschränkt. Der Standardmodus bleibt voreingestellt. Offene Ränder und konstruktive Durchgänge sind kein Ziel dieser neuen Flächenrekonstruktion.

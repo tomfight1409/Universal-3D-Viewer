@@ -171,3 +171,7 @@ Die teilweise Weiterverfolgung am Schaft erreicht ein zusätzliches Messfeld. Di
 ## R12c · Stand 15.12.2026
 
 Der automatische Tiefenmodus kann zusammenhängende, stark gefaltete Innenflächen mit festem Rand ersetzen. Die nächste offene Aufgabe ist die Trennung von Oberflächenschäden und seitlich verbundenen Hohlräumen am Übergang zu einer breiteren Form. Dafür den freien Raum und die Wand auf beiden Seiten des vermuteten Außenprofils gemeinsam verfolgen. Eine über die Öffnung fortgesetzte Rundung allein genügt nicht. Vor einer Ausweitung dieselben festen Messstellen und Kanalwände, weitere Modelle mit konstruktiven Aussparungen und ein physisches iPhone prüfen. R11 bleibt öffentlich verfügbar.
+
+## R13 · 15.12.2026 · Nächste Abnahme
+
+Die zusätzliche Formerkennung im automatischen Tiefenmodus ist implementiert. Für eine breitere Freigabe weitere unabhängige Modelle mit absichtlichen Profilen und unregelmäßigen reliefartigen Details einbeziehen. Am breiten Bügelansatz bleibt die geometrische Trennung zwischen seitlichem Durchgang und stark überhängender Mulde offen. Zusätzliche Verbesserungen gegen R12c bei gleicher Kamera, beiden Kanalwänden und identischen Messstrahlen nachweisen. Die Abnahme auf einem physischen iPhone bleibt erforderlich.
