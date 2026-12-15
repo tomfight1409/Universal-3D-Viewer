@@ -381,3 +381,9 @@ Zwei optionale Breitenbereiche in 0,01-mm-Schritten bis 1,00 mm. Querschnittsmes
 Im ersten Versuch löste das frühe Entfernen eines Abschnitts zwei zusätzliche Punktbewegungen aus. Im zweiten Versuch gab eine spätere Konturanpassung sechs andere Originalflächen frei. Der geprüfte Stand vererbt die Ausschlüsse bis zur Ausgabe. Beide Teilläufe enthalten genau die vorgesehenen Teilmengen. Der gesonderte R11-Vergleich der zwei Bildpunkte und die Prüfung am Original sind in [TrikeValidation](TrikeValidation.md) festgehalten. Bei allen drei Reglerständen blieben beide Ausgänge und die gemessenen Wände des Durchgangs unverändert.
 
 196 Node- und acht Python-Tests bestanden. Chrome mit WebGL, 3MF-Rückimport, vier Farben, Rückkehr und Sicherung sowie Safari-Simulator mit Touch geprüft. Zwei lesende Claude-Runden. Die private Referenz bleibt auf der SSD. Die öffentliche Seite ist unverändert.
+
+## R18 · 15.12.2026 · Füllhöhe für Restmulden
+
+Getrennter Entwicklungsstand ab R17. Zusätzliche Mündungen aus der bestehenden Kantensuche, unabhängige Prüfung der Rundung und der Teilhöhe. Nullstellung erhält R17. Die Trike-Prüfung mit 0, 75 und 100 % ergab 0, 2 und 11 zusätzliche Mulden am gesamten Modell. Im Bügelbild sank bei voller Höhe eine Resttiefe von rund 0,0514 auf 0,0003 mm. Der Durchgang blieb bei allen drei Läufen frei. 39 von 8.786 Messpunkten liegen noch über 0,05 mm Tiefe. Zwei absolute Abweichungen stiegen um mehr als 0,002 mm. Die Prüfgrenze bleibt sichtbar.
+
+199 Node-Tests und acht Python-Tests bestanden. Mobile Bedienung, markierter Rückvergleich, Export und Rückimport sowie Wiederherstellung geprüft. Zwei lesende Claude-Runden. [Referenz](TrikeValidation.md) · [Prüfungen](RepairValidation.md) · [Review](ClaudeReview.md)

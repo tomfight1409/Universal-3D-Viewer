@@ -86,6 +86,23 @@ function candidate(d){
  return d&&d.outside.size>=5&&d.align>=.73&&d.worst>=.22&&d.err<=.235&&
   d.rough>=3&&d.steep>=1&&d.ratio>=1.08;
 }
+function heightCandidate(g,ids){
+ return candidate(region(g,new Set(ids)));
+}
+// A pair of coplanar triangles on a lip can resemble a designed floor.
+// Only distinguish the lip on strongly folded, deep pockets with a
+// well aligned exterior. Retain the entire lower wall in the floor test.
+function foldedLip(g,d){
+ if(d.depth<.7*d.r||d.worst<.42||d.align<.77||d.ratio<1.6||d.ratio>18)return false;
+ const rim=new Set(d.ring),lower=new Set();
+ let folds=0;
+ for(const f of d.set){
+  if(dot(normal(g,f),d.N)<-.06)folds++;
+  const t=tri(g,f);
+  if(!t.some(v=>rim.has(v))||t.some(v=>dot(sub(point(g,v),d.o),d.N)<-.45*d.depth))lower.add(f);
+ }
+ return folds>=2&&lower.size>=4&&!Basin.planarFloor(g,{...d,set:lower});
+}
 function prepare(g,faces,opt,progress=()=>{}){
  const start=performance.now(),ids=new Set(),extra=new Set(),sites=[];
  let limited=false;
@@ -305,7 +322,8 @@ function build(g,d,state){
   }
  }
  const exact=parts.size===1&&parts.values().next().value.set.size===set.size;
- if(!candidate(d)||d.depth>opt.maxMove||!exact&&Basin.planarFloor(g,d))return reject('detail');
+ if(!candidate(d)||d.depth>opt.maxMove||
+    !exact&&Basin.planarFloor(g,d)&&!(state.height&&foldedLip(g,d)))return reject('detail');
  const chart=frame(g,d);if(!chart)return reject('rim');
  const around=new Set();
  for(const v of vertices){
@@ -324,14 +342,19 @@ function build(g,d,state){
  if(!ref)return reject('fit');
  const budget={rays:b.rays,walk:62000};
  if(!Foot.verifyBackedDisk(g,[...set],fs,N,budget,support)||[...support].some(f=>prior.has(f)))return reject('wall');
- const disk={...d,uv:chart.uv,rim:new Set(ring),folded:true,riseReserve:1-opt.deepStrength};
+ const disk={...d,uv:chart.uv,rim:new Set(ring),folded:true,riseReserve:1-opt.deepStrength*(state.height??1)};
+ if(state.height){
+  disk.lipMargin=Math.min(.07,d.err*r/chart.radius);
+  disk.heightFraction=state.height;
+ }
  if(children.length)disk.prior={verts,children,parents};
  const patch=exact?lift(chart,ref,d,disk.prior,ctx,opt.deepStrength):R.triangulate(chart,ref,disk,ctx,local);
  if(!patch||!(patch.max<=local.maxMove)||patch.children.length>4*set.size)return reject('mesh');
  if(!Number.isFinite(R.patchContinuity(g,patch,true)))return reject('bend');
  const box=Basin.bounds([...patch.verts,...Array.from(vertices,v=>point(g,v))]);
  const column=clearance(g,d,patch,previous,ignore,b);
- if(!column||boxes.some((q,i)=>Basin.overlaps(q,column)||Basin.overlaps(state.columns[i],box)))return reject('clearance');
+ if(!column||state.exclusions?.some(q=>Basin.overlaps(q,box))||
+    boxes.some((q,i)=>Basin.overlaps(q,column)||Basin.overlaps(state.columns[i],box)))return reject('clearance');
  if(boxes.some(q=>Basin.overlaps(q,box))||!Basin.clearVolume(g,d,patch,previous,b,box,ignore))return reject('volume');
  if(!R.valid(g,patch,ctx))return reject('touch');
  let fit;
@@ -362,15 +385,15 @@ function components(g,old){
 }
 // Replacing a prior patch is atomic. Only entire edge-connected components
 // may be retired. A child always references a face of the original mesh.
-function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{},reserved=[],withheld){
+function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{},reserved=[],withheld,supplement){
  const start=performance.now(),report=base.stats.depth,old=base.fit.patch;
- const stats=report.envelope={examined:0,accepted:0,refined:0,source:0,children:0,
+ const stats=report[supplement?'height':'envelope']={examined:0,accepted:0,refined:0,source:0,children:0,filtered:0,
   reasons:{},searchMs:plan.searchMs,limited:plan.limited};
  if(!(opt.deepStrength>0&&opt.deepStrength<=1))return base;
  if(base.faces.length+(old?.parents.length||0)>200000){
   base.stats.limited=report.limited=stats.limited=true;return base;
  }
- const parts=components(g,old),gone=new Set(),sites=plan.sites.slice();
+ const parts=supplement?new Map():components(g,old),gone=new Set(),sites=plan.sites.slice();
  if(!parts)throw Error('Fehlender Flächenbezug vor der Konturprüfung.');
  const formStart=(old?.parents.length||0)-(report.forms?.children||0);
  for(const part of new Set(parts.values())){
@@ -385,11 +408,17 @@ function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{},reserved=[]
  const b={rays:{left:40000000},samples:120000000,pairs:8000000};
  const state={parts,shift:base.faces.length-(old?.replace.length||0),data:old?.positions,parents:old?.parents,
   b,prior,stationary,locked,pos,opt,previous:Basin.previousGeometry(g,base),boxes,columns:[],reject,edgeCache:new Map()};
+ if(supplement){
+  state.height=1;
+  for(const f of supplement.reserved)prior.add(f);
+  state.exclusions=reserved.slice();
+ }
  let children=old?.parents.length||0;
+ const acceptedBoxes=[];
  sites.sort((a,b)=>b.length-a.length);
  for(let i=0;i<sites.length;i++){
-  if(!(i%64))progress(i/sites.length,'Außenkontur und Durchgänge prüfen');
-  if(b.rays.left<=0||b.samples<=0||b.pairs<=0||extra.length>=160){b.limited=true;break;}
+  if(!(i%64))progress(i/sites.length,supplement?'Füllhöhe und Rückwände prüfen':'Außenkontur und Durchgänge prüfen');
+  if(b.rays.left<=0||b.samples<=0||b.pairs<=0||boxes.length>=160){b.limited=true;break;}
   const key=sites[i].slice().sort().join(',');
   if(seen.has(key))continue;
   seen.add(key);stats.examined++;
@@ -397,7 +426,12 @@ function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{},reserved=[]
   if(!d)continue;
   const item=build(g,d,state);
   if(!item)continue;
-  const {fit,box,around,support}=item;
+  // First establish the attainable cap with all the normal depth checks.
+  // Rebuild a partial rise on that same rim, checking the actual triangles
+  // and swept volume again. A lower cap can hit a fold or create a crease.
+  const partial=supplement&&opt.fillHeight<1;
+  const target=partial?build(g,d,{...state,height:opt.fillHeight}):item;
+  const {box,column,around,support,fit}=target||item;
   children+=fit.patch.parents.length;
   for(const part of item.parts)children-=part.ids.length;
   if(children>160000){b.limited=true;break;}
@@ -406,7 +440,12 @@ function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{},reserved=[]
   }
   for(const f of around)prior.add(f);
   for(const f of support)stationary.add(f);
-  boxes.push(box);state.columns.push(item.column);reserved.push(item.column);extra.push(fit.patch);
+  boxes.push(box);state.columns.push(column);reserved.push(column);
+  if(supplement){
+   if(!supplement.matchesRange(g,d.ring,opt.craterRange)){stats.filtered++;continue;}
+   if(!target)continue;
+  }
+  acceptedBoxes.push(box);extra.push(fit.patch);
   // A later lift can replace an earlier disk only in its entirety. Inherit
   // the exclusion without freeing this slot for a different candidate.
   if(withheld?.size&&fit.patch.replace.some(f=>withheld.has(f))){
@@ -428,9 +467,9 @@ function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{},reserved=[]
  stats.ms=performance.now()-start;
  stats.limited||=!!b.limited||b.rays.left<=0||b.samples<=0||b.pairs<=0;
  report.limited||=stats.limited;base.stats.limited||=report.limited;
- return Basin.combine(base,extra,boxes,report);
+ return Basin.combine(base,extra,acceptedBoxes,report);
 }
-const api={prepare,apply,frame,clearance};
+const api={prepare,apply,frame,clearance,heightCandidate};
 root.SurfaceEnvelope214=api;
 if(typeof module==='object')module.exports=api;
 })(globalThis);

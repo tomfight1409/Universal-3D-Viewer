@@ -134,3 +134,64 @@ test('one millimeter is a real upper bound, not a bypass for larger craters or t
  for(const change of [{min:-1},{max:101},{min:5,max:4},{max:1.5},{mmPerUnit:0},{mmPerUnit:NaN}])
   assert.throws(()=>run(g,{craterRange:{...craterRange,...change}}),/Größenbereich/);
 });
+
+test('residual height raises a new blind pocket toward the same rim with immutable face ancestry',()=>{
+ const g=closedFoldedCrater(14),xyz=g.xyz.slice(),idx=g.idx.slice();
+ const baseline=run(g),off=run(g,{fillHeight:0});
+ assert.deepEqual(off.r.faces,baseline.r.faces);
+ assert.equal(off.r.faces.length,0);
+ assert.equal(off.r.stats.depth.height,undefined);
+ const high=run(g,{fillHeight:1}),mid=run(g,{fillHeight:.85});
+ assert.equal(high.r.stats.depth.height.accepted,1);
+ assert.equal(high.report.accepted,0);
+ const a=mid.r.fit.patch,b=high.r.fit.patch;
+ assert.deepEqual(a.replace,b.replace);
+ assert.deepEqual(a.parents,b.parents);
+ assert.ok(b.parents.every(f=>b.replace.includes(f)));
+ const set=new Set(b.replace),rim=new Set();
+ for(const f of set)for(let k=0;k<3;k++)if(!set.has(g.neighbors[f*3+k])){
+  const id=g.idx[3*f+k];rim.add(g.xyz.slice(id*3,id*3+3).join(','));
+ }
+ assert.ok(rim.size>4);
+ let rise=0;
+ for(let i=0;i<a.positions.length;i+=3){
+  const u=a.positions.slice(i,i+3),v=b.positions.slice(i,i+3);
+  if(rim.delete(u.join(',')))assert.deepEqual(u,v);
+  rise=Math.max(rise,v[2]-u[2]);
+ }
+ assert.equal(rim.size,0);
+ assert.ok(rise>.04);
+ assert.deepEqual(g.xyz,xyz);assert.deepEqual(g.idx,idx);
+ // A partial cap can be too steep. Never substitute the full one.
+ assert.equal(run(g,{fillHeight:.5}).r.faces.length,0);
+ for(const fillHeight of [NaN,Infinity,-.05,1.05,'1'])assert.throws(()=>run(g,{fillHeight}),/Füllhöhe/);
+});
+
+test('height cannot bypass a through passage, prior repair, protected wall, color or width',()=>{
+ const g=closedFoldedCrater(14),opt={fillHeight:1};
+ for(const n of [7,12,14])assert.equal(run(passage(n),opt).r.faces.length,0);
+ for(const key of ['current','original'])assert.equal(run(g,opt,({opt})=>opt[key][0]++).r.faces.length,0);
+ assert.equal(run(g,opt,({walls})=>walls.add(0)).r.faces.length,0);
+ const before=run(closedFoldedCrater(9)),after=run(closedFoldedCrater(9),opt);
+ assert.deepEqual(before.r.fit.patch,after.r.fit.patch);
+ const craterRange={min:0,max:100,mmPerUnit:1};
+ const excluded=run(g,{...opt,craterRange});
+ assert.equal(excluded.r.stats.depth.height.filtered,1);
+ assert.equal(excluded.r.faces.length,0);
+ assert.equal(run(g,{...opt,craterRange:{...craterRange,mmPerUnit:.1}}).r.stats.depth.height.accepted,1);
+ const earlier=run(closedFoldedCrater(9),{...opt,craterRange});
+ assert.equal(earlier.report.filtered,1);assert.equal(earlier.r.faces.length,0);
+ assert.ok(earlier.r.stats.depth.height.reasons.taken>0);
+});
+
+test('a folded lip does not authorize removal of a machined flat floor',()=>{
+ const g=closedFoldedCrater(14);
+ const flat=build({xyz:g.xyz.map((x,i)=>i%3===2&&i<3*15?-.52:x),idx:g.idx});
+ const opt={fillHeight:1};
+ assert.equal(run(flat,opt).r.faces.length,0);
+ // Even explicitly proposing the same disk must fail at the floor test.
+ const {heightSites}=run(g,opt).plan;
+ const {r}=run(flat,opt,({plan})=>{plan.heightSites=heightSites;});
+ assert.ok(r.stats.depth.height.reasons.detail>0);
+ assert.equal(r.faces.length,0);
+});

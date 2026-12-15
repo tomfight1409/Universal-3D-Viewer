@@ -345,3 +345,19 @@ Beim Bereich ab 0,10 mm weichen zwei Hintergrundstrahlen vom historischen Stand 
 Für den Vergleich wurde die Messung der Breiten und zugehörigen Quellflächen lokal mitprotokolliert. Der vollständige Messlauf und die Browsergeometrie stimmten bytegenau überein. Bei beiden eingeschränkten Bereichen entsprachen die fehlenden Quellflächen genau den Ausschlüssen. Die übrigen Eltern, Dreiecke und alle 8.033 verschobenen Punkte waren bytegleich. In allen drei Läufen blieben 39.444 Wandpaare, 228 Umgebungsdreiecke und die beiden gemessenen Ausgangsabstände von rund 0,00965 und 0,00479 mm unverändert. Das sind Abstände der Prüfstrahlen zur Geometrie, keine Durchmesser. Der geprüfte Weg blieb über 0,486 mm frei. Die Prüfung belegt den digitalen Zustand. Aus den kleinen Abständen folgt keine Zusage für einen Ausdruck.
 
 Keine neue lokale Nullfläche, kein erkannter neuer Kontakt und keine neue Naht über 60° in den geprüften Änderungen. Abbruch, Sicherung und Wiederherstellung bestanden. Die Anwendung meldet weiterhin eine Prüfgrenze.
+
+## R18 · 15.12.2026 · Füllhöhe am Vierfarbenmodell
+
+Drei separate Chrome-Läufe über den regulären Button, jeweils mit demselben Original aus 2.268.770 Dreiecken, ohne Markierung, Empfindlichkeit 300 %, Reparaturstärke 100 %, Breitenfilter aus. Referenz ist der vollständige R17-Lauf. Die Kameradaten, Referenzpunkte und Zuordnungen gehen nur in die Auswertung ein. Die 8.786 festen Messpunkte zählen den absoluten Abstand zur geschätzten Rundung, einschließlich Überhöhungen. Die letzte Spalte zählt ausschließlich Resttiefen oberhalb der Schwelle.
+
+| Füllhöhe | Zusätzliche Mulden am Modell | Davon in der Bügelansicht sichtbar | Alte / neue Dreiecke zusätzlich | Über 0,002 mm näher / weiter | Über 0,05 mm tief |
+|---|---:|---:|---:|---:|---:|
+| 0 % | 0 | 0 | 0 / 0 | 0 / 0 | 40 |
+| 75 % | 2 | 1 | 31 / 79 | 5 / 0 | 40 |
+| 100 % | 11 | 3 | 360 / 450 | 12 / 2 | 39 |
+
+Sichtbar bedeutet, dass mindestens ein ursprüngliches Dreieck der zusammenhängenden Zusatzfläche in der registrierten Bügelansicht liegt. Bei 100 % sank die Resttiefe an einer neu erreichten Messstelle von 0,05135 auf 0,00027 mm. Bei 75 % blieb sie unverändert. An einer zweiten Stelle betrug sie 0,02446, 0,00197 und 0,00130 mm bei 0, 75 und 100 %. Größte lokale Zunahme des absoluten Fehlers gegenüber R17 rund 0,00351 mm. Die größte Abweichung im Messfeld blieb bei 0,16157 mm. Die Referenz ist eine lokale Schätzung. Auch der offene Kanal fällt in das Messfeld. Die Zahl der Messpunkte ist keine Lochanzahl.
+
+Bei allen drei Läufen blieben 97 Kanalflächen und 228 Umgebungsdreiecke unverändert. 39.444 Wandpaare waren deckungsgleich, je 65 Strahlen an den beiden Kontrollstellen hatten dieselben Materialübergänge. Der geprüfte 0,486 mm lange Luftweg blieb mit einer rechnerischen Untergrenze von 0,001872 mm frei. Beide Ausgangsstrahlen hatten unverändert rund 0,00965 und 0,00479 mm Abstand zur Geometrie. Die Werte belegen den digitalen Durchgang. Eine Druckprobe fehlt.
+
+Die Nullstellung ergab dieselben Punkt-IDs, Positionen, Ersetzungen, Eltern und neuen Dreiecke wie R17. Alle früheren Punktänderungen und Ersatzdreiecke blieben auch bei positiver Füllhöhe bytegleich erhalten. Die drei vollständigen Läufe dauerten rund 96, 109 bzw. 100 Sekunden für 0, 75 bzw. 100 % in dieser Testumgebung. Die Prüfgrenze wurde weiterhin gemeldet. Keine vollständige Beseitigung der Vertiefungen.

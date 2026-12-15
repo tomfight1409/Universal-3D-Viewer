@@ -403,10 +403,15 @@ function triangulate(chart,ref,disk,ctx,opts){
  // A wider fit can extrapolate past the local curvature. Retain part of
  // the measured deficit at each new vertex, using the outermost original
  // layer. All subsequent tests must use the final Float32 positions.
- if(disk.riseReserve)for(let i=0;i<verts.length;i++)if(keys[i]<0){
+ if(disk.riseReserve||disk.lipMargin)for(let i=0;i<verts.length;i++)if(keys[i]<0){
   const [x,y,z]=local(verts[i]),old=at(source,x,y,true);
   if(!old)return null;
-  if(z>old.z)verts[i]=chart.world(x,y,z-disk.riseReserve*(z-old.z)).map(Math.fround);
+  if(z>old.z){
+   // A tilted lip increases uncertainty in the shoulder estimate. Leave
+   // a reserve there, tapering to zero at intact samples.
+   const margin=Math.min(disk.lipMargin||0,.5*(z-old.z));
+   verts[i]=chart.world(x,y,z-margin-disk.riseReserve*(z-margin-old.z)).map(Math.fround);
+  }
  }
  const projected=verts.map(local),tris=children.map(c=>c.map(i=>projected[i]));
  if(new Set(verts.map(p=>p.join(','))).size!==verts.length)return null;
@@ -441,10 +446,11 @@ function triangulate(chart,ref,disk,ctx,opts){
   max=Math.max(max,dz);const d=(ref.at(q[0],q[1])-q[2])*span;
   if(d>depth){depth=d;deepest=dz;}
  }
- // The slider changes the minimum supported depth, never the final height.
+ // Sensitivity selects the minimum supported depth. For a second,
+ // partial rise the full-height cap has already passed this test.
  const selectivity=1-Math.max(0,Math.min(1,Number.isFinite(opts.fillSensitivity)?opts.fillSensitivity:1));
  const minimum=span*Math.max(ref.error*(1.5+4*selectivity),.35*selectivity);
- if(!(max>minimum && deepest>depth*.55))return null;
+ if(!(max>minimum && deepest>depth*.55*(disk.heightFraction??1)))return null;
  for(const t of tris){const q=center(t),old=at(source,q[0],q[1],true);if(!old)return null;
   const dz=(q[2]-old.z)*span;if(dz < -tol || dz>opts.maxMove)return null;parents.push(old.parent);
  }

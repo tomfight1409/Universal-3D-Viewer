@@ -266,6 +266,9 @@ async function main(){
       await method('deep');
       await ev("$('surfaceDeepStrength').value=25;$('surfaceDeepStrength').dispatchEvent(new Event('input'))");
       assert(await ev("!$('surfaceDeepSettings').hidden && $('surfaceLevels').hidden && $('surfaceDeepValue').textContent==='25 %'"));
+      assert(await ev("$('surfaceFillHeight').value==='0' && !$('surfaceFillHeight').disabled"));
+      await ev("$('surfaceFillHeight').value=75;$('surfaceFillHeight').dispatchEvent(new Event('input'))");
+      assert(await ev("$('surfaceFillHeightValue').textContent==='75 %' && $('surfaceDeepStrength').value==='25'"));
       assert(await ev("$('surfaceCraterSettings').hidden && !$('surfaceCraterLimit').checked"));
       await tapButton('surfaceCraterLimit');
       await wait("!$('surfaceCraterSettings').hidden && !$('surfaceCraterUnits').hidden");

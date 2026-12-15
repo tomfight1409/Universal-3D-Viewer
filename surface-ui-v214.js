@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r17');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r18');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -194,6 +194,9 @@ el('Method').onchange=()=>{
 el('RepairExcess').onchange=optionsChanged;
 el('DeepStrength').oninput=()=>{
   el('DeepValue').textContent=number('DeepStrength')+' %';optionsChanged();
+};
+el('FillHeight').oninput=()=>{
+  el('FillHeightValue').textContent=number('FillHeight')+' %';optionsChanged();
 };
 const craterFilter=RepairWidth214.mount('surfaceCrater'),grooveFilter=RepairWidth214.mount('surfaceGroove');
 function refreshRanges(){
@@ -482,6 +485,11 @@ async function buildPlan(token,options){
       scanReport.closureChecked=(scanReport.closureChecked||0)+d.closure.checked;
       scanReport.filtered=(scanReport.filtered||0)+d.closure.filtered;
     }
+    if(d.height){
+      addTime('heightMs',d.height.ms);
+      scanReport.heightChecked=(scanReport.heightChecked||0)+d.height.examined;
+      scanReport.filtered=(scanReport.filtered||0)+d.height.filtered;
+    }
     if(d.envelope){
       addTime('envelopeMs',(d.envelope.ms||0)+d.envelope.searchMs);
       scanReport.envelopeChecked=(scanReport.envelopeChecked||0)+d.envelope.examined;
@@ -503,6 +511,7 @@ async function buildPlan(token,options){
         scanReport['envelope'+k]=(scanReport['envelope'+k]||0)+d.envelope[k];
       }
       if(d.closure)scanReport.closed=(scanReport.closed||0)+d.closure.accepted;
+      if(d.height)scanReport.heightAccepted=(scanReport.heightAccepted||0)+d.height.accepted;
       scanReport.maxShift=Math.max(scanReport.maxShift||0,d.maxShift);
     }
     scanReport.maxMove=Math.max(scanReport.maxMove||0,fit.stats.maxDisplacement||0);
@@ -673,10 +682,11 @@ function depthReport(r,saved){
     if(r.closureChecked!==undefined){
       lines.push('Tiefe Krater · '+n('closureChecked')+' Randvarianten geprüft · '+n('closed')+(saved?' geschlossen':' zum Schließen vorgesehen'));
     }
+    if(r.heightChecked!==undefined)lines.push('Restmulden · '+n('heightChecked')+' Randvarianten geprüft · '+n('heightAccepted')+(saved?' zusätzlich gefüllt':' zum Auffüllen vorgesehen'));
     if(r.blocked)lines.push(n('blocked')+' Objekte wegen Nachbarabstand ausgelassen');
   }
   for(const [k,v] of Object.entries(r.contourReasons))if(v)lines.push(count(v)+' × '+(reasonLabels[k]||'Weitere Prüfung'));
-  if(r.attempts!==undefined)for(const [k,label] of Object.entries({prepareMs:'Vorbereitung',searchMs:'Schadenssuche',standardMs:'Standardprüfung und Reparatur',sectionMs:'Querschnitte',fitMs:'Kontur und Zuordnung',remeshMs:'Neuvernetzung',collisionMs:'Netz- und Kontaktprüfung',basinMs:'Tiefe Mulden',formMs:'Weitere Formen',envelopeMs:'Außenkontur',closureMs:'Kraterverschluss',saveMs:'Projektsicherung',renderMs:'Grafikübernahme'})){
+  if(r.attempts!==undefined)for(const [k,label] of Object.entries({prepareMs:'Vorbereitung',searchMs:'Schadenssuche',standardMs:'Standardprüfung und Reparatur',sectionMs:'Querschnitte',fitMs:'Kontur und Zuordnung',remeshMs:'Neuvernetzung',collisionMs:'Netz- und Kontaktprüfung',basinMs:'Tiefe Mulden',formMs:'Weitere Formen',envelopeMs:'Außenkontur',closureMs:'Kraterverschluss',heightMs:'Restmulden',saveMs:'Projektsicherung',renderMs:'Grafikübernahme'})){
     if(Number.isFinite(r.times[k]))lines.push(label+' · '+(r.times[k]/1000).toLocaleString('de-DE',{maximumFractionDigits:3})+' s');
   }
   el('ContourReport').textContent=lines.join('\n');el('ContourDetails').hidden=!lines.length;
@@ -685,12 +695,15 @@ el('EasyAll').onclick=()=>run(async token=>{
   el('ContourDetails').hidden=true;el('ContourReport').textContent='';
   const options=simpleOptions();
   if(options.deep){
+    options.fillHeight=number('FillHeight')/100;
     options.craterRange=craterFilter.read('Kratergröße');
     options.grooveRange=grooveFilter.read('Rinnenbreite');
   }
   const width=options.grooveRange,craterLabel=RepairWidth214.label;
   const plan=await buildPlan(token,options),scan=plan.scanReport,range=options.craterRange;
   const summary=count(scan.faces)+' Dreiecke in '+count(scan.groups)+(scan.groups===1?' Objekt':' Objekten')+' untersucht.'+
+    (options.fillHeight?' Füllhöhe für Restmulden '+Math.round(options.fillHeight*100)+' %.'+
+      (!scan.heightAccepted?' Keine zusätzliche Mulde bei dieser Höhe freigegeben.':''):'')+
     (range?' Tiefe Krater von '+craterLabel(range.min)+' bis '+craterLabel(range.max)+' · '+count(scan.filtered||0)+' wegen Größe ausgelassen.':'')+
     (width?' Rinnenbreite von '+craterLabel(width.min)+' bis '+craterLabel(width.max)+' · '+count(scan.grooveFiltered)+' von '+count(scan.grooveSections)+' Abschnitten ausgelassen.':'');
   depthReport(scan,false);
@@ -710,6 +723,7 @@ el('EasyAll').onclick=()=>run(async token=>{
   if(scan.formaccepted)changes.push(count(scan.formaccepted)+(scan.formaccepted===1?' weitere Stelle':' weitere Stellen')+' rekonstruiert'+(scan.formexcess?' (davon '+count(scan.formexcess)+' mit Abtrag)':''));
   if(scan.envelopeaccepted)changes.push('Außenkontur an '+count(scan.envelopeaccepted)+(scan.envelopeaccepted===1?' Stelle':' Stellen')+' ergänzt');
   if(scan.closed)changes.push(count(scan.closed)+(scan.closed===1?' tiefer Krater geschlossen':' tiefe Krater geschlossen'));
+  if(scan.heightAccepted)changes.push(count(scan.heightAccepted)+(scan.heightAccepted===1?' weitere Mulde':' weitere Mulden')+' aufgefüllt');
   if(scan.smoothed)changes.push(count(scan.smoothed)+(scan.smoothed===1?' Punkt geglättet':' Punkte geglättet'));
   if(scan.removed)changes.push(count(scan.removed)+(scan.removed===1?' Punkt abgetragen':' Punkte abgetragen'));
   if(scan.pockets)changes.push(count(scan.pockets)+(scan.pockets===1?' Kratertasche rekonstruiert':' Kratertaschen rekonstruiert'));

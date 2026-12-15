@@ -177,3 +177,9 @@ Eine auf zwei Nachkommastellen gerundete Anzeige kann zwei Öffnungen beiderseit
 ## R17 · Reservierungen bis zum Abschluss der Reparatur erhalten
 
 Beim frühen Weglassen einer einzelnen Rinnenfläche stieg die Zahl der verschobenen Punkte im Trike-Test von 8.033 auf 8.035. Eine engere Auswahl hatte damit weitere Änderungen ausgelöst. Die gesamte akzeptierte Geometrie bleibt jetzt während der Folgeprüfungen reserviert. Erst bei der Ausgabe werden die ausgeschlossenen Ersatzflächen samt zugehörigen Kinddreiecken entfernt. Im erneuten Lauf bis 0,10 mm waren die Punkt-IDs und Koordinaten bytegleich zum Vollbereich. Eine nachträgliche Konturanpassung gab in der Gegenprobe mit umgekehrtem Bereich noch sechs andere Quellflächen frei. Der Ausschluss muss auch auf nachfolgende Ersatzflächen vererbt werden. Für mehrstufige Filter die tatsächlichen Änderungsmengen prüfen. Eine kleinere Gesamtzahl an Dreiecken allein genügt nicht.
+
+## R18 · Resttiefe auf noch unbearbeiteten Flächen prüfen
+
+Im Vierfarbenmodell lagen die 40 verbliebenen Messpunkte über 0,05 mm auf unveränderten Quellflächen. Eine stärkere Verschiebung der bereits ersetzten Punkte konnte sie nicht erreichen. Zwei benachbarte koplanare Dreiecke am oberen Rand können bei einer rückgefalteten Mulde wie ein ebener Boden aussehen. Deshalb zusätzlich den tieferen Teil prüfen und einen wirklich ebenen Boden als Gegenprobe behalten.
+
+Bei der ersten digitalen Anpassung lag ein Messpunkt rund 0,007 mm über der lokalen Referenz. Eine aus der Randstreuung bestimmte Höhenreserve verringerte dort den absoluten Restabstand auf rund 0,0003 mm. Der Test erfasst auch Überhöhungen. Geringe Teilhöhen können an einer Hinterschneidung unzulässig sein, obwohl eine höhere Kappe passt. Jeden angeforderten Zwischenstand auf Fläche, Anschluss und Kollision prüfen. Grenzen und Gegenbeispiele stehen in [TrikeValidation.md](TrikeValidation.md).

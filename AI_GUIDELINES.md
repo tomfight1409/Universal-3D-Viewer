@@ -45,3 +45,7 @@ Kraterweite am tatsächlichen Öffnungsrand messen und von Resttiefe, Hub und Ri
 ## R17 · Größenwahl
 
 Die Breite einer lokalen Rinne ist ein Schätzwert quer zum Verlauf. Ein offener Riss erfordert eine eigene Netzprüfung und Bestätigung. Umfang, Grenzen und die Prüfung am realen Modell stehen in [LocalSurfaceRepair](Docs/LocalSurfaceRepair.md) und [TrikeValidation](Docs/TrikeValidation.md).
+
+## R18 · Teilhöhen
+
+Die Füllhöhe bezieht sich auf zusätzlich belegte Restmulden der automatischen Tiefenreparatur. Bei abgewiesener Teilhöhe keine andere Höhe übernehmen. Überhöhungen bei der Bewertung mitzählen. [Verfahren](Docs/Architecture.md)

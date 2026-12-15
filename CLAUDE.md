@@ -45,3 +45,7 @@ Die neue Größenbegrenzung gilt ausschließlich für die Schlussstufe der Tiefe
 ## R17 · Prüfschwerpunkt
 
 Bei Änderungen an Breitenfiltern besonders auf Folgeänderungen nach dem Ausschluss einer Fläche achten. Verschobene Punkte, Eltern und neue Dreiecke einzeln vergleichen. Siehe [ClaudeReview](Docs/ClaudeReview.md).
+
+## R18 · Prüfung der Füllhöhe
+
+Den Nullvergleich mit R17, reservierte Ränder und die getrennte Freigabe der Teilhöhe prüfen. Auf Bodenschutz auch unter einer gefalteten Lippe achten. [Lesender Review](Docs/ClaudeReview.md)

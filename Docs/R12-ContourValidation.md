@@ -264,3 +264,7 @@ Bei 699 Änderungskomponenten gleiche gerichtete Randgraphen und Eulerzahl. 3.80
 ## R17 · 15.12.2026 · Rückvergleich mit markierter Kontur
 
 Die gespeicherte Detailpinselspur am vierfarbigen Vollmodell wurde bei 25 und 100 % wiederholt. Jeweils 1.185 markierte Dreiecke, 38 beziehungsweise 36 bewegte Punkte und acht neu vernetzte Dreiecke. Maske, Punkt-IDs, Positionen, Ersatzflächen, Eltern und Kinder stimmten pro Stärke bytegenau mit R16 überein. GPU, beide Farbströme, Sicherung und Wiederherstellung wurden geprüft. Die nachfolgende Korrektur betrifft ausschließlich den unmarkierten Pfad. [Gesamtmodell](TrikeValidation.md)
+
+## R18 · 15.12.2026 · Markierter Rückvergleich
+
+Im Vollmodell mit demselben Detailpinselverlauf bei 25 % und 100 % Reparaturstärke geprüft. Je 1.185 markierte Dreiecke. Maske, verschobene Punkt-IDs, Positionen, Ersatzflächen, neue Dreiecke und Eltern waren jeweils bytegleich mit R17. Die neue Füllhöhe wird ausschließlich an die unmarkierte Gesamtmodellreparatur übergeben.

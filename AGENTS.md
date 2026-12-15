@@ -179,3 +179,7 @@ Bei Änderungen am Größenfilter in der vollständigen Tiefenreparatur die Fäl
 ## R17 · Rinnen und offene Risse
 
 Breitenfilter getrennt testen. Beim Gesamtmodell die ungefilterten Ersatzflächen, Eltern und Punktpositionen gegen den Vollbereich und zwei Teilbereiche vergleichen. Vor der Ausgabe keine belegte Stelle freigeben. Für Risse den 5 × 1 mm großen Prüfspalt, ein Hindernis, fehlende Einheiten, ungültige Altvorschläge und die Rückkehr nach Übernahme prüfen. [Abnahme](Docs/RepairValidation.md)
+
+## R18 · Füllhöhe für Restmulden
+
+Bei Änderungen an der Füllhöhe 0 %, Teilhöhe und 100 % jeweils vom unveränderten Ausgangsstand aus prüfen. Vollständig gesperrte Vorstufen, koplanare Randfacetten, ebene Böden unter Hinterschneidungen und Durchgänge gesondert testen. Frühere Ersatzdreiecke, beide Farbströme und den Betrag der Abweichung zur lokalen Rundung vergleichen. [Abnahme](Docs/TrikeValidation.md)

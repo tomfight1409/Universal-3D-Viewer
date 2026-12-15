@@ -75,6 +75,8 @@ function mouth(g,set,outer){
 function prepare(g,opt,progress=()=>{}){
  const start=performance.now(),{xyz,idx,areas,normals,neighbors,offsets,inc}=g;
  const stats={seeds:0,tried:0,limited:false},found=[],keys=new Set();
+ const heightSites=opt.fillHeight>0?[]:null;
+ let heightLimited=false;
  const marker=new Int32Array(g.vertices),dist=new Float64Array(g.vertices);
  const visited=new Uint32Array(g.faces),front=new Uint32Array(96),patch=new Uint32Array(140);
  const threshold=.43-.105*(3-(opt.fillSensitivity??1));
@@ -126,6 +128,12 @@ function prepare(g,opt,progress=()=>{}){
    keys.add(key);stats.tried++;
    const d=mouth(g,new Set(ids));
    if(d&&d.depth<=opt.maxMove)found.push({ids,score:d.score});
+   // Keep alternative rims for a separate, shoulder-based fit. Never
+   // change the first search's ranking, face set, or color evidence.
+   if(heightSites&&!heightLimited&&E.heightCandidate(g,ids)){
+    if(heightSites.length>=4000)heightLimited=true;
+    else heightSites.push(ids);
+   }
   }
  }
  // Test vertices at abrupt bends, independently of camera and color.
@@ -147,7 +155,7 @@ function prepare(g,opt,progress=()=>{}){
   for(const f of ids)for(const v of tri(g,f))for(const h of fan(g,v))extra.add(h);
  }
  stats.searchMs=performance.now()-start;
- return {stats,sites,faces:Uint32Array.from(extra)};
+ return {stats,sites,faces:Uint32Array.from(extra),heightSites,heightLimited};
 }
 // A neighboring triangle may already have been replaced. Resolve the
 // *current* mate of every rim edge by its two fixed Float32 endpoints.
@@ -273,7 +281,7 @@ function matchesRange(g,ring,range){
  const mm=span*range.mmPerUnit;
  return mm>=range.min/100&&mm<=range.max/100;
 }
-function apply(g,plan,opt,pos,locked,base,stationary,columns=[],progress=()=>{}){
+function closeMouths(g,plan,opt,pos,locked,base,stationary,columns,progress,reserved){
  const start=performance.now(),report=base.stats.depth;
  const range=opt.craterRange;
  if(range!=null&&(!Number.isInteger(range.min)||!Number.isInteger(range.max)||range.min<0||
@@ -303,6 +311,7 @@ function apply(g,plan,opt,pos,locked,base,stationary,columns=[],progress=()=>{})
   // Keep the search order, exclusions and budgets independent of the
   // range. Skipping a crater must not promote a competing rim of that pit.
   for(const f of around)prior.add(f);
+  if(reserved)for(const f of around)reserved.add(f);
   for(const f of support)stationary.add(f);
   boxes.push(box);columns.push(column);reservedChildren+=fit.patch.parents.length;
   if(!matchesRange(g,item.ring,range)){stats.filtered++;continue;}
@@ -314,6 +323,16 @@ function apply(g,plan,opt,pos,locked,base,stationary,columns=[],progress=()=>{})
  stats.limited||=!!b.limited||b.rays.left<=0||b.pairs<=0;
  report.limited||=stats.limited;base.stats.limited||=report.limited;
  return Basin.combine(base,extra,acceptedBoxes,report);
+}
+function apply(g,plan,opt,pos,locked,base,stationary,columns=[],progress=()=>{}){
+ const height=opt.fillHeight??0;
+ if(!Number.isFinite(height)||height<0||height>1)throw Error('Ungültige Füllhöhe.');
+ if(!height)return closeMouths(g,plan,opt,pos,locked,base,stationary,columns,progress);
+ if(!plan.heightSites)throw Error('Füllhöhe geändert. Bitte erneut untersuchen.');
+ const reserved=new Set();
+ const closed=closeMouths(g,plan,opt,pos,locked,base,stationary,columns,(p,s)=>progress(.4*p,s),reserved);
+ return E.apply(g,{sites:plan.heightSites,limited:plan.heightLimited,searchMs:0},opt,pos,locked,closed,
+  stationary,(p,s)=>progress(.4+.6*p,s),columns,null,{reserved,matchesRange});
 }
 const api={prepare,apply};
 root.SurfaceClosure214=api;

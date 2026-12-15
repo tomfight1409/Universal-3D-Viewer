@@ -191,3 +191,7 @@ Optionaler Bereich von 0,00 bis 1,00 mm für den abschließenden Verschluss tief
 ## R17 · Breitenwahl
 
 Die getrennten Größenfilter für Krater, Rinnenflanken und offene Vierkantspalten sind in der Entwicklungsfassung verfügbar. Offen bleiben die Abnahme auf einem physischen iPhone, bessere Breitenmessung an stark gebogenen und verzweigten Rinnen sowie eine sparsamere Nachbarprüfung bei vielen offenen Rissen.
+
+## R18 · Füllhöhe
+
+Als Nächstes unklare Rückwände und verbliebene Vertiefungen getrennt auswerten. Die Reserve gegen Überfüllung an weiteren realen Modellen prüfen. Die Durchgangsprobe und der Vergleich gegen die Nullstellung bleiben erhalten. Geräteabnahme mit dem vollständigen Modell auf einem physischen iPhone steht aus.
