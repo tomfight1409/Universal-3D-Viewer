@@ -69,3 +69,7 @@ Bei Vollkörperänderungen zuerst [Remeshing](Docs/Remeshing.md) und [Referenzpr
 ## R23 · Prüfauftrag
 
 Bei `surface-joint-v214.js` auf Erhalt aller früheren Hübe, Farb- und Stützflächen sowie der Konturen des freien Nachbarwegs achten. Die Zusatzflächen dürfen keine alten Verfahren erweitern. [Review und Grenzen](Docs/ClaudeReview.md)
+
+## R24 · Prüfschwerpunkt
+
+Bei Freiformänderungen getrennt prüfen, ob eine echte Stützfläche oder ein entfallener Punktkontakt vorliegt. Die tatsächliche neue Naht einschließlich Herkunft beider Farbströme und den Erhalt von Durchgängen untersuchen. Ergebnisse in [ClaudeReview.md](Docs/ClaudeReview.md) dokumentieren.

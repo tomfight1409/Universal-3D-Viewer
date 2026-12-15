@@ -69,3 +69,7 @@ Die Vollkörperoption kann die Topologie ändern. Innenporen, ungewollte zusätz
 ## R23
 
 Positive lokale Krümmung kann auch an einer Innenwand auftreten. Änderungen der Anschlusskorrektur immer an einer beabsichtigten Öffnung mit weiter entfernter Gegenwand und an einer echten Delle prüfen. Glattere Kanten und tiefste Reststellen getrennt berichten.
+
+## R24
+
+Die automatische Außenkontur muss ohne vorgegebene Grundform, Farbinformationen, Kameraposition und Modellkennung suchen. Den Erfolg an festen Messstrahlen und den Erhalt benachbarter Luftwege getrennt belegen. Eine Zahl gefüllter Mulden allein sagt nichts über die gewünschte Stelle aus.

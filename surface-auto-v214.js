@@ -433,6 +433,12 @@ function scan(g,options,progress=()=>{}){
   result.solid=solid.prepare(g,result.depth.tracks,options,(_,s)=>progress(.999,s));
   const joint=root.SurfaceJoint214||(typeof require==='function'&&require('./surface-joint-v214.js'));
   if(joint.collect(g,result.solid.plans,result.solid.faces))result.solid.limited=true;
+  // Additional colour evidence is kept out of all older passes by
+  // solid.reserve, including when there was no suitable solid profile.
+  const free=root.SurfaceFreeform214||(typeof require==='function'&&require('./surface-freeform-v214.js'));
+  result.freeform=free.prepare(g,options,(_,s)=>progress(.999,s));
+  for(const f of result.freeform.faces)result.solid.faces.add(f);
+  result.solid.limited||=result.freeform.stats.limited;
   result.solid.extra=[...result.solid.faces].filter(f=>!faces.has(f));
   result.stats.limited||=result.solid.limited;
   for(const f of result.solid.extra)faces.add(f);
@@ -815,15 +821,31 @@ function repair(g,scan,options,progress=()=>{}){
  // finishing pass only the actual support faces and edits are immutable.
  const reserved=strengths.reconstruct>0?new Set(caps.supports):null;
  const anchors=options.contour&&reserved?new Set(caps.supports):null;
- const stationary=anchors?{has:f=>reserved.has(f)||anchors.has(f),add:f=>anchors.add(f)}:reserved;
+ const contacts=new Map();
+ const stationary=anchors?{
+  has:f=>reserved.has(f)||anchors.has(f),
+  add(f){contacts.delete(f);anchors.add(f);},
+  separate(f,owner){
+   if(!this.has(f))contacts.set(f,owner);
+   else contacts.delete(f);
+   anchors.add(f);
+  },
+  contact:f=>!reserved.has(f)&&contacts.get(f)
+ }:reserved;
+ const finishFreeform=base=>{
+  if(!scan.freeform)return base;
+  const free=root.SurfaceFreeform214||(typeof require==='function'&&require('./surface-freeform-v214.js'));
+  progress(.999,'Freiformflächen und Durchgänge am fertigen Netz prüfen');
+  return free.apply(g,scan.freeform,base,faces,options,stationary,plans,initialOptions.lockedVertices);
+ };
  const finish=out=>{
   const base=caps.withheld.size?root.SurfaceGroove214.withoutDisks(out,caps.withheld):out;
-  if(!plans.length)return base;
+  if(!plans.length)return finishFreeform(base);
   const joined=solid.combine(g,base,plans);
   if(joined.fit.stats.depth?.solid?.length===plans.length){
    const joint=root.SurfaceJoint214||(typeof require==='function'&&require('./surface-joint-v214.js'));
    progress(.999,'Rundung an breiten Anschlüssen prüfen');
-   return joint.apply(g,plans,joined,faces,options,stationary);
+   return finishFreeform(joint.apply(g,plans,joined,faces,options,stationary));
   }
   // A later operation approached a reserved sleeve. Recompute once without
   // any reservation rather than leaving a gap in the previous repairs.
@@ -848,7 +870,8 @@ function repair(g,scan,options,progress=()=>{}){
  const closure=root.SurfaceClosure214||(typeof require==='function'&&require('./surface-closure-v214.js'));
  const closed=closure.apply(g,scan.closure,params,pos,locked,outlined,stationary,columns,(p,s)=>progress(.9875+(anchors ? .005 : .0125)*p,s),additional);
  if(!anchors)return finish(closed);
- const tube=depth.polish(g,scan.depth,params,closed,locked,anchors,pos,null,(p,s)=>progress(.993+.004*p,s));
+ const fixed={has:f=>anchors.has(f),add:stationary.add};
+ const tube=depth.polish(g,scan.depth,params,closed,locked,fixed,pos,null,(p,s)=>progress(.993+.004*p,s));
  for(const {local} of scan.depth.tracks)for(const f of local)reserved.add(f);
  const flat=new Set();
  for(const a of scan.depth.arcs)for(const f of a.ids)if(pos.has(f))flat.add(f);

@@ -342,7 +342,8 @@ function build(g,d,state){
   state.isolatedReference(g,d,chart,support):reference(g,d,chart,state,support);
  if(!ref)return reject('fit');
  const budget={rays:b.rays,walk:62000};
- if(!Foot.verifyBackedDisk(g,[...set],fs,N,budget,support,state.isolatedReference?d:null)||
+ const contacts=state.isolatedReference&&stationary.separate?new Set():undefined;
+ if(!Foot.verifyBackedDisk(g,[...set],fs,N,budget,support,state.isolatedReference?d:null,contacts)||
     [...support].some(f=>prior.has(f)))return reject('wall');
  const disk={...d,uv:chart.uv,rim:new Set(ring),folded:true,riseReserve:1-opt.deepStrength*(state.height??1)};
  if(state.height){
@@ -367,7 +368,7 @@ function build(g,d,state){
   return reject('invalid');
  }
  if(!fit||fit.vertices.length)return reject('invalid');
- return {fit,box,column,around,support,parts};
+ return {fit,box,column,around,support,parts,contacts};
 }
 function components(g,old){
  const parts=new Map(),rest=new Set(old?.replace);
@@ -436,7 +437,7 @@ function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{},reserved=[]
   // and swept volume again. A lower cap can hit a fold or create a crease.
   const partial=supplement&&opt.fillHeight<1;
   const target=partial?build(g,d,{...state,height:opt.fillHeight}):item;
-  const {box,column,around,support,fit}=target||item;
+  const {box,column,around,support,fit,contacts}=target||item;
   children+=fit.patch.parents.length;
   for(const part of item.parts)children-=part.ids.length;
   if(children>160000){b.limited=true;break;}
@@ -444,7 +445,10 @@ function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{},reserved=[]
    part.consumed=true;for(const f of part.set)gone.add(f);
   }
   for(const f of around)prior.add(f);
-  for(const f of support)stationary.add(f);
+  for(const f of support){
+   if(contacts?.has(f))stationary.separate(f,fit.patch.replace);
+   else stationary.add(f);
+  }
   boxes.push(box);state.columns.push(column);reserved.push(column);
   if(supplement){
    if(!supplement.matchesRange(g,d.ring,opt.craterRange)){stats.filtered++;continue;}

@@ -215,3 +215,7 @@ Die Außenhaut am Schaft ist deutlich ruhiger. Der breite, verzweigte Ansatz ble
 ## Nach R23 · Grenzfälle am breiten Anschluss
 
 Für die verbliebenen tiefen Stellen den gesamten Verlauf zwischen den Mündungen bestimmen. Zunächst auf synthetischen Verzweigungen prüfen, ob eine lokal ersetzbare Sackmulde und ein Durchgang mit identisch aussehender Mündung zuverlässig getrennt werden. Erst danach eine größere Ersatzfläche mit festem Durchgangsrand erproben. Bei den bisherigen Kontrollen auch Anhebungen über die geschätzte Sollfläche mitzählen.
+
+## Nach R24 · Offene Fälle an Verzweigungen
+
+Die zusätzliche Suche erreicht freie und eckige Flächen unabhängig von einer Rohrachse. Der breite Anschluss bleibt teilweise unruhig. Als Nächstes zusammenhängende flache Rinnen mit mehreren Rändern getrennt von tatsächlichen Luftwegen vermessen. Zunächst auf bekannten, unbeschädigten Referenzflächen eine längere Ersatzfläche mit mehreren inneren Stützpunkten gegen den festen Rand und scharfe Merkmalslinien prüfen. Überfüllung und den Abstand zu beiden Nachbarwänden weiterhin getrennt messen. Kein allgemeines Schließen mehrdeutiger Durchgänge. Geräteabnahme am realen iPhone offen.

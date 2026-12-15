@@ -222,8 +222,12 @@ function supportedPocket(g,faces,p,view,bounds,budget,supportFaces){
   if(!rimPlane||r.every(x=>Math.abs(dot([x[0]-a[0],x[1]-a[1],x[2]-a[2]],rimPlane))<span*.035))return false;
   return rearWall(g,faces,p,view,bounds,budget,6,supportFaces);
 }
-function rearWall(g,faces,p,view,bounds,budget,reach,supportFaces,required){
+function rearWall(g,faces,p,view,bounds,budget,reach,supportFaces,required,contacts){
   const {span,o}=bounds,hits=new Set(required);
+  // A second fan touching this pocket at a single point is a fixed
+  // witness during this operation. Record it separately only if it never
+  // serves as an actual rim sample or rear-wall ray intersection.
+  if(contacts&&required)for(const h of required)if(!supportFaces.has(h))contacts.add(h);
   for(const f of faces){
     const c=center(g,f),d=direction(view,c).map(x=>-x),end=c.map((x,k)=>x+d[k]*span*reach);
     let far=Infinity,farFace=-1;const crossings=[];
@@ -239,7 +243,7 @@ function rearWall(g,faces,p,view,bounds,budget,reach,supportFaces,required){
     // Folds may cross the inward ray before it reaches supporting material.
     // Every intervening face, including that rear wall, must be reachable
     // around the original rim without traversing the proposed pocket.
-    for(const [h,t] of crossings)if(t<=far)hits.add(h);
+    for(const [h,t] of crossings)if(t<=far){hits.add(h);contacts?.delete(h);}
     hits.add(farFace);
   }
   const witnesses=supportFaces?Array.from(hits):null;
@@ -315,7 +319,7 @@ function verifySupportedDisk(g,faces,allowed,normal,budget,supportFaces){
 // A shallow one-sided basin has no overturned triangles. Its caller proves
 // a signed enclosed floor separately. Keep the same manifold and connected
 // material evidence behind every source triangle.
-function verifyBackedDisk(g,faces,allowed,normal,budget,supportFaces,isolated){
+function verifyBackedDisk(g,faces,allowed,normal,budget,supportFaces,isolated,contacts){
   const mask=new Set(allowed);for(const f of faces)mask.delete(f);
   const fixed=isolated?new Set():undefined;
   const p=disk(g,faces,mask,fixed);if(!p)return false;
@@ -328,7 +332,7 @@ function verifyBackedDisk(g,faces,allowed,normal,budget,supportFaces,isolated){
       if(dot(point(g,g.idx[3*f+k]),normal)>=low-isolated.r*.5)return false;
     }
   }
-  return rearWall(g,faces,p,{direction:normal},localBounds(g,p.vertices),budget,6,supportFaces,fixed);
+  return rearWall(g,faces,p,{direction:normal},localBounds(g,p.vertices),budget,6,supportFaces,fixed,contacts);
 }
 const api={complete,verifyBlindDisk,verifySupportedDisk,verifyBackedDisk,splitFans};root.SurfaceFootprint214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

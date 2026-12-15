@@ -207,3 +207,7 @@ Original und wieder importierten Zwischenstand getrennt über „Gesamtes Modell
 ## R23 · Breite Profilanschlüsse
 
 Bei Änderungen an der Anschlusskorrektur den breiten Innenmantel, nahe Fremdflächen, offene Kanten, beide Farbströme und den Abbruch bei erschöpftem Budget prüfen. Beim unmarkierten Trike-Lauf Original und vorreparierten Stand getrennt gegen R22a messen. Vorherige Verschiebungen, Ersatzdaten, freie Wege und Resttiefen unabhängig von der Anzahl bewegter Punkte auswerten. [Messverfahren](Docs/TrikeValidation.md)
+
+## R24 · Freie Konturen und gemeinsame Punkte
+
+Den automatischen Lauf ohne Vollkörperprofil und den zweiten Lauf über eine zusammengesetzte Naht getrennt prüfen. Echte Rückwand- und Randbelege dauerhaft schützen. Bei zwei nur punktweise verbundenen Fächern vollständigen Ersatz des ersten und die Kollisionsfreiheit des zweiten nachweisen. Beim Vergleich mit R23 die abgelösten Zwischendreiecke einzeln der Naht zuordnen. Prüfungen in `tests/surface-freeform-v214.test.cjs` und [TrikeValidation.md](Docs/TrikeValidation.md).

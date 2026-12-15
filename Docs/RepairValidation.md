@@ -252,3 +252,9 @@ Vollmodell im automatisierten Chrome auf dem Mac mit SwiftShader. Beim Original 
 ## R23 · Abschlusskontrolle
 
 `node --test --test-concurrency=1 tests/*.test.cjs` mit 220 bestandenen Tests einschließlich fünf Anschlussprüfungen. Dazu acht Python-Prüfungen, die mobile Browserprüfung mit 147 Cache-Dateien, GPU-Fehler und simuliertem Sicherungsfehler sowie die Bedienprobe im iPhone-Simulator. Die beiden unmarkierten Modellläufe und ihre Grenzen stehen in [TrikeValidation.md](TrikeValidation.md). Die tiefe Reststelle am Übergang bleibt bestehen. Keine stabile Freigabe.
+
+## R24 · 16.12.2026 · Freie Außenkonturen
+
+16 neue Tests in `tests/surface-freeform-v214.test.cjs`. Dieselbe lokale Beschädigung liegt auf sechs geschlossenen Prüfkörpern mit ebenem oder rechteckig begrenztem Feld, ovalem Querschnitt, wechselnder Krümmung, Freiform und Kuppel. Direkt und über `Auto.scan/repair` jeweils ohne erkannten Vollkörper. Die neuen Eckpunkte weichen in Prüfrichtung weniger als 0,035 Modelleinheiten von der bekannten Referenz ab. Der direkte Test überprüft zusätzlich das Ersatznetz. Die Formen belegen eine Auswahl von Geometrien.
+
+Gegenproben für Durchgang, plane und konische Sackbohrung, eingeschlossene Fremdgeometrie, Grat, Sperren, beide Farbströme und Prüfkosten. Eigene Prüfungen für Nahtzusammensetzung und entfallene Punktkontakte. Gesamtlauf `node --test --test-concurrency=1 tests/*.test.cjs` mit 236 erfolgreichen Tests, dazu acht Python-Tests. Browserprüfung über `node tests/surface-browser-v214.cjs` mit Importen, mehreren Gruppen, GPU-Rückkehr, simulierten Sicherungsfehlern, 390 px Breite und 148 Cachedateien. Touch-, Scroll- und Rückkehrprobe in Safari 26.3 im iPhone-17-Pro-Simulator mit synthetischem Modell. Die [Trike-Messungen](TrikeValidation.md) erfolgten auf dem Mac.

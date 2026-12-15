@@ -295,7 +295,9 @@ function validateMesh(g,data,opt){
  for(let i=0;i<p.length;i++){
    const k=i%3;bounds[k]=Math.min(bounds[k],p[i]);bounds[k+3]=Math.max(bounds[k+3],p[i]);
  }
- const local={xyz:p,idx:ix,bounds},budget={left:14000000};
+ // A caller validating many small patches can bound the combined cost,
+ // including rejected attempts. Other callers keep their per-mesh budget.
+ const local={xyz:p,idx:ix,bounds},budget=opt.validationBudget||{left:14000000},initial=budget.left;
  const indexIds=(mesh,f)=>mesh.idx.subarray(3*f,3*f+3);
  for(let i=0;i<child.length;i++){
    const tri=child[i],box=S.faceBox(local,i),localIds=indexIds(local,i);
@@ -369,7 +371,7 @@ function validateMesh(g,data,opt){
    cover(child[i],g,f=>S.points(g,f),f=>replace.has(f)&&samePart(f,parent),replace.has(parent)?parent:undefined);
  }
  if(data.components)checkEnclosures(g,local,data,budget);
- return {checks:14000000-budget.left};
+ return {checks:initial-budget.left};
 }
 // Validate the rounded output after quantization. Components retain their
 // original seams and current/import colors. Every generated face must belong

@@ -97,11 +97,11 @@ function localMesh(g,base,zones){
   const ps=[0,3,6].map(k=>Array.from(patch.positions.subarray(i*9+k,i*9+k+3)));
   if(!near(ps))continue;
   if(source.length>=115000)return;
-  source.push(-1);
+  source.push(~i); // negative indices identify the exact replacement triangle
   for(const p of ps)put(p);
  }
  const mesh=A.build({xyz:Float32Array.from(xyz),idx:Uint32Array.from(idx)});
- return {mesh,source,map,lookup};
+ return {mesh,source,map,lookup,bounds};
 }
 
 // Estimate signed height from the edge-connected ring alone. A close
@@ -235,5 +235,5 @@ function lift(g,plans,base,faces,opt,stationary){
  const featureVertices=Uint32Array.from(new Set([...(base.fit.featureVertices||[]),...added]));
  return {...base,stats:details,faces:Uint32Array.from(active).sort(),fit:{...base.fit,stats:details,vertices,positions:stream,featureVertices}};
 }
-const api={collect,apply};root.SurfaceJoint214=api;if(typeof module==='object')module.exports=api;
+const api={collect,apply,localMesh};root.SurfaceJoint214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);
