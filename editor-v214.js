@@ -418,7 +418,11 @@ $('dockToggle').onclick=()=>setDock($('workspace').classList.contains('dockClose
 const SS=window.SurfaceSection;
 let surfacePlane=null,savedSection=null,sectionPicking=false,lastSectionSeed=null;
 function sectionStatus(s){$('clipStatus').textContent=s;}
-function sectionFactor(){return ({micron:.001,millimeter:1,mm:1,centimeter:10,meter:1000,inch:25.4,foot:304.8,'m (GLB-Standard)':1000})[lastUnits]||1;}
+function millimetersPerUnit(){
+ const factor=({micron:.001,millimeter:1,mm:1,centimeter:10,meter:1000,inch:25.4,foot:304.8,'m (GLB-Standard)':1000})[lastUnits];
+ return Number.isFinite(factor)?factor:null;
+}
+function sectionFactor(){return millimetersPerUnit()||1;}
 function sectionUnit(){return /STL|OBJ/.test(lastUnits)?'Modelleinheiten':'mm';}
 function sectionDistance(){return clipAxis===3&&surfacePlane?surfacePlane.offset*radius:clipValue*radius;}
 function syncSection(){if(!tri||clipAxis<0)return;$('clipDistance').value=String(Math.round(sectionDistance()*sectionFactor()*10000)/10000);$('clipUnit').textContent=sectionUnit();$('clipRead').textContent=(clipAxis===3?'Ab Fläche: ':'Ab Mitte: ')+fmt2(sectionDistance()*sectionFactor())+' '+sectionUnit();$('sectionQuick').hidden=!$('clipGuide').checked;}
@@ -1047,6 +1051,7 @@ localSurface=window.mountSurfaceRepair214({
  canvas, readback, pickFace, findFace, captureStroke, strokeViewKey, next, core:C, detail:SB, polygon:G,
  get groups(){return groups||[];}, get chunks(){return chunks||[];}, get epoch(){return epoch;},
  get revision(){return backup?.revision;}, get triangles(){return tri;},
+ get mmPerUnit(){return millimetersPerUnit();},
  formatDistance:value=>(value*sectionFactor()).toLocaleString('de-DE',{maximumSignificantDigits:4})+' '+sectionUnit(),
  get locked(){return busy||!!stroke||backupTask||backup?.saving;},
  restriction:()=>repairRestriction()||(colorGpuBroken?'Farbzustand neu laden.':''),

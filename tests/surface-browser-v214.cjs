@@ -266,6 +266,21 @@ async function main(){
       await method('deep');
       await ev("$('surfaceDeepStrength').value=25;$('surfaceDeepStrength').dispatchEvent(new Event('input'))");
       assert(await ev("!$('surfaceDeepSettings').hidden && $('surfaceLevels').hidden && $('surfaceDeepValue').textContent==='25 %'"));
+      assert(await ev("$('surfaceCraterSettings').hidden && !$('surfaceCraterLimit').checked"));
+      await tapButton('surfaceCraterLimit');
+      await wait("!$('surfaceCraterSettings').hidden && !$('surfaceCraterUnits').hidden");
+      assert(await ev("$('surfaceCraterMaxValue').value==='1,00 mm' && $('surfaceCraterMinValue').value==='0,00 mm'"));
+      await ev("$('surfaceCraterMax').previousElementSibling.click()");
+      assert.equal(await ev("$('surfaceCraterMax').getAttribute('aria-valuetext')"),'0,99 mm');
+      await ev("$('surfaceCraterMin').value='100';$('surfaceCraterMin').dispatchEvent(new Event('input'))");
+      assert.equal(await ev("$('surfaceCraterMax').value"),'100');
+      await ev("$('surfaceCraterMax').value='0';$('surfaceCraterMax').dispatchEvent(new Event('input'))");
+      assert.equal(await ev("$('surfaceCraterMin').value"),'0');
+      // OBJ has no declared units. Do not silently interpret the range as mm.
+      await tapButton('surfaceEasyAll');
+      await wait("$('surfaceStatus').textContent.includes('Einheit der Datei wählen') && !$('surfaceEasyAll').disabled");
+      assert.equal(await ev("$('surfaceCount').textContent"),flatMark);
+      assert.equal(await savedCount(),saved);
       assert(await ev("$('surfaceControls').scrollWidth<=$('surfaceControls').clientWidth+2 && $('surfaceSelect').textContent==='Markieren'"));
       await tapButton('surfaceEasyRepair');
       await wait("!$('surfaceEasyRepair').disabled && !$('surfaceContourDetails').hidden && $('surfaceStatus').textContent.includes('Prüfbericht')");

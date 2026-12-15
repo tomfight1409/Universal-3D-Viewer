@@ -192,3 +192,10 @@ Die versetzte Kante benötigt sechs gemeinsam genutzte Teilungspunkte. Weitere P
 - Safari 26.3 im iPhone-17-Pro-Simulator mit vollständigem Original und ohne Markierung. Sechs gemeldete Verschlüsse, 114,1 s bis zur Übernahme. GPU-Prüfsumme nach Rückgängig wieder wie vor dem Lauf. Keine Abnahme auf einem physischen Telefon, kein Probedruck und keine allgemeine Freigabe sämtlicher Formtypen.
 
 [Geometrie und Grenzen](R12-ContourValidation.md) · [Bügel und Nachbarkanal](TrikeValidation.md).
+
+## R16 · 15.12.2026 · Millimeterbereich
+
+- 189 Tests mit `node --test tests/*.test.cjs` sowie acht Python-Tests bestanden. Der erweiterte Einzeltest `node --test tests/surface-closure-v214.test.cjs` umfasst auch zwei maßstäbliche Varianten derselben Öffnung knapp unter und knapp über 1 mm. Bei einem Bereich von 0,99 bis 1,00 mm wird ausschließlich die kleinere geschlossen. Zusätzliche Gegenproben mit 0,00 bis 0,00 mm, umgerechneten Einheiten, ungültigen Werten, größerem Krater und durchgehender Öffnung.
+- `node tests/surface-browser-v214.cjs` bestand in Chrome einschließlich 390 CSS-Pixeln, unbekannter OBJ-Einheit, gegenseitiger Begrenzung beider Schieber, unveränderter Markierung und zwei simulierter Speicherfehler. Alle 144 von der Vorschau ausgelieferten App-Dateien stimmten mit den archivierten Prüfsummen überein. Private Modell- und Git-Pfade waren nicht abrufbar.
+- Safari 26.3 im iPhone-17-Pro-Simulator mit zwei synthetischen Objekten und 16.384 Dreiecken. Bereich eingeschaltet und per Touch von 1,00 auf 0,99 und zurück auf 1,00 mm geändert. Panel ohne horizontales Überlaufen. Vollständige Reparatur und Rückkehr zur vorherigen GPU-Prüfsumme bestanden. Physischer iPhone-Test offen.
+- Unverändertes vierfarbiges Referenzmodell in Chrome. Bei 0,00 bis 1,00 mm bitgleiche Punkt-, Dreiecks-, Masken- und Elternbezüge zum R15-Lauf. Browserexport nach erneutem Einlesen mit vier Farben und 2.269.288 Dreiecken. Manueller Detailpinsel bei 25 und 100 % mit identischen Ergebnissen zu R15. [Teilbereiche und Durchgang](TrikeValidation.md).

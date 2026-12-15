@@ -260,40 +260,60 @@ function close(g,ids,state){
   return reject('invalid');
  }
  if(!fit||fit.vertices.length)return reject('invalid');
- return {fit,box,column,around,support};
+ return {fit,box,column,around,support,ring:d.ring};
+}
+// Slider values are integer hundredths. Compare the unrounded 3D span of
+// the *final* rim, after tightening. A missing range preserves R15.
+function matchesRange(g,ring,range){
+ if(!range)return true;
+ let span=0;
+ for(let i=0;i<ring.length;i++)for(let j=0;j<i;j++){
+  span=Math.max(span,norm(sub(point(g,ring[i]),point(g,ring[j]))));
+ }
+ const mm=span*range.mmPerUnit;
+ return mm>=range.min/100&&mm<=range.max/100;
 }
 function apply(g,plan,opt,pos,locked,base,stationary,columns=[],progress=()=>{}){
  const start=performance.now(),report=base.stats.depth;
- const stats=report.closure={...plan.stats,accepted:0,checked:0,source:0,children:0,reasons:{}};
+ const range=opt.craterRange;
+ if(range!=null&&(!Number.isInteger(range.min)||!Number.isInteger(range.max)||range.min<0||
+    range.max>100||range.min>range.max||!Number.isFinite(range.mmPerUnit)||range.mmPerUnit<=0))
+  throw Error('Ungültiger Größenbereich oder fehlende Maßeinheit für tiefe Krater.');
+ const stats=report.closure={...plan.stats,accepted:0,checked:0,source:0,children:0,filtered:0,reasons:{}};
  if(stats.limited)report.limited=base.stats.limited=true;
  if(!(opt.deepStrength>0&&opt.deepStrength<=1)||!plan.sites.length)return base;
  const parents=base.fit.patch?.parents.length||0;
  if(base.faces.length+parents>200000){
   base.stats.limited=report.limited=stats.limited=true;return base;
  }
- const prior=new Set(base.faces),boxes=[],extra=[];
+ const prior=new Set(base.faces),boxes=[],extra=[],acceptedBoxes=[];
+ let reservedChildren=0;
  const reject=k=>{stats.reasons[k]=(stats.reasons[k]||0)+1;};
  const b={rays:{left:32000000},pairs:5000000};
  const state={pos,opt,prior,altered:new Set(base.faces),stationary,locked,previous:Basin.previousGeometry(g,base),
   boxes,columns,b,reject,edgeCache:new Map()};
  for(const ids of plan.sites){
-  if(b.rays.left<=0||b.pairs<=0||extra.length>=192){b.limited=true;break;}
+  if(b.rays.left<=0||b.pairs<=0||boxes.length>=192){b.limited=true;break;}
   if(!(stats.checked%32))progress(stats.checked/plan.sites.length,'Kraterböden und Durchgänge prüfen');
   stats.checked++;
   const item=close(g,ids,state);
   if(!item)continue;
   const {fit,box,column,around,support}=item;
-  if(parents+stats.children+fit.patch.parents.length>160000){b.limited=true;break;}
+  if(parents+reservedChildren+fit.patch.parents.length>160000){b.limited=true;break;}
+  // Keep the search order, exclusions and budgets independent of the
+  // range. Skipping a crater must not promote a competing rim of that pit.
   for(const f of around)prior.add(f);
   for(const f of support)stationary.add(f);
-  boxes.push(box);columns.push(column);extra.push(fit.patch);
+  boxes.push(box);columns.push(column);reservedChildren+=fit.patch.parents.length;
+  if(!matchesRange(g,item.ring,range)){stats.filtered++;continue;}
+  acceptedBoxes.push(box);extra.push(fit.patch);
   stats.accepted++;stats.source+=fit.patch.replace.length;stats.children+=fit.patch.parents.length;
   report.maxShift=Math.max(report.maxShift,fit.stats.maxDisplacement);
  }
  stats.ms=performance.now()-start;
  stats.limited||=!!b.limited||b.rays.left<=0||b.pairs<=0;
  report.limited||=stats.limited;base.stats.limited||=report.limited;
- return Basin.combine(base,extra,boxes,report);
+ return Basin.combine(base,extra,acceptedBoxes,report);
 }
 const api={prepare,apply};
 root.SurfaceClosure214=api;

@@ -183,3 +183,7 @@ Vor einer weiteren Ausweitung die tiefsten verbleibenden Messungen nach Art der 
 ## R15 · 15.12.2026 · Stand und nächste Prüfung
 
 Die automatische Tiefenreparatur verschließt nun eng begrenzte, nach innen gefaltete Sacktaschen. Offen bleiben unregelmäßige breitere Taschen und Bereiche mit mehr als einer Mündung. Als Nächstes bei den übrigen tiefen Stellen die verbundenen Luftwege räumlich verfolgen und prüfen, ob sich ihre Seitenwände unabhängig von den Ausgängen rekonstruieren lassen. Unklare Öffnungen beibehalten. Weitere Gegenproben mit absichtlich geformten Sacklöchern und die Abnahme auf einem physischen iPhone stehen aus.
+
+## R16 · 15.12.2026 · Kratergröße
+
+Optionaler Bereich von 0,00 bis 1,00 mm für den abschließenden Verschluss tiefer Krater. Für Risse und Rinnen wäre die lokale Breite quer zum Verlauf getrennt von der Länge zu bestimmen. Eine freie Wahl der Kratergröße genügt dafür nicht. Die getrennte Rekonstruktion beschädigter Wände neben Durchgängen bleibt offen.

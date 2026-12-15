@@ -259,3 +259,11 @@ Entwicklungszweig `codex/v214-r15-closure` ab R14 `b5038c8`. Lokale Vorschau auf
 Sechs gefaltete Krater am gesamten Trike geschlossen, davon zwei im Bügelschnitt belegt. Beide Ausgänge des Nachbarkanals und 39.444 Wandpaare unverändert. 40 von 8.786 Messpunkten bleiben über 0,05 mm tief, Maximum 0,162 mm. Prüfgrenzen bleiben sichtbar. Kein automatischer Verschluss beliebiger offener Ränder. Nächster Schritt ist die getrennte Rekonstruktion beschädigter Seitenwände neben bestätigten Luftwegen. Physische Geräte- und Druckprüfung offen.
 
 [Prüfprotokoll](Docs/RepairValidation.md) · [Vergleich](Docs/TrikeValidation.md) · [Claude](Docs/ClaudeReview.md). Private Ergebnisse, PDF, Testexport und Quellen unter `.private-v214/r12-abnahme/R15-Befund.md`.
+
+## R16 · 15.12.2026 · Kratergröße in Millimetern
+
+Getrennter Zweig `codex/v214-r16-crater-range` ab R15. Lokale Vorschau auf Port 8220 über `.private-v214/r16/R16-starten.command`. R15 auf 8219 und die öffentliche Seite bleiben erhalten.
+
+Unter „Reparatur“ die „Intelligente Tiefenreparatur“ auswählen, „Kratergröße begrenzen“ einschalten und „Von“ und „Bis“ zwischen 0,00 und 1,00 mm einstellen. „Gesamtes Modell reparieren“ ausführen. Für Vergleiche zuvor rückgängig machen. Ohne Filter gilt das bisherige Verhalten. Andere Reparaturstufen und die manuelle Markierung sind von der Begrenzung ausgenommen.
+
+[Trike-Ergebnisse](Docs/TrikeValidation.md) mit 6 / 4 / 2 Verschlüssen und unveränderten Durchgängen, [Prüfprotokoll](Docs/RepairValidation.md), [Claude-Review](Docs/ClaudeReview.md). Lokale Auswertungen unter `.private-v214/r16/`. Keine Erhöhung der maximalen Fülltiefe. Abnahme am physischen Telefon und die separate Erkennung von Rissbreiten stehen aus.

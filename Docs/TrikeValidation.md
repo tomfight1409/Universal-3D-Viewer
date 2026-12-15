@@ -311,3 +311,17 @@ Am Bügel sinkt der Abstand zur geschätzten Kontur bei zwei im Schnitt nachgewi
 Gegen R14 liegen 22 Proben mehr als 0,002 mm näher, darunter 12 tiefe. Keine liegt um mehr als 0,002 mm weiter weg. Größte Verschlechterung 0,00167 mm. Überfüllung zählt bei allen absoluten Abständen mit. Bei den 14 festgelegten Einzelstellen und den Medianen der 30 Bereiche kein weiterer Gewinn über dieser Schwelle. Gegen R10 bleiben drei bessere Einzelstellen und sieben bessere Bereichsmediane sowie drei schlechtere Messstrahlen im Gesamtraster. Proben zählen keine Löcher.
 
 Die 97 Kerndreiecke und 228 überwachten Umgebungsdreiecke am Durchgang blieben unangetastet. 39.444 Wandpaare beiderseits des Kanals sind identisch zum Original. Die je 65 Tiefenstrahlen an den Stellen 7 und 11 sowie 34.118 zuvor freie Sichtstrahlen zeigen keine Blockade. Die 0,486 mm lange räumliche Prüflinie behält bei 487 Proben eine konservative untere Abstandsgrenze von 0,00187 mm. Die beiden Austrittsstrahlen haben weiter mindestens rund 0,00965 und 0,00479 mm Abstand zum Netz. Das sind lokale Messungen ohne Aussage zur Druckbarkeit der Öffnung.
+
+## R16 · 15.12.2026 · Getrennte Größenbereiche
+
+Drei vollständige Läufe über „Gesamtes Modell reparieren“ am jeweils unveränderten vierfarbigen Original. Keine Auswahl, 300 % Empfindlichkeit, 100 % Tiefenstärke. A und B sind die beiden im R15-Schnitt belegten Taschen mit 0,09116 und 0,13953 mm Randspannweite. Die Resttiefen sind Abstände zur geschätzten Kontur.
+
+| Bereich in mm | Verschlüsse insgesamt | Wegen Größe ausgelassen | Resttiefe A in mm | Resttiefe B in mm | Messpunkte über 0,05 mm |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0,00 bis 1,00 | 6 | 0 | 0,01508 | 0,00883 | 40 |
+| 0,00 bis 0,10 | 4 | 2 | 0,01508 | 0,05648 | 41 |
+| 0,10 bis 1,00 | 2 | 4 | 0,07155 | 0,00883 | 42 |
+
+Die Vollbereichsdaten stimmen bitgenau mit R15 überein. Das unabhängige Auslesen der sechs Randkurven und der Vergleich aller Eltern, Ersatzdreiecke, verschobenen Punkte und Masken bestätigen in beiden Teilläufen genau die erwarteten Teilmengen. Beide Grenzen sind einschließlich, hier lag keine Öffnung exakt bei 0,10 mm.
+
+In allen drei Läufen blieben die 228 überwachten Umgebungsdreiecke, 39.444 Wandpaare und beide Ausgänge des Nachbarkanals unverändert. Keine neuen erkannten lokalen Nullflächen oder Kontakte, identische gerichtete Naht und Eulerzahl pro Änderungskomponente, Wiederherstellung geprüft. Die tiefste Reststelle von 0,16157 mm blieb erhalten. Diese Prüfung weist keine neuen Treffer gegenüber R15 nach.

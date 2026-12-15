@@ -171,3 +171,7 @@ Im Tiefenmodus zusätzliche Prüfungen aus `tests/surface-envelope-v214.test.cjs
 ## R15 · Schutz bei engen Öffnungen
 
 Beim Ändern der Kratersuche den paarweisen Test derselben Mündung mit Sackboden und mit Durchgang ausführen. Am Vollmodell die Änderungsbereiche aller Stufen einschließlich zusätzlich freigegebener Vorgängertreffer prüfen. Deckungsgleiche Schnitte durch neue Füllungen sowie den Abstand beider Ausgänge des benachbarten Luftwegs nachweisen. Private Ansichtsdaten bleiben außerhalb der Anwendung und der Versionsverwaltung. [Messverfahren](Docs/TrikeValidation.md)
+
+## R16 · Größenfilter für tiefe Krater
+
+Bei Änderungen am Größenfilter in der vollständigen Tiefenreparatur die Fälle aus, voller Bereich und getrennte Teilbereiche prüfen. Vergleiche die freigegebenen Randgruppen, Eltern und neuen Dreiecke anhand der tatsächlichen Öffnungsweite. Bei unbekannter Dateieinheit keine stillschweigende Millimeterannahme. [Funktionsumfang](Docs/LocalSurfaceRepair.md)

@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r15');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r16');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -120,6 +120,7 @@ function refresh(){
   el('Select').setAttribute('aria-pressed',String(marking));
   el('Cancel').hidden=!activeJob||activeJob.kind==='commit';
   for(const field of el('Controls').querySelectorAll('input,select'))field.disabled=!!activeJob||host.locked;
+  refreshCraterRange();
   el('Subtract').disabled=unavailable;
   el('Count').textContent=count(n)+' Dreiecke ausgewählt'+(n?' · innen türkis, Übergang blau, fixierter Rand gelb':'');
 }
@@ -194,6 +195,36 @@ el('RepairExcess').onchange=optionsChanged;
 el('DeepStrength').oninput=()=>{
   el('DeepValue').textContent=number('DeepStrength')+' %';optionsChanged();
 };
+const craterMin=el('CraterMin'),craterMax=el('CraterMax');
+const craterLabel=n=>(n/100).toFixed(2).replace('.',',')+' mm';
+let unitEpoch;
+function refreshCraterRange(){
+  if(unitEpoch!==host.epoch){
+    unitEpoch=host.epoch;
+    el('CraterUnit').value='';
+  }
+  el('CraterSettings').hidden=!el('CraterLimit').checked;
+  el('CraterUnits').hidden=host.mmPerUnit!=null;
+  for(const field of [craterMin,craterMax]){
+    const n=field.valueAsNumber,label=craterLabel(n);
+    field.previousElementSibling.disabled=field.disabled||n===0;
+    field.nextElementSibling.disabled=field.disabled||n===100;
+    if(field.getAttribute('aria-valuetext')===label)continue;
+    field.setAttribute('aria-valuetext',label);
+    document.getElementById(field.id+'Value').value=label;
+  }
+}
+for(const field of [craterMin,craterMax]){
+  field.oninput=()=>{
+    if(craterMin.valueAsNumber>craterMax.valueAsNumber)
+      (field===craterMin?craterMax:craterMin).value=field.value;
+    refreshCraterRange();
+  };
+  field.previousElementSibling.onclick=()=>{field.stepDown();field.oninput();};
+  field.nextElementSibling.onclick=()=>{field.stepUp();field.oninput();};
+}
+el('CraterLimit').onchange=refreshCraterRange;
+refreshCraterRange();
 const levelFields={smooth:'LevelSmooth',fill:'LevelFill',remove:'LevelRemove',reconstruct:'LevelReconstruct'};
 function toolStrengths(){
   return Object.fromEntries(Object.entries(levelFields).map(([name,id])=>[name,number(id)/100]));
@@ -472,6 +503,7 @@ async function buildPlan(token,options){
     if(d.closure){
       addTime('closureMs',(d.closure.ms||0)+d.closure.searchMs);
       scanReport.closureChecked=(scanReport.closureChecked||0)+d.closure.checked;
+      scanReport.filtered=(scanReport.filtered||0)+d.closure.filtered;
     }
     if(d.envelope){
       addTime('envelopeMs',(d.envelope.ms||0)+d.envelope.searchMs);
@@ -674,8 +706,15 @@ function depthReport(r,saved){
 }
 el('EasyAll').onclick=()=>run(async token=>{
   el('ContourDetails').hidden=true;el('ContourReport').textContent='';
-  const plan=await buildPlan(token,simpleOptions()),scan=plan.scanReport;
-  const summary=count(scan.faces)+' Dreiecke in '+count(scan.groups)+(scan.groups===1?' Objekt':' Objekten')+' untersucht.';
+  const options=simpleOptions();
+  if(options.deep&&el('CraterLimit').checked){
+    const mmPerUnit=host.mmPerUnit??Number(el('CraterUnit').value);
+    if(!(mmPerUnit>0))throw Error('Für die Kratergröße bitte die Einheit der Datei wählen.');
+    options.craterRange={min:number('CraterMin'),max:number('CraterMax'),mmPerUnit};
+  }
+  const plan=await buildPlan(token,options),scan=plan.scanReport,range=options.craterRange;
+  const summary=count(scan.faces)+' Dreiecke in '+count(scan.groups)+(scan.groups===1?' Objekt':' Objekten')+' untersucht.'+
+    (range?' Tiefe Krater von '+craterLabel(range.min)+' bis '+craterLabel(range.max)+' · '+count(scan.filtered||0)+' wegen Größe ausgelassen.':'');
   depthReport(scan,false);
   const limit=(scan.limited?' Prüfgrenze bei '+count(scan.limited)+(scan.limited===1?' Objekt':' Objekten')+' erreicht. Weitere Stellen können bestehen bleiben.':'')+
     (scan.blocked?' '+count(scan.blocked)+(scan.blocked===1?' Objekt wegen möglicher Berührung ausgelassen.':' Objekte wegen möglicher Berührung ausgelassen.'):'');

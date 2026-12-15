@@ -151,3 +151,11 @@ In „Intelligente Tiefenreparatur“ sucht „Gesamtes Modell reparieren“ ohn
 4. Farbgrenzen, nicht nachgewiesene Rückwände, gefährdete Stützflächen, belegte Freiräume, zu große Knicke oder Kontakte verhindern die Übernahme. Hinweise zur [Neuvernetzung](Remeshing.md).
 
 Die Suche ist geometrisch und begrenzt. Ein konstruktiv gewollter Sackraum kann wie ein Schaden aussehen. Die Stufe erkennt keine allgemeine Konstruktionsabsicht. Offene Ränder ohne nachgewiesenen Boden, Durchgänge und größere verzweigte Hohlräume werden hier nicht pauschal verschlossen.
+
+## R16 · 15.12.2026 · Kratergröße begrenzen
+
+Unter „Reparatur“ den Modus „Intelligente Tiefenreparatur“ wählen und „Kratergröße begrenzen“ einschalten. Mit „Von“ und „Bis“ lassen sich 0,00 bis 1,00 mm in Schritten von 0,01 mm einstellen. Plus und Minus erlauben einzelne Schritte. Wird eine Grenze über die andere bewegt, folgt die zweite bis zum selben Wert. Bei STL und OBJ die tatsächliche Dateieinheit für den Filter wählen.
+
+„Gesamtes Modell reparieren“ führt die bisherige Suche und alle Schutzprüfungen aus. Der Filter begrenzt ausschließlich das abschließende Verschließen tiefer Krater mit nachgewiesenem Boden aus R15. Er misst die längste direkte Verbindung zwischen zwei Punkten des endgültigen Öffnungsrandes. Beide Grenzen sind eingeschlossen. Ein Bereich von 0,00 bis 0,00 mm lässt alle echten Kraterverschlüsse aus. Abschalten stellt die bisherige Automatik ohne zusätzliche Größenbegrenzung wieder her.
+
+Andere Schritte wie das Anheben flacher Mulden, die Rinnenreparatur und die separate Behandlung offener Netzränder laufen nach ihren bisherigen Regeln. Der Bereich gilt auch nicht für die manuelle Markierung. Eine größere Obergrenze erhöht weder die Erkennungsempfindlichkeit noch den erlaubten Hub. Für den direkten Vergleich vor dem nächsten Versuch „Rückgängig“ wählen oder das Original erneut öffnen.

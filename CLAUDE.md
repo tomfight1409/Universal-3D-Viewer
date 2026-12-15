@@ -37,3 +37,7 @@ Bei einem Review der Tiefenreparatur die gesamte Fläche zwischen den Strahlen u
 ## R15 · Prüfung des Kraterverschlusses
 
 Bei künftigen Reviews auf den tatsächlichen Gegenpart jeder Randkante nach früherer Neuvernetzung achten. Prüfen, ob ein größerer Umfang der Farbprüfung zuvor zurückgestellte ältere Kandidaten freigibt. [Review und Entscheidungen](Docs/ClaudeReview.md)
+
+## R16 · Größenfilter prüfen
+
+Die neue Größenbegrenzung gilt ausschließlich für die Schlussstufe der Tiefenreparatur am Gesamtmodell. Bei Grenztests die ungerundete räumliche Randspannweite prüfen. Bei großen Kandidatenmengen auch die bleibenden Suchgrenzen berücksichtigen. [Review](Docs/ClaudeReview.md)

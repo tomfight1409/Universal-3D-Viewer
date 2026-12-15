@@ -37,3 +37,7 @@ Die äußere Hüllfläche ist eine Schätzung. Vor dem Auffüllen müssen umlauf
 ## R15 · Tiefe Sacktaschen
 
 Bei der Automatik getrennt belegen, ob sich eine echte Vertiefung mit Boden, ein offener Netzrand oder ein Kanal mit zweitem Ausgang hinter einer sichtbaren Öffnung verbirgt. Die Zahl der geschlossenen Taschen am Gesamtmodell und die Änderung am untersuchten Ausschnitt getrennt ausweisen. [Prüfung](Docs/TrikeValidation.md)
+
+## R16 · Größenangaben
+
+Kraterweite am tatsächlichen Öffnungsrand messen und von Resttiefe, Hub und Rissbreite unterscheiden. Bei fehlender Dateieinheit eine ausdrückliche Zuordnung für den Größenfilter verwenden. [Bedienung](Docs/LocalSurfaceRepair.md)
