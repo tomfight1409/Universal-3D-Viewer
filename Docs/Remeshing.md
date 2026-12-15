@@ -97,3 +97,13 @@ Die zusätzliche Suche begrenzt die Zahl der Starts auf 320.000, der einzeln ver
 ## R21 · Reihenfolge der Bearbeitung
 
 Die Konturkorrektur folgt den Ersatzflächen der Tiefenreparatur. Sie verschiebt bestehende Punkte und erzeugt keine weiteren Dreiecke. Die Prüfung bei voller Stärke vergleicht frühere Ersatzkoordinaten, Eltern, entfernte Faces und Positionen aller bereits bewegten Punkte bitweise mit R20. Geänderte Indizes werden weiterhin allein beim Aufbau des gesicherten Modellstands vergeben.
+
+## R22 · Vollkörper zwischen zwei Schnitten
+
+Die Suche folgt reziproken Originalkanten innerhalb zweier Schnittebenen. Die äußeren Schnittzüge müssen geschlossen und hinreichend kompakt sein. Der Mantel darf nur kleine, innenliegende und entgegengesetzt orientierte Nebenringe an den Enden verschließen. Eine kurze Zusatzsuche über die Anschlusskanten identifiziert zurücklaufende Poren. Abgetrennte Fremdkörper, durchlaufende zweite Wände, unklare Verzweigungen und unzureichende Formstützung führen zur Ablehnung. Die Geometrie kann die Absicht eines konstruierten Kanals nicht sicher erkennen.
+
+Jeder Schnitt hat einen eigenen Schwerpunkt und 64 Winkelproben. Die konvexe Hüllkurve liefert pro Richtung eine äußere Stütze. Gewichtete Nachbarwerte glätten diese entlang der Achse und über den Umfang. Die Änderung der gemessenen Breiten in 32 Richtungen darf an keiner Innenstation über 4 % liegen. Das orientierte Differenzvolumen muss positiv und kleiner als 28 % des geschätzten Abschnittsvolumens sein. Diese Grenzen sind Heuristiken. Das Verfahren setzt mindestens vier topologische Henkel und mehrere geometrische Schadensmerkmale voraus. Ein einzelner Tunnel und regelmäßig glatte Profile reichen nicht aus.
+
+Kanten teilen sich exakt denselben Float32-Schnittpunkt. Die äußeren Fragmente bleiben an der Originalnaht. Das Ersatznetz wird auf Kantenbelegung, Orientierung, Kontakte, Abstand und Kollisionen geprüft. Berühren sich zwei neue Dreiecke nur in einer gemeinsamen Ecke, lässt sich in einzelnen Fällen über eine achsparallele Trennebene exakt nachweisen, dass jede weitere Überschneidung unmöglich ist. Der übrige Kontaktprüfer bleibt aktiv. Die angeschlossenen Innenringe werden separat trianguliert. Die erwartete Änderung der Eulerzahl berücksichtigt Endkappen, getrennte Teilstücke und mehrfach belegte Punktfächer. Frühere Reparaturarten behalten ihre bisherigen Topologieregeln.
+
+Arbeitsgrenzen sind 18 Millionen Besuche bei der Profilverfolgung, acht Millionen für die räumliche Vorprüfung und 55.000 neue Dreiecke im Vollkörperschritt je Objektgruppe. Weitere Prüfgrenzen des Netzprüfers gelten unabhängig davon. Die lokale Auflösung an den Anschlüssen kann sehr schmale Dreiecke ergeben. Eine globale Vereinfachung findet nicht statt.

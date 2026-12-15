@@ -324,5 +324,5 @@ function rebuild(g,faces,opt={}){
  }catch(e){result.reason=e.message;}
  return result;
 }
-const api={rebuild};root.SurfaceTubeBand214=api;if(typeof module==='object')module.exports=api;
+const api={rebuild,convexProfile,widths,clipped,quality,radial};root.SurfaceTubeBand214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

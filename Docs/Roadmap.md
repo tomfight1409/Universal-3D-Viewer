@@ -207,3 +207,7 @@ Vor einem weiteren Flächenersatz den Verlauf der seitlichen Luftwege über mehr
 ## Nach R21 · Seitlich verbundene Hohlräume
 
 Die tiefe Reststelle am Übergang bleibt offen. Nächste getrennte Untersuchung ist eine lokale Rekonstruktion des Außenmantels mit einem explizit geschützten Luftvolumen. Zunächst auf identischen Außenkonturen mit blindem Boden, seitlichem Ausgang und durchgehendem Kanal prüfen, ob der geschützte Querschnitt und beide Ausgänge erhalten bleiben. Erst nach dieser Gegenprobe die automatisch erkannten Mündungen am Original testen. Die Suchbreite allein zu erhöhen hat in einem Versuch die Kanalwand erfasst.
+
+## Nach R22 · Anschluss an Verzweigungen
+
+Die Außenhaut am Schaft ist deutlich ruhiger. Der breite, verzweigte Ansatz bleibt eine eigene Aufgabe. Zuerst eine seitliche Rekonstruktion mit explizit festgehaltenen Durchgangswänden testen. Bei gleicher Kameraposition die bisher tiefste Mulde am Ansatz, neue Überstände und die letzten Luftproben am Übergang gemeinsam auswerten. Vor einer stabilen Freigabe am echten iPhone mit dem vollständigen Modell prüfen.

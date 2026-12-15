@@ -428,6 +428,14 @@ function scan(g,options,progress=()=>{}){
   result.faces=Uint32Array.from(faces).sort();
   result.stats.limited||=result.envelope.limited;
  }
+ if(result.depth&&options.solid&&options.contour&&strengths.reconstruct>0){
+  const solid=root.SurfaceSolid214||(typeof require==='function'&&require('./surface-solid-v214.js'));
+  result.solid=solid.prepare(g,result.depth.tracks,options,(_,s)=>progress(.999,s));
+  result.solid.extra=[...result.solid.faces].filter(f=>!faces.has(f));
+  result.stats.limited||=result.solid.limited;
+  for(const f of result.solid.extra)faces.add(f);
+  result.faces=Uint32Array.from(faces).sort();
+ }
  result.stats.limited||=limitedCollars>0;
  result.pockets=pockets;
  result.stats.pocketSearch=found.stats;
@@ -737,6 +745,10 @@ function repair(g,scan,options,progress=()=>{}){
    !(options.current instanceof Uint32Array)||!(options.original instanceof Uint32Array)||options.current.length!==faces.length||options.original.length!==faces.length)
   throw Error('Geometriesuche und Farbbelege gehören nicht zur gleichen Berechnung.');
  const pos=new Map(Array.from(faces,(f,i)=>[f,i])),locked=new Set(options.lockedVertices||[]),moves=new Map();
+ const solid=scan.solid&&(root.SurfaceSolid214||(typeof require==='function'&&require('./surface-solid-v214.js')));
+ const initialOptions=options;
+ const plans=solid?solid.reserve(g,scan.solid,options,pos,locked):[];
+ if(plans.length)options={...options,lockedVertices:Uint32Array.from(locked)};
  // Keep indices into both colour streams intact, but never expand the
  // admissible region of an earlier detector with extra lip evidence.
  const additional=new Map();
@@ -802,7 +814,15 @@ function repair(g,scan,options,progress=()=>{}){
  const reserved=strengths.reconstruct>0?new Set(caps.supports):null;
  const anchors=options.contour&&reserved?new Set(caps.supports):null;
  const stationary=anchors?{has:f=>reserved.has(f)||anchors.has(f),add:f=>anchors.add(f)}:reserved;
- const finish=out=>caps.withheld.size?root.SurfaceGroove214.withoutDisks(out,caps.withheld):out;
+ const finish=out=>{
+  const base=caps.withheld.size?root.SurfaceGroove214.withoutDisks(out,caps.withheld):out;
+  if(!plans.length)return base;
+  const joined=solid.combine(g,base,plans);
+  if(joined.fit.stats.depth?.solid?.length===plans.length)return joined;
+  // A later operation approached a reserved sleeve. Recompute once without
+  // any reservation rather than leaving a gap in the previous repairs.
+  return repair(g,{...scan,solid:{...scan.solid,plans:[]}},initialOptions,progress);
+ };
  const refined=depth.apply(g,scan.depth,{...options,anchors,current:scan.depth.faces.map(f=>options.current[pos.get(f)]),
   original:scan.depth.faces.map(f=>options.original[pos.get(f)])},result,caps.supports,
   stationary?(p,s)=>progress(.8*p,s):progress,reserved);

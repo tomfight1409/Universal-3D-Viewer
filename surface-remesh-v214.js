@@ -245,6 +245,20 @@ function checkEnclosures(g,local,data,budget){
    insist(ok,'Prüflimit für benachbarte Teile erreicht.');
  }
 }
+// A shared vertex on a support plane is the entire intersection when
+// both remaining vertices of one triangle lie strictly on one side and
+// the other triangle is in the opposite closed half-space. This exact
+// Float32 test avoids near-coplanar false positives on straight sleeves.
+function separatedAtCorner(a,b,ids,other){
+ const shared=ids.findIndex(v=>other.includes(v));
+ if(shared<0)return false;
+ const p=a[shared],q=a[(shared+1)%3],r=a[(shared+2)%3];
+ for(let k=0;k<3;k++){
+  if(q[k]<p[k]&&r[k]<p[k]&&b.every(v=>v[k]>=p[k]))return true;
+  if(q[k]>p[k]&&r[k]>p[k]&&b.every(v=>v[k]<=p[k]))return true;
+ }
+ return false;
+}
 function validateMesh(g,data,opt){
  const {replace,child,kind}=data,ids=[],xyz=[],corners=new Map(),edges=new Map(),expected=new Set(),seamIds=new Map();
  const code=(a,b)=>a+'>'+b;
@@ -296,7 +310,9 @@ function validateMesh(g,data,opt){
      if(f<=i)return;
      // Keep pre-existing contacts in untouched collar fragments only when both
      // fragments originated at an already intersecting source triangle pair.
-     if(unexpectedContact(tri,child[f],localIds,indexIds(local,f))){
+     const other=indexIds(local,f);
+     if(opt.solid&&(separatedAtCorner(tri,child[f],localIds,other)||separatedAtCorner(child[f],tri,other,localIds)))return;
+     if(unexpectedContact(tri,child[f],localIds,other)){
        const a=data.parents[i],b=data.parents[f];
        if(kind[i]==='collar'&&kind[f]==='collar'&&a!==b){
          const common=indexIds(g,a).filter(v=>indexIds(g,b).includes(v)).length;

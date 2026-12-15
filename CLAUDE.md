@@ -61,3 +61,7 @@ Bei einem Review der Flankenkorrektur die freie Sicht nach außen in der gesamte
 ## R21 · Unabhängige Konturprüfung
 
 Beim Review der Konturkorrektur echte Stützflächen von der Reservierung eines ganzen Profilabschnitts unterscheiden. Ein unsicheres Profil darf nicht in der Freiformkorrektur wieder bearbeitet werden. Gegen die Sollform des synthetischen Modells und die reale Durchgangsprüfung kontrollieren. [Bewertung](Docs/ClaudeReview.md)
+
+## R22 · Prüfschwerpunkt
+
+Bei Vollkörperänderungen zuerst [Remeshing](Docs/Remeshing.md) und [Referenzprüfung](Docs/TrikeValidation.md) lesen. Besonders auf mehrdeutige Innenkonturen, freistehende Teile im Arbeitsvolumen, Durchgänge außerhalb der Außenhaut, Rückfall bei Konflikten und die unveränderten Importfarben achten. Die Prüfgeometrie bleibt lokal.

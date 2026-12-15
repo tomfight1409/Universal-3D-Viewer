@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r21');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r22');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -516,6 +516,7 @@ async function buildPlan(token,options){
     const d=fit.stats.depth;
     if(d){
       for(const k of ['accepted','flipped','second','moved','arcs','arcPoints','basins','basinSource','basinNew'])scanReport['deep'+k]=(scanReport['deep'+k]||0)+(d[k]||0);
+      if(d.solid)scanReport.solids=(scanReport.solids||0)+d.solid.length;
       if(d.contour?.rejected)scanReport.profileRejected=true;
       if(d.contour)for(const k of ['up','down','sections','free'])scanReport['profile'+k]=(scanReport['profile'+k]||0)+d.contour[k];
       if(d.forms)for(const k of ['accepted','plane','curved','edge','excess','source','children','cuts','flips']){
@@ -701,6 +702,7 @@ function depthReport(r,saved){
       lines.push('Tiefe Krater · '+n('closureChecked')+' Randvarianten geprüft · '+n('closed')+(saved?' geschlossen':' zum Schließen vorgesehen'));
     }
     if(r.heightChecked!==undefined)lines.push('Restmulden · '+n('heightChecked')+' Randvarianten geprüft · '+n('heightAccepted')+(saved?' zusätzlich gefüllt':' zum Auffüllen vorgesehen'));
+    if(r.solids)lines.push(n('solids')+' Abschnitte als Vollkörper rekonstruiert');
     if(r.blocked)lines.push(n('blocked')+' Objekte wegen Nachbarabstand ausgelassen');
   }
   for(const [k,v] of Object.entries(r.contourReasons))if(v)lines.push(count(v)+' × '+(reasonLabels[k]||'Weitere Prüfung'));
@@ -712,7 +714,7 @@ function depthReport(r,saved){
 el('EasyAll').onclick=()=>run(async token=>{
   el('ContourDetails').hidden=true;el('ContourReport').textContent='';
   const options=simpleOptions();
-  if(options.contour)options.fillHeight=1;
+  if(options.contour){options.fillHeight=1;options.solid=true;}
   else if(options.deep){
     options.fillHeight=number('FillHeight')/100;
     options.craterRange=craterFilter.read('Kratergröße');
@@ -734,7 +736,8 @@ el('EasyAll').onclick=()=>run(async token=>{
   }
   await commitPlan(token,plan);
   if(options.contour){
-    status(summary+' '+count(scan.moved)+' Punkte bewegt, davon '+count(scan.removed)+' abgesenkt. Details im Prüfbericht.'+limit+' Rückgängig ist möglich.','ready');return;
+    const detail=scan.solids?count(scan.solids)+(scan.solids===1?' Abschnitt':' Abschnitte')+' als Vollkörper neu aufgebaut. ':'Kein sicherer Vollkörperabschnitt erkannt. ';
+    status(summary+' '+detail+count(scan.moved)+' Punkte bewegt, davon '+count(scan.removed)+' abgesenkt. Details im Prüfbericht.'+limit+' Rückgängig ist möglich.','ready');return;
   }
   const changes=[];
   const filled=scan.moved-scan.smoothed-scan.removed;

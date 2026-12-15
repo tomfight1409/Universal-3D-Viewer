@@ -280,3 +280,7 @@ Für die automatische Tiefenreparatur die gesamte Folge der Materialübergänge 
 ## R21 · Prüfbezug für den Umfang
 
 Die zusätzliche Korrektur nutzt die Profilfolge nur innerhalb geprüfter Enden. Bei der Auswahl direkt vom Strich getroffene und über den Profilverlauf ergänzte Dreiecke getrennt zählen. Auf demselben Original die Änderung über zwölf Umfangssektoren, die festen Tiefenstrahlen und das benachbarte Luftvolumen getrennt prüfen. [Auswertung](TrikeValidation.md)
+
+## R22 · Geänderte Topologie
+
+Die bisherige Gleichheit der Eulerzahl bleibt für die übrigen Patches zwingend. Für den massiven Mantel müssen die gerichteten Außenkanten exakt übereinstimmen und die Euleränderung muss der berechneten Zahl entfernter Tunnel, Punktfächer und verschlossener innerer Enden entsprechen. Zusätzlich alle resultierenden Flächen des Abschnitts auf Schalenanschluss prüfen. Bei vollständig ersetztem Messring fehlt die Zuordnung über unveränderte Face-IDs. Dann nur bei genau einem geometrisch passenden Ring in derselben Messebene vergleichen. [Ergebnis](TrikeValidation.md)

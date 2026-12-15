@@ -430,3 +430,37 @@ Der separat verfolgte Profilabschnitt umfasst 1.496 ursprüngliche Dreiecke und 
 Alle drei Läufe bewahrten 97 Flächen des Kanals und 228 umgebende Flächen. Alle 39.444 gegenüberliegenden Wandmessungen sowie je 65 Folgen von Materialübergängen an zwei Stationen blieben identisch. Für den geprüften 0,486 mm langen Luftweg blieb die rechnerische Untergrenze des freien Abstands bei 0,001872 mm. Bei 100 % sank der Abstand am ersten Ausgangsstrahl gegenüber dem Original wie in R20 von 0,009649 auf 0,009550 mm. Bei 25 und 75 % blieb er unverändert. Am zweiten Ausgang blieb er immer bei 0,004790 mm. Diese Werte sind keine Durchmesser. Beide Ausgänge waren frei.
 
 Beim identischen manuellen Detailstrich ergaben 1.185 direkt markierte und 709 ergänzte Dreiecke dieselbe Auswahl von 1.894 Dreiecken bei 25 und 100 %. Größter Punktweg 0,00435 bzw. 0,01253 mm, 96 bzw. 93 bewegte Punkte. Die Orientierung und Freigabe hängen von der jeweiligen Schrittweite ab. Alle bewegten Punktfächer und Eltern der Ersatzflächen lagen innerhalb der angezeigten Auswahl. Beide Läufe kehrten zum Ausgangsstand zurück.
+
+## R22 · Automatischer Vollkörper am vierfarbigen Original
+
+Vollmodell mit 2.268.770 Dreiecken, keine Markierung, Methode „Außenkontur rekonstruieren“. Die Messkoordinaten, Ausschnitte und Kameradaten wurden nur für die nachträgliche Auswertung verwendet. Der Nutzer bestätigte am 15.12.2026, dass der innenliegende Kanal unter der Rinne gefüllt werden soll. Der benachbarte Durchgang bleibt frei. Die frühere Forderung nach unveränderten Höhen beider Wände gilt für die Innenfüllung deshalb nicht mehr. Die alte Messung wurde zusätzlich weitergeführt.
+
+### Schaft bei 100 %
+
+Ein Abschnitt mit 63 Querschnitten wurde neu aufgebaut. 5.354 Dreiecke wurden durch 8.732 ersetzt. Die Euleränderung von +61 entspricht der vorherberechneten Bilanz aus 21 Henkeln, vier ursprünglichen Teilstücken im Schnittbereich, neun inneren Endkonturen und sieben zusätzlichen Punktfächern. Die übrigen Änderungen behielten ihre Eulerzahl. Alle 13.022 gerichteten Randkanten der gesamten geänderten Fläche stimmen überein. Alle neuen Mantelflächen gehören zur selben zusammenhängenden Schale. Das Modell hat weiterhin 56 kantenverbundene Komponenten und 126 bereits zuvor als nichtmannigfaltig klassifizierte Kanteninzidenzen. Keine neuen offenen Kanten oder entarteten Dreiecke. Unter den geprüften geänderten Dreiecken vor der Reparatur sieben Überschneidungspaare, danach null.
+
+Bei 121 festen Querschnitten mit je 144 Richtungen traten im Original 2.213 und in R21 noch 2.174 Mehrfachtreffer auf. In R22 hatten alle 17.424 Strahlen im Prüffenster einen einzigen Austritt. Als zusätzliche Kennzahl sank die größte Abweichung eines radialen Messwerts vom Mittel seiner beiden Winkel-Nachbarn von 0,15062 auf 0,001405 mm. Die größte lokale Breitenänderung über die 32 geprüften Richtungen im Kern betrug 2,26 %. An den sieben bisherigen Ovalstationen änderten sich die große Breite um höchstens 0,00528 mm und die kleinere um höchstens 0,00472 mm. Wo alle ursprünglichen Bezugspunkte ersetzt wurden, wurden Mittelpunkt und Abmessungen in der gleichen Schnittebene auf eine eindeutige Entsprechung geprüft.
+
+An der früheren Kanalmitte mit 0,02863 mm Spaltweite liegt nun Material. Von den 39.444 ursprünglichen Mittelpunkten des Luftspalts lagen 39.093 im Material. 351 blieben am Ende des Abschnitts in Luft. Dafür wurde die Zahl aller Durchtritte vom Außenraum bis zu jeder Probe auf gerade oder ungerade geprüft. Die Anzahl ist keine Volumenquote. Eine vollständig lückenlose Füllung bis in den Anschluss ist nicht belegt.
+
+### Vergleich der Oberfläche bei 100 %
+
+Von 2.851 festen Bildmessungen am Schaft lagen im Original 31, bei R21 drei und bei R22 keine mehr als 0,05 mm unter der geschätzten Kontur. Die größte gemessene Tiefe sank von 0,09486 über 0,06235 auf 0,02049 mm. Die mittlere absolute Abweichung sank von 0,00861 über 0,00673 auf 0,00368 mm.
+
+Im gesamten Bildfeld einschließlich Ansatz blieben 33 von 8.786 Messwerten tiefer als 0,05 mm. Im Original waren es 99 und bei R21 noch 37. Die größte Tiefe am breiten Anschluss blieb bei 0,16157 mm. Gegenüber R21 verbesserten sich 1.354 absolute Abstände um mehr als 0,002 mm, 283 verschlechterten sich entsprechend. An 400 Messpunkten nahmen Überstände um mehr als 0,002 mm zu, maximal um 0,01879 mm. Die Zahl der Überstände von mehr als 0,01 mm sank von 1.035 auf 935. Die 8.786 Messungen beziehen sich auf geschätzte Schulterflächen, mehrere Messwerte können zum gleichen Krater gehören.
+
+Das Gesamtmodell hat nach diesem Lauf 2.272.658 Dreiecke. Die Volumenänderung beträgt insgesamt +0,07221 mm³, davon +0,01288 mm³ am neu aufgebauten Abschnitt. Die Dreiecksqualität im veränderten Bereich stieg im Median von 0,797 auf 0,839. Die dünnste Facette verschlechterte sich von 0,00473 auf 0,00289. Positionen außerhalb der bestätigten Bereiche sowie die Zuordnung beider Farbströme wurden gegen den Ausgangsstand geprüft. Browserexport, unabhängiger Rückimport und frisches Öffnen der 3MF ergaben vier Farben und die erwarteten Positionen und Farbwerte.
+
+### Stärkeregler und freier Durchgang
+
+| Stärke | Punkte bewegt | Tiefe Messwerte im Gesamtbild | Davon im Schaft | Innenproben in Material | Dauer bis zur Anzeige | Größte RSS-Summe |
+|---|---:|---:|---:|---:|---:|---:|
+| 100 % | 8.305 | 33 | 0 | 39.093 | 131,9 s | 2.113 MiB |
+| 75 % | 8.346 | 38 | 0 | 39.095 | 109,2 s | 2.077 MiB |
+| 25 % | 8.256 | 39 | 0 | 39.099 | 105,8 s | 2.152 MiB |
+
+Je ein automatisierter Chrome-Lauf mit SwiftShader auf dem Mac. Die Speichersummen sind Prozessstichproben. Sie enthalten auch gemeinsam genutzten Speicher. Die Läufe erfolgten teilweise parallel zu anderen Prüfungen. Die Zahlen sind keine isolierten Laufzeitvergleiche. Alle drei Läufe meldeten eine erreichte Prüfgrenze.
+
+Alle drei Stärken erhielten dieselben 97 Kanalflächen und 228 Nachbarflächen, 34.118 freie Hintergrundstrahlen und die Materialübergänge aller 65 Kontrollstrahlen an Station 11. An Station 7 blieben 63 von 65 Kontrollstrahlen innerhalb der bisherigen Grenze von 10⁻¹⁰ mm. Bei zwei Strahlen änderte sich der Austritt an der durch die neue Triangulierung geteilten Rückwand um 0,000000712 bzw. 0,000000072 mm in Richtung eines größeren Luftspalts. Der frühere Gleichheitstest ist damit an diesen beiden Strahlen nicht erfüllt. Die Reihenfolge und Orientierung der Übergänge sowie die ursprüngliche Zuordnung blieben gleich. Für diese Gegenprobe wurde eine Verengung unabhängig von der Größe ausgeschlossen.
+
+Am 0,486 mm langen benachbarten Luftweg ergaben 487 Proben einschließlich einer Schranke zwischen den Proben weiterhin mindestens 0,001872 mm freien Abstand. Die beiden Ausgangsstrahlen blieben frei. Bei 100 % sank der erste Abstand wie bei R21 von 0,009649 auf 0,009550 mm. Bei 75 % und 25 % blieb er unverändert. Der zweite Abstand betrug jeweils 0,004790 mm. Diese Werte sind Abstände der Prüflinien zur Oberfläche. Ein Probedruck steht aus.

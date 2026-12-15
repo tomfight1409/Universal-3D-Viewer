@@ -61,3 +61,7 @@ Die neue Flankensuche ist auf den automatischen Tiefenmodus mit positiver Füllh
 ## R21 · Beidseitige Korrektur
 
 Vor dem Absenken prüfen, ob eine Erhebung auch gegenüber den lokalen Nachbarn und entlang des Profils belegt ist. Änderungen an gesunden Stellen und Überstände separat auswerten. Eine niedrigere mittlere Abweichung kann beides verdecken. [Prüfung](Docs/RepairValidation.md)
+
+## R22
+
+Die Vollkörperoption kann die Topologie ändern. Innenporen, ungewollte zusätzliche Hohlräume und benachbarte Durchgänge separat prüfen. Eine geschlossene Dreieckshülle allein ist kein Nachweis eines massiven Querschnitts. [Verfahren und Grenzen](Docs/LocalSurfaceRepair.md)

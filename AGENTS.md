@@ -195,3 +195,7 @@ Bei Eingriffen an eingedrückten Flanken dieselbe Falte frei, gekapselt und mit 
 ## R21 · Außenkontur
 
 Standard und Tiefenreparatur getrennt erhalten. In der Konturautomatik muss die Markierung bereits vor der Freigabe den erkannten Umfang zeigen. Für den Abtrag die fehlerfreie Seite eines einseitig beschädigten Ovals und zusätzlich ein gleiches Profil mit echten Erhöhungen prüfen. Beim Gesamtmodell die gesamte Prüffläche, den umlaufenden Abschnitt und den benachbarten Luftweg getrennt auswerten. [Messverfahren](Docs/TrikeValidation.md)
+
+## R22 · Automatischer Vollkörper
+
+Nur im Gesamtmodell mit „Außenkontur rekonstruieren“. Innere Porosität und den freien Durchgang neben dem Bauteil getrennt prüfen. Der Nutzer hat für das Referenzmodell die Füllung des feinen Innenkanals ausdrücklich bestätigt. Seine früheren Wandhöhen bleiben als Ausgangsmessung erhalten. Bei einem Vollkörper den Materialzustand an den ursprünglichen Luftproben, umlaufende Querschnitte, die gerichtete Naht und die erwartete Euleränderung messen. Die beiden Ausgänge und der gesamte benachbarte Luftweg bleiben geschützt. [Abnahme](Docs/TrikeValidation.md)
