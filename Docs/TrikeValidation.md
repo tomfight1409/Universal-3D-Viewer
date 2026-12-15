@@ -484,3 +484,34 @@ Als reproduzierbare Eingabe diente der wieder importierte vierfarbige Browserexp
 Die 97 Flächen des Nachbarwegs und die 228 Flächen des erweiterten Prüfbereichs wurden über beide Elternzuordnungen bis zur Ursprungsgeometrie zurückverfolgt. Bei R22 war eine der 228 verändert, bei R22a alle geometrisch identisch. Die 487 Proben des 0,486 mm langen Wegs ergeben weiterhin mindestens 0,001872 mm freien Abstand einschließlich der Schranke zwischen Messpunkten. Beide Ausgangsstrahlen bleiben frei mit Abständen von 0,009649 und 0,004790 mm. Alle 34.118 freien Bildstrahlen bleiben frei.
 
 Bei Station 11 unterscheiden sich sechs von 65 Kontrollstrahlen gegenüber R11. Alle 65 entsprechen dem R22-Nachlauf. Bei Station 7 ändern sich zwei Rückwandtreffer um weniger als 0,00000025 mm. Zahl und Reihenfolge der Übergänge bleiben erhalten. Die strikte Gleichheitsprobe gegenüber R11 ist damit nicht überall erfüllt. Zu den Grenzen gehören außerdem die gemeldete Prüfgrenze, frühere nichtmannigfaltige Modellstellen und der fehlende Probedruck.
+
+## R23 · 15.12.2026 · Breiter Anschluss
+
+Zwei vollständige Läufe über „Gesamtes Modell reparieren“ mit „Außenkontur rekonstruieren“, Stärke 100 %, ohne Markierung. Je ein Lauf am vierfarbigen Original und am früheren Tiefenreparatur-Export. Vergleich je Eingang gegen R22a. Beim Original ist der R22-Vergleichsstand durch den vorigen bytegleichen Kontrolllauf belegt. Die Kameradaten, Strahlen und Prüfbereiche werden nur für die nachträgliche Auswertung verwendet.
+
+| Messung | Original | Vorrepariert |
+|---|---:|---:|
+| Dreiecke vor und nach R23 | 2.268.770 → 2.272.658 | 2.269.288 → 2.273.018 |
+| Punkte bewegt, davon zusätzlich am Anschluss | 8.540 / 235 | 8.420 / 262 |
+| Zusätzlich berührte Dreiecke | 834 | 934 |
+| Median der zusätzlichen Bewegung in mm | 0,00221 | 0,00209 |
+| Größte zusätzliche Bewegung in mm | 0,00736 | 0,00736 |
+| Zusätzlicher Volumenzuwachs in mm³ | 0,000772 | 0,000784 |
+| Kanten über 60° im Zusatzbereich, R22a → R23 | 92 → 80 | 90 → 76 |
+| Median des Kantenwinkels | 15,87° → 13,19° | 13,77° → 11,60° |
+| Resttiefe über 0,01 mm von 8.786 Bildproben | 791 → 732 | 747 → 696 |
+| Resttiefe über 0,02 mm | 290 → 277 | 294 → 276 |
+| Resttiefe über 0,05 mm | 33 → 33 | 35 → 35 |
+| Absoluter Fehler um mehr als 0,002 mm kleiner / größer | 269 / 53 | 254 / 35 |
+| Überhöhung über 0,01 mm | 935 → 944 | 965 → 976 |
+| Überhöhung über 0,02 mm | 119 → 119 | 120 → 120 |
+
+Die stärkste örtliche Verbesserung im registrierten Vergleich am Original beträgt rund 0,011 mm entlang des Bildstrahls. Der kleine Einbruch dort sinkt von 0,01891 auf 0,00795 mm. Eine andere Probe verschlechtert sich um 0,00751 mm. Die größte Überschreitung der geschätzten Kontur bleibt 0,03920 mm. Die Proben mit Resttiefe über 0,05 mm bleiben unverändert, maximal 0,16157 mm am Luftweg. Die Stichproben sind keine Anzahl von Löchern. Die geschätzte Referenzfläche ist keine bekannte Konstruktionsfläche.
+
+**Luftweg und Schaft.** In beiden Fällen blieben alle 97 Kerndreiecke und alle 228 Dreiecke der erweiterten Prüfung geometrisch identisch zum Original. Der 0,486 mm lange Weg bleibt mit 487 Abstandsproben und Zwischenraumschranke durchgängig. Die untere Schranke des Abstandes beträgt weiter 0,001872 mm. Die freien Ausgangsstrahlen haben beim Original 0,009550 und 0,004790 mm Abstand, beim Zwischenstand 0,009649 und 0,004790 mm. In 121 Schaftquerschnitten mit 17.424 Richtungen keine zusätzlichen Übergänge. Von 39.444 ursprünglichen inneren Luftproben liegen 39.093 bzw. 39.133 im Material. Eine kleine Restzone an der Naht bleibt.
+
+**Abweichungen an der Sichtkontur.** Vom Original aus bleiben alle 34.118 registrierten freien Bildstrahlen frei. Beim vorreparierten Stand sind 34.112 frei. Sechs streifende Bildstrahlen treffen jetzt die äußere Silhouette derselben großen Hintergrundfläche. Im gesamten Bild bleiben neun getrennte Hintergrundbereiche erhalten. Die 65 Profile an Station 7 stimmen in beiden Fällen mit R22a überein. An Station 11 ändern sich gegenüber R22a 25 bzw. 12 Profile. Darunter liegt jeweils ein streifender Strahl mit zwei zusätzlichen Oberflächentreffern vor dem früheren ersten Treffer. Der mittlere Strahl bleibt unverändert. Eine vollständige Gleichheit aller Kontrollstrahlen ist nicht gegeben.
+
+**Integrität.** Beide bisherigen Ersatznetze, Elternzuordnungen und alle schon in R22a festgelegten Verschiebungen sind bytegleich erhalten. Außerhalb der Bearbeitungsmaske unveränderte Geometrie, keine neue Nullfläche, 3.935 bzw. 2.774 identische orientierte Anschlusskanten, keine nachgewiesenen neuen Schnittpaare im untersuchten Änderungsbereich. Abbruch, zwei Sicherungen, Wiederherstellung und erneuter Browserimport der 3MF mit vier Farben und je 70 identischen Geometrie- und Farbblöcken geprüft. Das vorhandene Modell hat weitere Problemstellen. Die Suche meldet in beiden Läufen ihre Prüfgrenze.
+
+**Laufzeit.** Lokaler automatisierter Chromium-Lauf auf dem Mac mit Software-WebGL, je eine Messung pro Eingang. 102,36 bzw. 105,59 Sekunden bis zur Reparatur. Die höchsten stichprobenartig summierten RSS-Werte der Browserprozesse lagen bei 2.180 bzw. 2.107 MiB. Gemeinsame Speicherseiten können mehrfach gezählt sein. Keine Gerätezusage. Safari 26.3 im iPhone-17-Pro-Simulator nur an synthetischer Geometrie geprüft. Kein realer iPhone- oder Drucktest.

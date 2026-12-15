@@ -203,3 +203,7 @@ Nur im Gesamtmodell mit „Außenkontur rekonstruieren“. Innere Porosität und
 ## R22a · Automatik nach einer Tiefenreparatur
 
 Original und wieder importierten Zwischenstand getrennt über „Gesamtes Modell reparieren“ testen. Bei einer zweiten Achsmessung keine zusätzliche Kontur als Formstütze übernehmen. Alle Sicherheitsprüfungen wiederholen, einschließlich Außenweg und seiner beiden Ausgänge. Prüf-IDs nach jedem Export über die Elternzuordnung abgleichen. [Nachlauf](Docs/TrikeValidation.md)
+
+## R23 · Breite Profilanschlüsse
+
+Bei Änderungen an der Anschlusskorrektur den breiten Innenmantel, nahe Fremdflächen, offene Kanten, beide Farbströme und den Abbruch bei erschöpftem Budget prüfen. Beim unmarkierten Trike-Lauf Original und vorreparierten Stand getrennt gegen R22a messen. Vorherige Verschiebungen, Ersatzdaten, freie Wege und Resttiefen unabhängig von der Anzahl bewegter Punkte auswerten. [Messverfahren](Docs/TrikeValidation.md)

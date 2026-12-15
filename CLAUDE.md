@@ -65,3 +65,7 @@ Beim Review der Konturkorrektur echte Stützflächen von der Reservierung eines 
 ## R22 · Prüfschwerpunkt
 
 Bei Vollkörperänderungen zuerst [Remeshing](Docs/Remeshing.md) und [Referenzprüfung](Docs/TrikeValidation.md) lesen. Besonders auf mehrdeutige Innenkonturen, freistehende Teile im Arbeitsvolumen, Durchgänge außerhalb der Außenhaut, Rückfall bei Konflikten und die unveränderten Importfarben achten. Die Prüfgeometrie bleibt lokal.
+
+## R23 · Prüfauftrag
+
+Bei `surface-joint-v214.js` auf Erhalt aller früheren Hübe, Farb- und Stützflächen sowie der Konturen des freien Nachbarwegs achten. Die Zusatzflächen dürfen keine alten Verfahren erweitern. [Review und Grenzen](Docs/ClaudeReview.md)

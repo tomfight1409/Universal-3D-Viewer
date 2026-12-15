@@ -431,6 +431,8 @@ function scan(g,options,progress=()=>{}){
  if(result.depth&&options.solid&&options.contour&&strengths.reconstruct>0){
   const solid=root.SurfaceSolid214||(typeof require==='function'&&require('./surface-solid-v214.js'));
   result.solid=solid.prepare(g,result.depth.tracks,options,(_,s)=>progress(.999,s));
+  const joint=root.SurfaceJoint214||(typeof require==='function'&&require('./surface-joint-v214.js'));
+  if(joint.collect(g,result.solid.plans,result.solid.faces))result.solid.limited=true;
   result.solid.extra=[...result.solid.faces].filter(f=>!faces.has(f));
   result.stats.limited||=result.solid.limited;
   for(const f of result.solid.extra)faces.add(f);
@@ -818,7 +820,11 @@ function repair(g,scan,options,progress=()=>{}){
   const base=caps.withheld.size?root.SurfaceGroove214.withoutDisks(out,caps.withheld):out;
   if(!plans.length)return base;
   const joined=solid.combine(g,base,plans);
-  if(joined.fit.stats.depth?.solid?.length===plans.length)return joined;
+  if(joined.fit.stats.depth?.solid?.length===plans.length){
+   const joint=root.SurfaceJoint214||(typeof require==='function'&&require('./surface-joint-v214.js'));
+   progress(.999,'Rundung an breiten Anschlüssen prüfen');
+   return joint.apply(g,plans,joined,faces,options,stationary);
+  }
   // A later operation approached a reserved sleeve. Recompute once without
   // any reservation rather than leaving a gap in the previous repairs.
   return repair(g,{...scan,solid:{...scan.solid,plans:[]}},initialOptions,progress);

@@ -419,3 +419,9 @@ Offen bleiben 33 tiefe Bildmessungen bei voller Stärke, geringe Luftreste an de
 Das Fehlerbild aus dem wieder importierten Zwischenstand nachgestellt. Die normale Suche endete vor dem porösen Abschnitt. Nach lokaler Prüfung der kleinen Zusatzkontur darf der Worker die Achse einmal neu bestimmen. Kein neuer Regler. Der Hinweis bei fehlendem Vollkörper empfiehlt bei Vorreparaturen die Originaldatei. Getrennte Beta mit neuem Cache.
 
 Gesamtmodell bei 100 % ohne Markierung auf Original und Zwischenstand geprüft. Auf dem Zwischenstand ein Vollkörper, 8.158 bewegte Punkte und 127 Absenkungen. Zusätzliche Materialübergänge in 0 statt 48 von 121 Schaftquerschnitten. Nachbarweg und beide Ausgänge frei. Am breiten Übergang bleiben 35 tiefe Messwerte. Die allgemeine Prüfgrenze wird weiter gemeldet. [Prüfung](RepairValidation.md) und [Messwerte](TrikeValidation.md).
+
+## R23 · 15.12.2026 · Flache Dellen am breiten Anschluss
+
+Entwicklungszweig `codex/v214-r23-anschluss` ab `e0af8a7`. Erster Versuch verworfen, nachdem sieben geschützte Flächen mitbewegt wurden. Zusätzliche Höhenkorrektur nur bei belegter Verbreiterung und freier Normalrichtung. Keine weiteren Regler. Nach dem unabhängigen Review die Gegenwandprüfung über das gesamte lokale Netz erweitert.
+
+Am Original 235 zusätzliche Anhebungen, am vorreparierten Trike 262. Die Anzahl schroffer Kanten sinkt. Alle 228 kontrollierten Flächen des Nachbarwegs bleiben erhalten. Die 33 bzw. 35 tiefsten Bildproben bleiben unverändert. Kleine Überschreitungen der Sollfläche und sechs veränderte Silhouettenpixel beim Zwischenstand bleiben dokumentiert. 220 Node- und acht Python-Tests bestanden. [Modellmessung](TrikeValidation.md) und [Review](ClaudeReview.md).

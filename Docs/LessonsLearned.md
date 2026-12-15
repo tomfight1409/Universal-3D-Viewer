@@ -211,3 +211,9 @@ Die erste kurze Rekonstruktion hat gleichzeitig die Reparatur einer Mulde am Ans
 Die Tiefenreparatur änderte die geschätzte Achsrichtung am selben Startdreieck geringfügig. Eine Schnittebene traf daraufhin die Spitze einer Falte als zusätzliche positive Kontur. R22 beendete die Suche vor den Poren. Bei der kurzen Strecke blieben alle vier Anschlussversuche ohne die erforderlichen inneren Verbindungen. Höhere Glättungsstärke hilft dabei nicht.
 
 Markierungsfreie Reparaturen auch auf einem exportierten Zwischenstand testen. Bei einer streifenden Ebene zuerst die lokale Verbindung und beide benachbarten Schnitte belegen, dann die Achse unabhängig neu schätzen und alle Prüfungen wiederholen. Auf dem untersuchten Schaft sank die Zahl der Schnitte mit zusätzlichen Materialübergängen von 48 auf null. Die Grenzwerte sind Heuristiken. [Messungen und Grenzen](TrikeValidation.md)
+
+## R23 · Innenwand und Mulde unterscheiden
+
+Am Trike verschob ein erster Versuch zwei Punkte an sieben Dreiecken der erweiterten Durchgangsprüfung. Eine positive Abweichung zur Nachbarschaft reicht als Füllkriterium nicht aus. Auch die einem Hohlraum zugewandte Wand ist konkav. Die Korrektur jetzt auf die belegte Verbreiterung außerhalb des Halses beschränken, die eigene zusammenhängende Umgebung zur Höhenbestimmung verwenden und die Normalrichtung auf Gegenwände im ganzen lokalen Prüfnetz prüfen. Ein früher abgebrochener Strahl ließ eine weiter entfernte Bohrungswand unberücksichtigt.
+
+Im Original blieben danach 228 von 228 kontrollierten Dreiecken unverändert. Weniger schroffe Kanten und flachere kleine Dellen traten zugleich mit 33 unveränderten tiefen Bildproben auf. Anzahl bewegter Punkte und mittlere Glättung ersetzen daher keine Tiefenmessung oder Prüfung eines durchgehenden Luftwegs. Die Grenzwerte sind dimensionslose Suchparameter des Viewers. Sie sind keine Fertigungsmaße. [Digitale Messung](TrikeValidation.md).

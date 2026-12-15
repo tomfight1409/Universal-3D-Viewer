@@ -65,3 +65,7 @@ Vor dem Absenken prüfen, ob eine Erhebung auch gegenüber den lokalen Nachbarn 
 ## R22
 
 Die Vollkörperoption kann die Topologie ändern. Innenporen, ungewollte zusätzliche Hohlräume und benachbarte Durchgänge separat prüfen. Eine geschlossene Dreieckshülle allein ist kein Nachweis eines massiven Querschnitts. [Verfahren und Grenzen](Docs/LocalSurfaceRepair.md)
+
+## R23
+
+Positive lokale Krümmung kann auch an einer Innenwand auftreten. Änderungen der Anschlusskorrektur immer an einer beabsichtigten Öffnung mit weiter entfernter Gegenwand und an einer echten Delle prüfen. Glattere Kanten und tiefste Reststellen getrennt berichten.

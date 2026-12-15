@@ -199,3 +199,11 @@ In der zweiten Runde prüfte Claude den Kern und dessen Integration lesend. Übe
 Zwei lesende Runden mit der lokalen CLI. Claude wies auf die Gefahr hin, kleine fremde Spitzen mit dem Mantel zu vereinigen. Die zusätzliche Kontur bleibt ein Ausschlussgrund für diesen Schnitt. Nur bei reziproker Kantenverbindung im engen Schnittband und zwei passenden Nachbarschnitten darf eine unabhängige Achsmessung beginnen. Die Insel fließt nicht als Stützprofil ein. Die zweite Messung muss selbst alle Schutzprüfungen bestehen.
 
 Im Review die Anrechnung der Arbeit auf das gemeinsame Budget und die explizite Prüfung auf vorhandene Enden übernommen. Im Code nachgeprüft, dass die Flächensumme doppelt zählt, beide Schnittlisten vorliegen und der Wiederholungszweig keinen ungültigen Track indiziert. Die geometrische Abnahme erfolgte separat auf dem Mac.
+
+## R23 · 15.12.2026 · Verbreiterungen und Bohrungen
+
+Claude Code war angemeldet. Zwei rein beratende CLI-Runden ohne Werkzeuge oder private Modelle. Die Entwurfsempfehlung war, eine Vertiefung nur bei gesichertem Rand zu ergänzen und den Luftweg nach der Quantisierung zu vermessen. Für diesen Schritt genügt eine begrenzte Anhebung im bestehenden Netz. Ein vollständiger volumetrischer Verschluss oder eine universelle Luftwegklassifikation wurde nicht umgesetzt.
+
+Im Review wurde eine Lücke an breiteren Bohrungen deutlich. Ein kurzer Strahl vor einer konkaven Innenwand konnte die Gegenseite verfehlen. Jetzt prüft ein Halbstrahl den gesamten lokalen Netzausschnitt. Ein synthetischer breiter Innenmantel ist als Gegenprobe hinzugekommen. Die Hinweise zu zusätzlichen Suchflächen und zur Gruppenprüfung wurden am Code nachverfolgt. Zusätzliche Farbindexeinträge werden durch `solid.reserve` vor den früheren Verfahren entfernt. `sweptBoxes` berücksichtigt die neuen Punkte als strenge Prüffälle. Bekannte Budgetfehler verwerfen nur die Zusatzkorrektur. Ein pauschales Abfangen unerwarteter Programmfehler wurde verworfen.
+
+Die ergänzende lesende Codex-Prüfung führte zu ausdrücklichen Sperren für frühere Verschiebungen und Stützflächen, einer lokalen Farbindextabelle und dem Ausschluss der Suchmengen aus dem Ergebnisbericht. Die Sollhöhe leitet sich nur aus dem eigenen zusammenhängenden Dreiecksfächer ab. Die Prüfung auf den Originalgeräten bleibt offen.

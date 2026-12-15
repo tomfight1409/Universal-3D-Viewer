@@ -439,7 +439,8 @@ function loft(ctx,lo,hi,strength,maxMove){
  check(volume>0&&volume<.28*reference,'volume');
  const data={replace,child,parents,kind};
  try{Mesh.validateMesh(g,data,{maxMove,solid:true});}catch(e){if(!e.geometryValidation)throw e;reject(e.message);}
- const axis={n:t.F.n,origin:t.F.origin,low:lo.h,high:hi.h};
+ const axis={n:t.F.n,origin:t.F.origin,low:lo.h,high:hi.h,r:t.r,
+  ends:[lo,hi].map(s=>world(s.h,s.x,s.y))};
  axis.low-=.015*t.r;axis.high+=.015*t.r;
  return {...data,axis,volume,bounds,handles,parts:zone.parts,split:zone.split,caps:lo.loops.length+hi.loops.length,euler:lo.loops.length+hi.loops.length-zone.chi+zone.split,maxGauge,maxChange,rows:rows.length};
 }
@@ -605,7 +606,7 @@ function combine(g,base,plans){
  const patch={replace:join(Uint32Array,patches.map(p=>p.replace)).sort(),
   parents:join(Uint32Array,patches.map(p=>p.parents)),positions:join(Float32Array,patches.map(p=>p.positions))};
  const pocketBounds=join(Float32Array,[boxes,...valid.map(p=>p.bounds)]);
- const solid=valid.map(({patch,bounds,axis,...metrics})=>({...metrics,source:patch.replace.length,children:patch.parents.length}));
+ const solid=valid.map(({patch,bounds,axis,joints,...metrics})=>({...metrics,source:patch.replace.length,children:patch.parents.length}));
  const stats={...base.stats,...base.fit.stats,depth:{...base.fit.stats.depth,solid}};
  return {...base,stats,faces,fit:{...base.fit,patch,pocketBounds,reason:'',reasonCode:undefined,stats}};
 }

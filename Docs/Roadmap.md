@@ -211,3 +211,7 @@ Die tiefe Reststelle am Übergang bleibt offen. Nächste getrennte Untersuchung 
 ## Nach R22 · Anschluss an Verzweigungen
 
 Die Außenhaut am Schaft ist deutlich ruhiger. Der breite, verzweigte Ansatz bleibt eine eigene Aufgabe. Zuerst eine seitliche Rekonstruktion mit explizit festgehaltenen Durchgangswänden testen. Bei gleicher Kameraposition die bisher tiefste Mulde am Ansatz, neue Überstände und die letzten Luftproben am Übergang gemeinsam auswerten. Vor einer stabilen Freigabe am echten iPhone mit dem vollständigen Modell prüfen.
+
+## Nach R23 · Grenzfälle am breiten Anschluss
+
+Für die verbliebenen tiefen Stellen den gesamten Verlauf zwischen den Mündungen bestimmen. Zunächst auf synthetischen Verzweigungen prüfen, ob eine lokal ersetzbare Sackmulde und ein Durchgang mit identisch aussehender Mündung zuverlässig getrennt werden. Erst danach eine größere Ersatzfläche mit festem Durchgangsrand erproben. Bei den bisherigen Kontrollen auch Anhebungen über die geschätzte Sollfläche mitzählen.
