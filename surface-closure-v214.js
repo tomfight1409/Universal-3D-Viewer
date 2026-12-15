@@ -386,17 +386,196 @@ function closeMouths(g,plan,opt,pos,locked,base,stationary,columns,progress,rese
  report.limited||=stats.limited;base.stats.limited||=report.limited;
  return Basin.combine(base,extra,acceptedBoxes,report);
 }
-function apply(g,plan,opt,pos,locked,base,stationary,columns=[],progress=()=>{}){
+// A folded sidewall may border a passage. Keep its exact opening and
+// connectivity: redistribute only a recessed centre inside a fixed fan.
+// Two changes of crease sign distinguish a wrinkled lip from a plain fold.
+function wrinkled(g,v,threshold){
+ const {idx,neighbors,normals:n,offsets,inc}=g;
+ let positive=0,negative=0;
+ for(let j=offsets[v];j<offsets[v+1];j++){
+  const i=3*inc[j],k=idx[i]===v?0:idx[i+1]===v?1:2,h=3*neighbors[i+k];
+  if(h<0)return false;
+  const cos=n[i]*n[h]+n[i+1]*n[h+1]+n[i+2]*n[h+2];
+  if(cos<.55)return false;
+  if(cos>threshold)continue;
+  const p=3*idx[i+(k+2)%3],q=3*v,x=g.xyz;
+  if(n[h]*(x[p]-x[q])+n[h+1]*(x[p+1]-x[q+1])+n[h+2]*(x[p+2]-x[q+2])>0)positive++;
+  else negative++;
+ }
+ return positive>=2&&negative>=2;
+}
+// A counterwall must belong to this same local fold. A close parallel
+// part, an ambiguous first hit or a long path around an opening won't do.
+function counterwall(g,ids,p,N,L,budget){
+ let limit=2*L,hit=-1;
+ const box=Basin.bounds([p,add(p,N,limit)]);
+ if(!Spatial.queryGroup(g,box,f=>{
+  if(ids.has(f))return;
+  const t=Spatial.rayTriangle(p,N,Spatial.points(g,f));
+  if(t<limit){hit=f;limit=t;}
+ },budget)||hit<0||limit<.65*L||dot(normal(g,hit),N)>-.75)return;
+ const path=new Map(Array.from(ids,f=>[f,-1]));
+ let front=[...ids];
+ for(let depth=0;depth<8&&front.length;depth++){
+  const next=[];
+  for(const f of front)for(let k=0;k<3;k++){
+   const h=g.neighbors[3*f+k];
+   if(h<0||path.has(h)||!tri(g,h).every(w=>norm(sub(point(g,w),p))<=4*L))continue;
+   if(!g.neighbors.subarray(3*h,3*h+3).includes(f))continue;
+   path.set(h,f);next.push(h);
+   if(h===hit){
+    const support=[];
+    for(let i=hit;i>=0;i=path.get(i))support.push(i);
+    return {limit,support};
+   }
+   if(path.size>256)return;
+  }
+  front=next;
+ }
+}
+function rimSites(g,sensitivity){
+ const faces=new Set(),sites=[],rays={left:4000000};
+ const threshold=Math.cos((22-4*sensitivity)*Math.PI/180);
+ let limited=false,examined=0;
+ for(let v=0;v<g.vertices;v++){
+  const n=g.offsets[v+1]-g.offsets[v];
+  if(n<4||n>9||!wrinkled(g,v,threshold))continue;
+  if(++examined>180000||rays.left<=0||sites.length>=1400||faces.size>=50000){limited=true;break;}
+  const ids=new Set(fan(g,v)),d=R.boundaryDisk(g,ids);
+  if(!d||d.ring.length!==n||d.vertices.size!==n+1||d.ring.includes(v))continue;
+  const p=point(g,v),u=d.ring.map(w=>sub(point(g,w),p)),L=quant(u.map(norm));
+  if(!(L>0)||u.some(a=>norm(a)<.4*L||norm(a)>2*L))continue;
+  const N=unit([...ids].reduce((a,f)=>add(a,normal(g,f),g.areas[f]),[0,0,0]));
+  const mean=u.reduce((a,q)=>add(a,q,1/n),[0,0,0]),rise=dot(mean,N);
+  // A convex combination of the fixed neighbours is also a cap on lift.
+  // Only add material, including on the steep side of a saddle.
+  if(!(rise>.035*L&&rise<=.25*L&&norm(mean)<=.45*L)||
+     [...ids].some(f=>dot(normal(g,f),N)<.8||dot(normal(g,f),mean)<.005*L))continue;
+  const collar=new Set();
+  for(const w of d.vertices){
+   if(g.offsets[w+1]-g.offsets[w]>32){collar.clear();break;}
+   for(const f of fan(g,w))collar.add(f);
+  }
+  if([...collar].filter(f=>dot(normal(g,f),N)<.35).length<3)continue;
+  const wall=counterwall(g,ids,p,N,L,rays);
+  if(!wall||norm(mean)>.2*wall.limit)continue;
+  for(const f of wall.support)collar.add(f);
+  for(const f of collar)faces.add(f);
+  sites.push({v,ids:[...ids],ring:d.ring,collar:[...collar],mean,N});
+ }
+ return {sites,faces,limited:limited||rays.left<=0};
+}
+// A local fold may be inside an enclosed cavity. Require two neighbouring
+// oblique directions out of the entire group, both before and after lift.
+// The frame follows the fan, independent of the current camera and RGB.
+function exposedLip(g,previous,ids,p,q,N,ring,rays){
+ const skip=new Set(ids),V=unit(cross(N,sub(point(g,ring[0]),p))),U=cross(V,N);
+ let last=false,first=false;
+ for(let i=0;i<24;i++){
+  const a=i*Math.PI/12,d=unit(add(add(N,U,1.5*Math.cos(a)),V,1.5*Math.sin(a)));
+  const free=ids.every(f=>dot(normal(g,f),d)>.05)&&
+   Spatial.clearRay(g,p,d,skip,rays)&&Spatial.clearRay(g,q,d,skip,rays)&&
+   (!previous||Spatial.clearRay(previous,p,d,null,rays)&&Spatial.clearRay(previous,q,d,null,rays));
+  if(rays.left<=0)return false;
+  if(free&&last)return true;
+  if(!i)first=free;
+  last=free;
+ }
+ return first&&last;
+}
+function applyRims(g,plan,opt,pos,locked,base,stationary,columns,reserved){
+ const Fit=root.SurfaceFit214||(typeof require==='function'&&require('./surface-fit-v214.js'));
+ const report=base.stats.depth,stats=report.rims={candidates:plan.sites.length,accepted:0,filtered:0,limited:plan.limited};
+ const strength=opt.fillHeight*opt.deepStrength*(opt.toolStrengths?.fill??1);
+ if(!(strength>0&&strength<=1)||!plan.sites.length)return base;
+ if(base.faces.length+(base.fit.patch?.parents.length||0)>200000){
+  base.stats.limited=report.limited=stats.limited=true;return base;
+ }
+ const previous=Basin.previousGeometry(g,base),prior=new Set(base.faces),boxes=[],moves=new Map();
+ const rays={left:12000000},sharedBudget={left:6000000,angles:2000000};
+ let max=0;
+ for(const {v,ids,ring,collar,mean,N} of plan.sites){
+  if(rays.left<=0||sharedBudget.left<=0||sharedBudget.angles<=0){stats.limited=true;break;}
+  if(locked.has(v)||ring.some(w=>locked.has(w))||ids.some(f=>stationary.has(f)))continue;
+  const i=pos.get(ids[0]);
+  if(i===undefined||opt.current[i]>0xffffff||opt.original[i]>0xffffff||collar.some(f=>{
+   const j=pos.get(f);
+   return j===undefined||prior.has(f)||reserved.has(f)||opt.current[j]!==opt.current[i]||opt.original[j]!==opt.original[i];
+  }))continue;
+  // Keep a small reserve for Float32 rounding. Check the signed limit
+  // again on the actual coordinates returned by the safety pass.
+  const p=point(g,v),target=add(p,mean,.99*Math.min(1,opt.maxMove/norm(mean))).map(Math.fround);
+  if(norm(sub(target,p))>opt.maxMove)continue;
+  const support=new Set(),budget={rays,walk:62000};
+  if(!Foot.verifyBackedDisk(g,ids,collar,N,budget,support)||[...support].some(f=>prior.has(f)||reserved.has(f))){
+   if(budget.walk<=0)stats.limited=true;
+   continue;
+  }
+  const trial=new Map([[v,target]]);
+  const guard=()=>Fit.guardLift(g,trial,{wallBlocked:0,reducedSteps:0,foldBlocked:0},{strictWall:true,sharedBudget});
+  try{
+   guard();
+   // Scale the approved step, not the raw proposal. Recheck the actual
+   // intermediate mesh as crease angles need not vary monotonically.
+   if(strength<1&&trial.has(v)){
+    const full=sub(trial.get(v),p);
+    trial.set(v,add(p,full,strength).map(Math.fround));
+    guard();
+    if(trial.has(v)&&dot(sub(trial.get(v),p),N)>dot(full,N))continue;
+   }
+  }catch(e){
+   if(/Prüfbudget/.test(e.message)){stats.limited=true;break;}
+   if(/Kein stabiler überlappungsfreier Vorschlag/.test(e.message))continue;
+   throw e;
+  }
+  if(!trial.has(v))continue;
+  const q=trial.get(v),step=sub(q,p),dist=norm(step);
+  if(!(dist<=opt.maxMove&&dot(step,N)<=strength*dot(mean,N))||
+     ids.some(f=>!(dot(normal(g,f),step)>0)))continue;
+  // The strict guard sees the original mesh. Keep its entire clearance
+  // volume separate from any replacement geometry and earlier sweeps.
+  const box=Basin.bounds([p,add(p,step,4.001),...ring.map(w=>point(g,w))]);
+  if(columns.some(a=>Basin.overlaps(a,box))||boxes.some(a=>Basin.overlaps(a,box)))continue;
+  let free=true;
+  if(previous&&(!Spatial.queryGroup(previous,box,()=>{free=false;return false;},rays)||!free))continue;
+  if(!exposedLip(g,previous,ids,p,q,N,ring,rays))continue;
+  boxes.push(box);
+  for(const f of collar)reserved.add(f);
+  for(const f of support)stationary.add(f);
+  if(!matchesRange(g,ring,opt.craterRange)){stats.filtered++;continue;}
+  moves.set(v,q);max=Math.max(max,dist);
+ }
+ if(stats.limited||rays.left<=0)base.stats.limited=report.limited=stats.limited=true;
+ if(!moves.size)return base;
+ const {fit}=base,vertices=new Uint32Array(fit.vertices.length+moves.size),positions=new Float32Array(3*vertices.length);
+ vertices.set(fit.vertices);positions.set(fit.positions);
+ const changed=new Set(base.faces);let i=fit.vertices.length;
+ for(const [v,q] of moves){
+  vertices[i]=v;positions.set(q,3*i++);
+  for(const f of fan(g,v))changed.add(f);
+ }
+ stats.accepted=moves.size;
+ report.maxShift=Math.max(report.maxShift,max);
+ const updated={...base.stats,acceptedVertices:vertices.length,filled:(base.stats.filled||0)+moves.size,
+  maxDisplacement:Math.max(base.stats.maxDisplacement,max)};
+ return {...base,faces:Uint32Array.from(changed).sort(),stats:updated,fit:{...fit,vertices,positions,stats:updated,reason:''}};
+}
+
+function apply(g,plan,opt,pos,locked,base,stationary,columns=[],progress=()=>{},additional){
  const height=opt.fillHeight??0;
  if(!Number.isFinite(height)||height<0||height>1)throw Error('Ungültige Füllhöhe.');
  if(!height)return closeMouths(g,plan,opt,pos,locked,base,stationary,columns,progress);
  if(!plan.heightSites)throw Error('Füllhöhe geändert. Bitte erneut untersuchen.');
  const reserved=new Set();
  const closed=closeMouths(g,plan,opt,pos,locked,base,stationary,columns,(p,s)=>progress(.4*p,s),reserved);
- return E.apply(g,{sites:plan.heightSites,limited:plan.heightLimited,searchMs:0},opt,pos,locked,closed,
-  stationary,(p,s)=>progress(.4+.6*p,s),columns,null,{reserved,matchesRange,isolated:plan.isolated,isolatedReference});
+ const filled=E.apply(g,{sites:plan.heightSites,limited:plan.heightLimited,searchMs:0},opt,pos,locked,closed,
+  stationary,(p,s)=>progress(.4+.5*p,s),columns,null,{reserved,matchesRange,isolated:plan.isolated,isolatedReference});
+ if(!plan.rims)return filled;
+ progress(.9,'Eingedrückte Flanken und Durchgänge absichern');
+ const all={get:f=>pos.get(f)??additional?.get(f)};
+ return applyRims(g,plan.rims,opt,all,locked,filled,stationary,columns,reserved);
 }
-const api={prepare,apply};
+const api={prepare,apply,rimSites};
 root.SurfaceClosure214=api;
 if(typeof module==='object')module.exports=api;
 })(globalThis);

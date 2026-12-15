@@ -130,6 +130,36 @@ function rayTriangle(origin,dir,tri){
   if(u<0||v<0||u+v>1)return Infinity;
   const d=dot(ac,q)/det;return d>0?d:Infinity;
 }
+// Open half-ray against the entire group. Ignore only the source fan.
+// A depleted shared budget cannot certify an unobstructed view.
+function clearRay(g,p,d,ignore,budget){
+  const {nodes,base,ids}=prepare(g),stack=[1];
+  while(stack.length){
+    if(--budget.left<0)return false;
+    const node=stack.pop(),j=node*6;
+    if(nodes[j]>nodes[j+3])continue; // Padding leaves have inverted bounds.
+    let near=0,far=Infinity;
+    for(let k=0;k<3;k++){
+      const lo=nodes[j+k]-p[k],hi=nodes[j+k+3]-p[k];
+      if(!d[k]){
+        if(lo>0||hi<0)far=-1;
+      }else{
+        const a=lo/d[k],b=hi/d[k];
+        near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
+      }
+      if(near>far)break;
+    }
+    if(near>far)continue;
+    if(node<base){stack.push(node*2,node*2+1);continue;}
+    const start=(node-base)*LEAF;
+    for(let i=start;i<Math.min(start+LEAF,ids.length);i++){
+      if(--budget.left<0)return false;
+      const f=ids[i];
+      if(!ignore?.has(f)&&rayTriangle(p,d,points(g,f))<Infinity)return false;
+    }
+  }
+  return true;
+}
 // Check the swept boxes of two proposed group edits. Start events precede
 // coincident ends so a point or edge contact counts. A bounded unresolved
 // search prevents simultaneous edits, just as a confirmed contact does.
@@ -165,6 +195,6 @@ function sweptContact(first,second){
   }
   return false;
 }
-const api={prepare,queryGroup,faceBox,points,intersects,rayTriangle,sweptContact};
+const api={prepare,queryGroup,faceBox,points,intersects,rayTriangle,clearRay,sweptContact};
 root.SurfaceSpatial214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

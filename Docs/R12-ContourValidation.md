@@ -272,3 +272,7 @@ Im Vollmodell mit demselben Detailpinselverlauf bei 25 % und 100 % Reparaturstä
 ## R19 · 15.12.2026 · Detailpinsel
 
 Der identische markierte Verlauf am vollständigen vierfarbigen Original erfasste bei 25 und 100 % jeweils 1.185 Dreiecke. Maske, Punkt-IDs, Positionen, Ersatzflächen, neue Dreiecke und Eltern waren jeweils bytegleich mit R18. Rückkehr zur Ausgangsgeometrie in beiden Läufen geprüft. Die neue Suche greift ausschließlich bei aktiver Füllhöhe am Gesamtmodell.
+
+## R20 · Ergänzende Gegenprobe
+
+Für die automatische Tiefenreparatur die gesamte Folge der Materialübergänge über die erste Wand hinaus vergleichen. Beide Ausgangsstrahlen separat auswerten. [Messwerte und Grenzen](TrikeValidation.md) · [Gerätetests](RepairValidation.md)

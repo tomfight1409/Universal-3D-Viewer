@@ -199,3 +199,7 @@ Als Nächstes unklare Rückwände und verbliebene Vertiefungen getrennt auswerte
 ## R19 · Nächste Prüfung am Bügel
 
 Die verbleibenden Messstellen nach durchlaufenden Luftwegen, absichtlichen Profilen und tatsächlich geschlossenen Taschen trennen. Die größte Abweichung und beide Wände des Nachbarkanals weiter separat messen. An der Mitte unter dem korrigierten Rand prüfen, ob eine engere Abstützung den verbleibenden Rückstand ohne neue Beule reduziert. Physisches iPhone mit dem Vollmodell und Druckprobe bleiben offen.
+
+## R20 · Verbleibende tiefe Stellen
+
+Vor einem weiteren Flächenersatz den Verlauf der seitlichen Luftwege über mehrere zusammenhängende Schnitte untersuchen. Für eine geschlossene Sackmulde den Boden und die erreichbare Außenseite nachweisen. Den Abstand zu beiden Ausgangsstrahlen und die Materialübergänge auch hinter der ersten Wand weiter prüfen. Den Versuch mit einer abgedeckten und einer offenen Flanke auf weitere reale Modelle ausweiten.

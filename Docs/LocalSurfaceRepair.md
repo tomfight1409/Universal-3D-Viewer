@@ -180,3 +180,9 @@ Zum Vergleichen vor jedem neuen Lauf „Rückgängig“ verwenden oder dieselbe 
 Für die tiefen Restmulden am Referenzbügel die Originaldatei öffnen, „Intelligente Tiefenreparatur“ wählen und Empfindlichkeit auf 300 %, Reparaturstärke und „Füllhöhe für Restmulden“ auf 100 % stellen. Die Größenbegrenzung für Krater blieb im Test aus. Einmal „Gesamtes Modell reparieren“ drücken. Bei 75 % ließ die Prüfung die neue Tasche am Bügel aus. Ein höherer Wert kann eine andere Zahl von Mulden freigeben. Die Höhe ist relativ zur geschätzten Form und kein Materialauftrag in Millimetern.
 
 Der Viewer kann jetzt einzelne tiefe Taschen mit punktförmigem Kontakt zur Nachbarwand getrennt verfolgen. An schrägen Rändern behält er mehr von der Ausgangsform. Echte Durchgänge, ungeklärte Wandverläufe und unzulässige Teilhöhen bleiben ausgespart. Für einen Vergleich zum Ausgangsstand zurückkehren. [Messwerte und Grenzen](TrikeValidation.md)
+
+## R20 · Ohne Markierung am Rand einer Vertiefung auffüllen
+
+Das Original öffnen und „Intelligente Tiefenreparatur“ wählen. Für den geprüften Lauf Empfindlichkeit auf 300 %, Reparaturstärke und Füllhöhe für Restmulden auf 100 % setzen. Auffüllen und Rekonstruktion stehen auf 100 %, Glättung und Abtragen auf 0 %. Größenfilter bleiben aus. Einmal „Gesamtes Modell reparieren“ drücken. Für einen zweiten Vergleich zuerst „Rückgängig“ verwenden.
+
+R20 kann eine eingedrückte Flanke anheben, selbst wenn ein Verschluss der ganzen Vertiefung einen Luftweg gefährden würde. Bei aktivem Kraterfilter zählt hier die größte Entfernung zweier Punkte am festen Rand. Eine Füllhöhe von 0 % lässt die Zusatzkorrektur aus. Die Standardreparatur und „Markieren“ bleiben unverändert. [Trike-Vergleich](TrikeValidation.md)

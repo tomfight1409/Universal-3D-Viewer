@@ -53,3 +53,7 @@ Den Nullvergleich mit R17, reservierte Ränder und die getrennte Freigabe der Te
 ## R19 · Review der Restmulden
 
 Bei der Kontrolle die hintere Wand auch im Fall eines Punktkontakts als eigenständige Geometrie verfolgen. Ihre Erreichbarkeit ersetzt keinen Rückwandtreffer. Begrenzung der zusätzlichen Suche gegen den normalen Reparaturweg prüfen. [Ergebnisse](Docs/ClaudeReview.md)
+
+## R20 · Flanken prüfen
+
+Bei einem Review der Flankenkorrektur die freie Sicht nach außen in der gesamten Gruppe, die vorherigen Ersatzflächen und die getrennte Prüfung weiterer Objektgruppen berücksichtigen. Eine örtlich plausible Gegenwand allein reicht für die Freigabe nicht aus. [Prüfung und Grenzen](Docs/ClaudeReview.md)

@@ -413,10 +413,18 @@ function scan(g,options,progress=()=>{}){
   const envelope=root.SurfaceEnvelope214||(typeof require==='function'&&require('./surface-envelope-v214.js'));
   result.envelope=envelope.prepare(g,result.faces,options,(p,s)=>progress(.94*p,s));
   const closure=root.SurfaceClosure214||(typeof require==='function'&&require('./surface-closure-v214.js'));
-  result.closure=closure.prepare(g,options,(p,s)=>progress(.94+.06*p,s));
+  result.closure=closure.prepare(g,options,(p,s)=>progress(.94+.055*p,s));
   for(const f of result.closure.faces)faces.add(f);
   result.stats.limited||=result.closure.stats.limited;
   for(const f of result.envelope.faces)faces.add(f);
+  if(options.fillHeight>0&&strengths.fill>0){
+   progress(.999,'Eingedrückte Flanken und Gegenwände prüfen');
+   const {sites,faces:collars,limited}=closure.rimSites(g,opt.sensitivity);
+   result.stats.limited||=limited;
+   const additional=[...collars].filter(f=>!faces.has(f));
+   result.closure.rims={sites,limited,additional};
+   for(const f of additional)faces.add(f);
+  }
   result.faces=Uint32Array.from(faces).sort();
   result.stats.limited||=result.envelope.limited;
  }
@@ -729,6 +737,12 @@ function repair(g,scan,options,progress=()=>{}){
    !(options.current instanceof Uint32Array)||!(options.original instanceof Uint32Array)||options.current.length!==faces.length||options.original.length!==faces.length)
   throw Error('Geometriesuche und Farbbelege gehören nicht zur gleichen Berechnung.');
  const pos=new Map(Array.from(faces,(f,i)=>[f,i])),locked=new Set(options.lockedVertices||[]),moves=new Map();
+ // Keep indices into both colour streams intact, but never expand the
+ // admissible region of an earlier detector with extra lip evidence.
+ const additional=new Map();
+ for(const f of scan.closure?.rims?.additional||[]){
+  additional.set(f,pos.get(f));pos.delete(f);
+ }
  for(const [v,goal] of scan.moves){
   if(locked.has(v))continue;
   const fan=g.inc.subarray(g.offsets[v],g.offsets[v+1]),n=pos.get(fan[0]),current=options.current[n],original=options.original[n];
@@ -802,7 +816,7 @@ function repair(g,scan,options,progress=()=>{}){
  const outlined=envelope.apply(g,scan.envelope,params,pos,locked,shaped,stationary,(p,s)=>progress(.975+.0125*p,s),columns,caps.withheld);
  if(!scan.closure)return finish(outlined);
  const closure=root.SurfaceClosure214||(typeof require==='function'&&require('./surface-closure-v214.js'));
- return finish(closure.apply(g,scan.closure,params,pos,locked,outlined,stationary,columns,(p,s)=>progress(.9875+.0125*p,s)));
+ return finish(closure.apply(g,scan.closure,params,pos,locked,outlined,stationary,columns,(p,s)=>progress(.9875+.0125*p,s),additional));
 }
 // Extra manual tools share the full-model movement, color and wall checks.
  // Preserve a previously validated cap; its source and target enclose the

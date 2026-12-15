@@ -389,3 +389,21 @@ Alle drei Ergebnisse behielten die 97 Kanalflächen und 228 Nachbarflächen. 39.
 Bei 100 % entstanden 2.269.336 Dreiecke. Volumenänderung des gesamten Modells rund +0,0612 mm³. Unveränderte Geometrie außerhalb der gemeldeten Bereiche, keine neuen Nullflächen, festgestellten Kontakte oder zusätzlichen Nahtwinkel über 60° im geprüften Bereich. Anschlusskanten und Euler-Werte der Ersatzflächen, beide Farbströme und Rückkehr über 70 Blöcke geprüft. 3MF unabhängig eingelesen und im Browser wieder geöffnet. Alle Koordinaten und Farben stimmten überein. Das Original blieb erhalten.
 
 Die abschließende Trennung der beiden Suchgrenzen ließ die Vorschlagslisten bei allen drei Einstellungen unverändert. Der erneut über die Oberfläche ausgeführte 100-%-Lauf lieferte bytegleiche Punkt-IDs, Positionen, Flächenauswahl, Ersetzungen, neue Dreiecke und Eltern.
+
+## R20 · 15.12.2026 · Automatische Flankenkorrektur
+
+Drei vollständige Läufe in Chrome am unveränderten vierfarbigen 3MF mit 2.268.770 Dreiecken. Keine Markierung, Empfindlichkeit 300 %, Reparaturstärke 100 %, Werkzeugstärken in der Reihenfolge Glätten, Auffüllen, Abtragen und Rekonstruktion 0, 100, 0 und 100 %. Größenfilter aus. Alle Vergleiche mit R19 bei gleicher Reglerstellung. Keine Prüfstrahlen im Suchverfahren.
+
+| Füllhöhe | Zusätzliche Punkte im Modell | Resttiefe links in mm | Resttiefe rechts in mm | Proben tiefer als 0,05 mm |
+|---|---:|---:|---:|---:|
+| 0 % | 0 | 0,08081 | 0,07804 | 40 |
+| 75 % | 10 | 0,06347 | 0,07060 | 40 |
+| 100 % | 9 | 0,06320 | 0,06293 | 37 |
+
+Beide Stellen liegen an derselben Flanke und blieben unter R19 bei allen drei Höhen gleich. Je nach Höhe geben die früheren Reparaturen unterschiedliche Nachbarschaften frei. Die Zahl neuer Treffer ist kein Gütemaß. Bei 100 % veränderten sich vier der 8.786 festen Proben, zwei davon um mehr als 0,002 mm. Kein absoluter Abstand und kein Überstand über die geschätzte Form nahm zu. Ein bereits unter R19 verbliebener Überstand von 0,00438 mm blieb gleich. Gegen R10 verbesserten sich 281 absolute Abstände um mehr als 0,002 mm, keiner verschlechterte sich über diese Schwelle hinaus.
+
+Im vergrößerten Ausschnitt mit gleicher Kamera und Beleuchtung änderten sich 6.169 Bildstrahlen um mehr als 0,00001 mm in Kameratiefe. Keiner lag über der zwischen den Referenzproben linear interpolierten Rundung. Diese zusätzliche Stichprobe verwendet dieselbe Schätzung und liefert keine unabhängige CAD-Sollfläche. Sichtstrahlen können beim Anheben auf eine andere Dreiecksfläche treffen. Der größte zusätzliche tatsächliche Punktweg betrug 0,00652 mm. Die tiefste Stelle im festen Messfeld blieb bei 0,16157 mm. Mehrere tiefe Stellen haben seitlichen Zugang zu weiteren Hohlräumen. Ein vollständiger Verschluss ist nicht belegt.
+
+Im ersten Versuch änderten sich drei von 65 Kontrollstrahlen der zweiten Station hinter der sichtbaren Wand. Die zusätzliche Außenprüfung ließ diese Stelle aus. Danach blieben in allen drei Läufen die 97 Kanalflächen und 228 Nachbarflächen unverändert. Alle 39.444 Wandpaare waren deckungsgleich, je 65 Kontrollstrahlen an beiden Stationen hatten dieselben Materialübergänge. Auf dem 0,486 mm langen geprüften Luftweg blieb die rechnerische Untergrenze des Freiraums bei 0,001872 mm. Der Abstand zum ersten Ausgangsstrahl sank bei voller Höhe von 0,009649 auf 0,009550 mm. Bei 0 und 75 % blieb er unverändert. Am zweiten Ausgang blieben es 0,004790 mm. Diese Abstände sind keine Durchmesser. Beide Ausgänge blieben offen.
+
+Bei 100 % ergeben sich 2.269.336 Dreiecke und eine Volumenänderung von rund +0,06120 mm³ gegenüber dem Original. Die Zusatzstufe änderte 59 Originaldreiecke an neun Punkten. Die Ersatzdreiecke, ihre Eltern und alle früher bewegten Punktpositionen blieben bei jeder Höhe bitgleich zu R19. Bei 0 % waren auch die Änderungsmaske und alle Punktdaten identisch. Keine Übertragung von privaten Modellen oder Kameradaten ins Repository.

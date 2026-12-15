@@ -187,3 +187,7 @@ Bei Änderungen an der Füllhöhe 0 %, Teilhöhe und 100 % jeweils vom unveränd
 ## R19 · Punktkontakte und schräger Muldenrand
 
 Bei Änderungen an der Füllhöhe die getrennten Dreiecksfächer in `tests/surface-closure-v214.test.cjs` prüfen. Der hintere Fächer muss vollständig erhalten bleiben. Die Geometrie der gemeinsamen Spitze darf keinen Weg zu einem anderen Bauteil freigeben. Begrenzte Zusatzsuche und reguläre Vorschläge getrennt testen. Am Original die beiden Überhöhungen, die benachbarte Mitte und die beiden tiefen Proben derselben Tasche einzeln vergleichen. [Prüfprotokoll](Docs/TrikeValidation.md)
+
+## R20 · Außenrand und Innenwand
+
+Bei Eingriffen an eingedrückten Flanken dieselbe Falte frei, gekapselt und mit getrenntem Nachbarteil in `tests/surface-rims-v214.test.cjs` prüfen. Bei der Abnahme neben dem eigentlichen Luftweg auch die Materialübergänge hinter der sichtbaren Fläche und beide Abstände der Ausgangsstrahlen gesondert vergleichen. Modell, Strahlen und Kamera dienen nur der nachträglichen Prüfung. [Referenz](Docs/TrikeValidation.md)

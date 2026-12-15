@@ -53,3 +53,7 @@ Die Füllhöhe bezieht sich auf zusätzlich belegte Restmulden der automatischen
 ## R19 · Getrennte Wandflächen
 
 Ein gemeinsamer Punkt allein belegt keine Verbindung zweier Oberflächen. Nur vollständige, über Originalkanten orientierte Fächer getrennt verfolgen. Teilhöhe, Rückwand, freien Durchgang und absolute Abweichung zur Rundung unabhängig prüfen. [Verfahren](Docs/Architecture.md)
+
+## R20 · Rückseiten in der Tiefenreparatur
+
+Die neue Flankensuche ist auf den automatischen Tiefenmodus mit positiver Füllhöhe beschränkt. Keine Kamera-, Farb- oder Referenzdaten zur Formsuche nutzen. Einen freien Luftweg und eine unveränderte Wand getrennt bewerten. [Messverfahren](Docs/TrikeValidation.md)
