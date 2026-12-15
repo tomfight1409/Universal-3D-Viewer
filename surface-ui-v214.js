@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r22');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r22a');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -736,7 +736,7 @@ el('EasyAll').onclick=()=>run(async token=>{
   }
   await commitPlan(token,plan);
   if(options.contour){
-    const detail=scan.solids?count(scan.solids)+(scan.solids===1?' Abschnitt':' Abschnitte')+' als Vollkörper neu aufgebaut. ':'Kein sicherer Vollkörperabschnitt erkannt. ';
+    const detail=scan.solids?count(scan.solids)+(scan.solids===1?' Abschnitt':' Abschnitte')+' als Vollkörper neu aufgebaut. ':'Kein Vollkörper aufgebaut. Bei vorreparierten Modellen möglichst die Originaldatei verwenden. ';
     status(summary+' '+detail+count(scan.moved)+' Punkte bewegt, davon '+count(scan.removed)+' abgesenkt. Details im Prüfbericht.'+limit+' Rückgängig ist möglich.','ready');return;
   }
   const changes=[];

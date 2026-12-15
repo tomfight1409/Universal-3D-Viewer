@@ -116,7 +116,7 @@ function slab(ctx,lo,hi,collar=false){
 }
 // Directed contour loops at one station. Cache an edge cut exactly once
 // for both triangles so the two collars and the loft share Float32 corners.
-function station(ctx,faces,h){
+function station(ctx,faces,h,probe=false){
  const {g,t,local,budget}=ctx,distAt=v=>local(v)[0]-h;
  const cuts=new Map(),link=new Map(),crossings=new Set();
  for(const f of faces){
@@ -155,6 +155,15 @@ function station(ctx,faces,h){
  }
  loops.sort((a,b)=>b.A-a.A);
  const outer=loops.shift();
+ // Keep the rejection. A grazing cut may justify measuring the axis
+ // independently, never treating a disconnected outline as a support.
+ if(probe&&outer?.A>0&&outer.ring.length>=12&&loops[0]?.A>0&&
+    loops[0].A<.00005*outer.A&&loops[0].ring.length<=12&&
+    loops.slice(1).every(l=>l.A<0)&&loops[0].ring.every(q=>!inside(outer.ring,q))){
+  const tip=loops[0].ring;
+  if(tip.every(a=>tip.every(b=>Math.hypot(a.x-b.x,a.y-b.y)<.12*t.r)))
+   ctx.tips.push({h,tip,outer});
+ }
  check(outer&&outer.A>0&&outer.ring.length>=12&&loops.every(l=>l.A<0||l.A<.04*outer.A&&l.ring.every(q=>inside(outer.ring,q))),'branch');
  const {ring,x,y}=outer;
  for(const p of cuts.values()){
@@ -182,7 +191,7 @@ function extent(ctx,side,reasons){
  const range=z=>slab(ctx,Math.min(c.h,z),Math.max(c.h,z));
  for(let k=1;k<=14;k++){
   const z=edge.h+side*d*k;
-  const s=attempt(()=>station(ctx,range(z).faces,z),reasons);
+  const s=attempt(()=>station(ctx,range(z).faces,z,!!ctx.tips),reasons);
   if(!s||Math.hypot(s.x-previous.cx,s.y-previous.cy)>1.25*d||
     Math.abs(s.radius-previous.r)>.16*t.r)break;
   previous={cx:s.x,cy:s.y,r:s.radius};h=z;
@@ -435,21 +444,74 @@ function loft(ctx,lo,hi,strength,maxMove){
  return {...data,axis,volume,bounds,handles,parts:zone.parts,split:zone.split,caps:lo.loops.length+hi.loops.length,euler:lo.loops.length+hi.loops.length-zone.chi+zone.split,maxGauge,maxChange,rows:rows.length};
 }
 
+// A tangent cut through a short fold can split off a tiny loop. Prove a
+// local connection by reciprocal edges in a narrow slice, then require
+// ordinary, unambiguous sections on both sides. A nearby pole fails here.
+function refit(ctx){
+ const {g,t,local,c,budget}=ctx,{h,tip,outer}=ctx.tips[0],d=.005*t.r;
+ const seed=t.cuts.find(q=>q.h===0)?.faces[0];
+ if(seed===undefined)return;
+ const ring=new Set(outer.ring.map(q=>q.parent));
+ const todo=new Set([tip[0].parent]);
+ for(const f of todo){
+  if(todo.size>32)return;
+  if(ring.has(f))break;
+  const ids=tri(g,f);
+  for(let i=0;i<3;i++){
+   const a=local(ids[i])[0],b=local(ids[(i+1)%3])[0];
+   if(Math.min(a,b)>=h+d||Math.max(a,b)<=h-d)continue;
+   const next=g.neighbors[3*f+i];
+   if(next<0||!g.neighbors.subarray(3*next,3*next+3).includes(f))return;
+   todo.add(next);
+  }
+ }
+ if(!tip.every(q=>todo.has(q.parent))||!outer.ring.some(q=>todo.has(q.parent)))return;
+ for(const z of [h-d,h+d]){
+  const s=station(ctx,slab(ctx,Math.min(c.h,z),Math.max(c.h,z)).faces,z);
+  if(!s.ring.some(q=>todo.has(q.parent))||s.loops.some(l=>l.A>0)||
+     Math.hypot(s.x-outer.x,s.y-outer.y)>.03*t.r||Math.abs(s.radius-Math.sqrt(outer.A/TAU))>.03*t.r)return;
+ }
+ // Same seed and object. Estimate the normal tensor over two thirds of
+ // the usual neighbourhood. Rebuild the full track and both collars.
+ const allowance=Math.min(150000,budget.walk);
+ const b={work:allowance,profiles:32,reasons:{}};
+ const track=S.track(g,seed,b,768);
+ budget.walk-=allowance-b.work;
+ check(b.work>0&&b.profiles>0,'limit');
+ if(!track||dot(track.F.n,t.F.n)<.999||
+    Math.abs(track.r-t.r)>.03*t.r)return;
+ const model=S.fit(track);
+ if(model)return frame(g,model,budget);
+}
+
 function prepare(g,tracks,opt,progress=()=>{}){
  const budget={walk:18000000,left:8000000},reasons={},plans=[],faces=new Set();
  const {deepStrength,maxMove}=opt;
  check(Number.isFinite(deepStrength)&&deepStrength>0&&deepStrength<=1&&maxMove>0,'parameters');
+ const retries=[];
  let count=0,limited=false;
- for(let i=0;i<tracks.length;i++){
-  progress(i/tracks.length,'Vollkörper und angrenzende Freiräume prüfen');
+ for(let i=0;i<tracks.length+retries.length;i++){
+  const retry=i>=tracks.length?retries[i-tracks.length]:null;
+  progress(Math.min(i/tracks.length,1),'Vollkörper und angrenzende Freiräume prüfen');
   try{
    const candidate=attempt(()=>{
-    const ctx=frame(g,tracks[i].model,budget);
+    const ctx=retry?refit(retry):frame(g,tracks[i].model,budget);
+    if(!ctx)return;
+    if(!retry)ctx.tips=[];
     const [left,right]=ends(ctx,extent(ctx,-1,reasons),extent(ctx,1,reasons),reasons);
     // Retry only a few nearby seams. Never relax a geometric veto.
+    const before=reasons.opening||0;
     for(const lo of left.slice(0,4)){
      const out=attempt(()=>loft(ctx,lo,right[0],deepStrength,maxMove),reasons);
-     if(out)return out;
+     if(out){
+      if(retry&&!retry.tips[0].tip.every(q=>out.replace.has(q.parent)))return;
+      return out;
+     }
+    }
+    // Defer the second measurement so it cannot starve original candidates.
+    if(!retry&&ctx.tips.length===1&&left.length&&
+       (reasons.opening||0)-before===Math.min(4,left.length)){
+     if(retries.length<4)retries.push(ctx);else limited=true;
     }
    },reasons);
    if(!candidate||plans.some(p=>Basin.overlaps(p.bounds,candidate.bounds)))continue;

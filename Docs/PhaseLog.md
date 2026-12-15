@@ -413,3 +413,9 @@ Ausgehend von R21 eine automatische Vollkörperrekonstruktion ausschließlich im
 214 Node-Tests, acht Python-Tests, Chromium-Bedienung, mobile Safari-Simulation, zwei identische manuelle Pinselstriche und drei unmarkierte Vollmodellläufe bestanden die dokumentierten R22-Prüfungen. Der alte Wandvergleich des zu füllenden Innenkanals ist als Diagnose erhalten. Zwei rückseitige Strahlen der Station 7 sind in der neuen Triangulierung geringfügig nach außen verschoben. Keine Verengung dort. Abbruch, Übernahme und Wiederherstellung sowie bei voller Stärke Export und Rückimport des vierfarbigen Modells geprüft. [Messwerte und Grenzen](TrikeValidation.md)
 
 Offen bleiben 33 tiefe Bildmessungen bei voller Stärke, geringe Luftreste an der Endnaht, einzelne zusätzliche Überstände, bestehende nichtmannigfaltige Stellen und die Prüfung auf einem physischen iPhone. Die stabile Seite ist unverändert.
+
+## R22a · 15.12.2026 · Zweite Messung bei streifendem Schnitt
+
+Das Fehlerbild aus dem wieder importierten Zwischenstand nachgestellt. Die normale Suche endete vor dem porösen Abschnitt. Nach lokaler Prüfung der kleinen Zusatzkontur darf der Worker die Achse einmal neu bestimmen. Kein neuer Regler. Der Hinweis bei fehlendem Vollkörper empfiehlt bei Vorreparaturen die Originaldatei. Getrennte Beta mit neuem Cache.
+
+Gesamtmodell bei 100 % ohne Markierung auf Original und Zwischenstand geprüft. Auf dem Zwischenstand ein Vollkörper, 8.158 bewegte Punkte und 127 Absenkungen. Zusätzliche Materialübergänge in 0 statt 48 von 121 Schaftquerschnitten. Nachbarweg und beide Ausgänge frei. Am breiten Übergang bleiben 35 tiefe Messwerte. Die allgemeine Prüfgrenze wird weiter gemeldet. [Prüfung](RepairValidation.md) und [Messwerte](TrikeValidation.md).

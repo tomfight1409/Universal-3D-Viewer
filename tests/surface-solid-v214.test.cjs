@@ -5,7 +5,7 @@ const Solid=require('../surface-solid-v214');
 const options={deepStrength:1,maxMove:1,solid:true,contour:true};
 // A measured oval track, four winding tunnels with two surface mouths
 // each. No model-specific coordinates or colour cues enter the search.
-function fixture({foreign=false,missing=false,count=4,channel,deepStrength=1}={}){
+function fixture({foreign=false,missing=false,count=4,channel,deepStrength=1,tip=0}={}){
  const xyz=[],idx=[],N=56,M=81;
  function vertex(i,j,r=1){
   const a=2*Math.PI*j/N;
@@ -20,11 +20,20 @@ function fixture({foreign=false,missing=false,count=4,channel,deepStrength=1}={}
  }
  for(let i=0;i<M;i++)for(let j=0;j<N;j++){
   const damaged=count===4&&i===32&&[6,9,16,19,23,26,34,38,42,49].includes(j);
-  vertex(i,j,damaged ? .79 : 1);
+  const v=vertex(i,j,damaged ? .79 : 1);
+  if(tip&&i===19)xyz[3*v+2]=-1.991;
+  if(tip&&i===40)xyz[3*v+2]=-.02;
  }
  for(let i=0;i<M-1;i++)for(let j=0;j<N;j++){
   if(tunnels.some(([a,b,k])=>j===k&&(a===i||b===i)))continue;
   if(missing&&i===32&&j===5)continue;
+  // The cut at -1.992 grazes the end of a fold attached at -1.991.
+  if(tip&&i===19&&j===0){
+   const [a,b,c,d]=rim(i,j),v=xyz.length/3;
+   xyz.push(1.012,.03,-1.992-tip);
+   idx.push(a,b,v,b,d,v,d,a,v,b,c,d);
+   continue;
+  }
   quad(...rim(i,j));
  }
  for(const [a,b,j] of tunnels){
@@ -53,7 +62,7 @@ function fixture({foreign=false,missing=false,count=4,channel,deepStrength=1}={}
   idx.push(a,a+2,a+1,a,a+1,a+3,a+1,a+2,a+3,a+2,a,a+3);
  }
  const g=build({xyz:Float32Array.from(xyz),idx:Uint32Array.from(idx)});
- const cuts=[-1.812,.033,1.832].map(h=>({h,r:1,cx:0,cy:0,faces:[idx.findIndex((v,i)=>i%3===0&&v===40*N)/3]}));
+ const cuts=[-1.812,tip?0:.033,1.832].map(h=>({h,r:1,cx:0,cy:0,faces:[idx.findIndex((v,i)=>i%3===0&&v===40*N)/3]}));
  const model={cuts,r:1,F:{n:[0,0,1],u:[1,0,0],v:[0,1,0],origin:[0,0,0]}};
  const scan=Solid.prepare(g,[{model}],{...options,deepStrength});
  return {g,scan,ordinary};
@@ -88,6 +97,17 @@ test('Reject a single through hole, open seam, intact shaft or enclosed foreign 
   const {scan}=fixture(args);
   assert.equal(scan.plans.length,0,JSON.stringify(args));
  }
+});
+test('A grazing cut permits one independent measurement, never a solid on an intact tube',t=>{
+ const sections=require('../surface-sections-v214');
+ const spy=t.mock.method(sections,'track');
+ const small=fixture({count:0,tip:.00001});
+ assert.equal(small.scan.plans.length,0);
+ assert.equal(spy.mock.callCount(),1,JSON.stringify(small.scan.reasons));
+ assert.equal(spy.mock.calls[0].arguments[3],768);
+ const branch=fixture({count:0,tip:.015});
+ assert.equal(branch.scan.plans.length,0);
+ assert.equal(spy.mock.callCount(),1);
 });
 test('The replacement is solid around the entire profile and leaves the adjacent passage alone',()=>{
  for(const deepStrength of [.25,1]){

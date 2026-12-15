@@ -464,3 +464,23 @@ Je ein automatisierter Chrome-Lauf mit SwiftShader auf dem Mac. Die Speichersumm
 Alle drei Stärken erhielten dieselben 97 Kanalflächen und 228 Nachbarflächen, 34.118 freie Hintergrundstrahlen und die Materialübergänge aller 65 Kontrollstrahlen an Station 11. An Station 7 blieben 63 von 65 Kontrollstrahlen innerhalb der bisherigen Grenze von 10⁻¹⁰ mm. Bei zwei Strahlen änderte sich der Austritt an der durch die neue Triangulierung geteilten Rückwand um 0,000000712 bzw. 0,000000072 mm in Richtung eines größeren Luftspalts. Der frühere Gleichheitstest ist damit an diesen beiden Strahlen nicht erfüllt. Die Reihenfolge und Orientierung der Übergänge sowie die ursprüngliche Zuordnung blieben gleich. Für diese Gegenprobe wurde eine Verengung unabhängig von der Größe ausgeschlossen.
 
 Am 0,486 mm langen benachbarten Luftweg ergaben 487 Proben einschließlich einer Schranke zwischen den Proben weiterhin mindestens 0,001872 mm freien Abstand. Die beiden Ausgangsstrahlen blieben frei. Bei 100 % sank der erste Abstand wie bei R21 von 0,009649 auf 0,009550 mm. Bei 75 % und 25 % blieb er unverändert. Der zweite Abstand betrug jeweils 0,004790 mm. Diese Werte sind Abstände der Prüflinien zur Oberfläche. Ein Probedruck steht aus.
+
+## R22a · 15.12.2026 · Vorrepariertes Trike
+
+Als reproduzierbare Eingabe diente der wieder importierte vierfarbige Browserexport aus der früheren Tiefenreparatur mit 2.269.288 Dreiecken. Die im Nutzerbild sichtbaren Kennzahlen stimmten vollständig mit dem R22-Kontrolllauf überein. Das belegt keine Identität der zwei Dateien. Beide Versionen liefen mit „Außenkontur rekonstruieren“ bei 100 % über „Gesamtes Modell reparieren“ ohne Markierung. Die erste Achsschätzung wurde am streifenden Schnitt vorzeitig gestoppt. R22a erkennt bei erneuter Messung 21 innere Verbindungen und ersetzt 5.397 Dreiecke durch 8.817 am Schaft.
+
+| Messung am Zwischenstand | R22 | R22a |
+|---|---:|---:|
+| Vollkörperabschnitte | 0 | 1 |
+| Bewegte Punkte / Absenkungen im Gesamtmodell | 8.270 / 160 | 8.158 / 127 |
+| Querschnitte mit zusätzlichen Übergängen von 121 | 48 | 0 |
+| Richtungen mit zusätzlichen Übergängen von 17.424 | 2.174 | 0 |
+| Ursprüngliche innere Luftproben in Material von 39.444 | 0 | 39.133 |
+| Größte Resttiefe an 2.851 Schaftproben | 0,06235 mm | 0,01718 mm |
+| Resttiefe über 0,05 mm an 8.786 Bildproben | 39 | 35 |
+
+311 innere Luftproben an der Endnaht bleiben frei. Alle 35 tiefen Bildproben liegen außerhalb des Schaftmessbereichs. Am Ansatz bleiben bis zu 0,16157 mm Resttiefe. Die maximale Überschreitung der lokalen Sollfläche im Schaft beträgt 0,02168 mm. Die feste Bildmessung ist eine Schätzung, keine CAD-Referenz.
+
+Die 97 Flächen des Nachbarwegs und die 228 Flächen des erweiterten Prüfbereichs wurden über beide Elternzuordnungen bis zur Ursprungsgeometrie zurückverfolgt. Bei R22 war eine der 228 verändert, bei R22a alle geometrisch identisch. Die 487 Proben des 0,486 mm langen Wegs ergeben weiterhin mindestens 0,001872 mm freien Abstand einschließlich der Schranke zwischen Messpunkten. Beide Ausgangsstrahlen bleiben frei mit Abständen von 0,009649 und 0,004790 mm. Alle 34.118 freien Bildstrahlen bleiben frei.
+
+Bei Station 11 unterscheiden sich sechs von 65 Kontrollstrahlen gegenüber R11. Alle 65 entsprechen dem R22-Nachlauf. Bei Station 7 ändern sich zwei Rückwandtreffer um weniger als 0,00000025 mm. Zahl und Reihenfolge der Übergänge bleiben erhalten. Die strikte Gleichheitsprobe gegenüber R11 ist damit nicht überall erfüllt. Zu den Grenzen gehören außerdem die gemeldete Prüfgrenze, frühere nichtmannigfaltige Modellstellen und der fehlende Probedruck.

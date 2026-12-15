@@ -202,3 +202,9 @@ In „Reparatur“ die Methode „Außenkontur rekonstruieren“ wählen und „
 Der einzige Regler bestimmt, wie stark die Außenkontur der einzelnen Schnitte über den Umfang und entlang der Achse geglättet wird. Die freigegebene Füllung ist auch bei geringer Stärke vollständig vorgesehen. 100 % ist die Voreinstellung. Das manuelle Markieren bleibt beim bisherigen Verfahren. Die Standard-Reparatur bleibt die vorausgewählte Methode.
 
 Der Viewer ändert das Netz. Die tatsächliche Fülldichte beim Drucken legt der Slicer fest. Der Prüfbericht zählt nur tatsächlich übernommene Abschnitte als Vollkörper. Die Meldung bezieht sich auf diese Abschnitte. Sie bescheinigt weder eine vollständig glatte Oberfläche an Verzweigungen noch die Druckbarkeit des Gesamtmodells.
+
+## R22a · Nachmessung an einer Falte
+
+Nur „Außenkontur rekonstruieren“ über „Gesamtes Modell reparieren“. Scheitern alle Anschlussversuche an zu geringer Porosität und traf genau eine Suchstation eine winzige separate positive Kontur, kann eine zweite Messung folgen. Die Kontur darf höchstens zwölf Schnittpunkte haben und muss weniger als 0,005 % der Hauptfläche sowie weniger als 12 % des Radius in der Ausdehnung erreichen. In einem Band von ±0,005 Radien müssen sich reziproke Kanten bis zum Hauptrand verfolgen lassen. Auf beiden Seiten sind normale Profile mit passenden Mittelpunkten und Radien erforderlich.
+
+Das ursprüngliche Profil bleibt abgelehnt. Am gleichen Startdreieck wird die Achse mit 768 statt 1.152 Nachbarflächen neu bestimmt. Die komplette Profilfolge, beide Anschlüsse, Kollisions-, Topologie- und Farbschutz werden erneut geprüft. Die betroffenen Flächen der kleinen Kontur müssen zum Ersatz gehören. Höchstens ein zweiter Versuch pro Kandidat und vier je Gruppe nach der regulären Suche, innerhalb ihres Arbeitsbudgets. Keine neue Einstellung.

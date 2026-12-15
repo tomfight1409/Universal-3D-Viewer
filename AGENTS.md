@@ -199,3 +199,7 @@ Standard und Tiefenreparatur getrennt erhalten. In der Konturautomatik muss die 
 ## R22 · Automatischer Vollkörper
 
 Nur im Gesamtmodell mit „Außenkontur rekonstruieren“. Innere Porosität und den freien Durchgang neben dem Bauteil getrennt prüfen. Der Nutzer hat für das Referenzmodell die Füllung des feinen Innenkanals ausdrücklich bestätigt. Seine früheren Wandhöhen bleiben als Ausgangsmessung erhalten. Bei einem Vollkörper den Materialzustand an den ursprünglichen Luftproben, umlaufende Querschnitte, die gerichtete Naht und die erwartete Euleränderung messen. Die beiden Ausgänge und der gesamte benachbarte Luftweg bleiben geschützt. [Abnahme](Docs/TrikeValidation.md)
+
+## R22a · Automatik nach einer Tiefenreparatur
+
+Original und wieder importierten Zwischenstand getrennt über „Gesamtes Modell reparieren“ testen. Bei einer zweiten Achsmessung keine zusätzliche Kontur als Formstütze übernehmen. Alle Sicherheitsprüfungen wiederholen, einschließlich Außenweg und seiner beiden Ausgänge. Prüf-IDs nach jedem Export über die Elternzuordnung abgleichen. [Nachlauf](Docs/TrikeValidation.md)
