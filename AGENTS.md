@@ -183,3 +183,7 @@ Breitenfilter getrennt testen. Beim Gesamtmodell die ungefilterten Ersatzfläche
 ## R18 · Füllhöhe für Restmulden
 
 Bei Änderungen an der Füllhöhe 0 %, Teilhöhe und 100 % jeweils vom unveränderten Ausgangsstand aus prüfen. Vollständig gesperrte Vorstufen, koplanare Randfacetten, ebene Böden unter Hinterschneidungen und Durchgänge gesondert testen. Frühere Ersatzdreiecke, beide Farbströme und den Betrag der Abweichung zur lokalen Rundung vergleichen. [Abnahme](Docs/TrikeValidation.md)
+
+## R19 · Punktkontakte und schräger Muldenrand
+
+Bei Änderungen an der Füllhöhe die getrennten Dreiecksfächer in `tests/surface-closure-v214.test.cjs` prüfen. Der hintere Fächer muss vollständig erhalten bleiben. Die Geometrie der gemeinsamen Spitze darf keinen Weg zu einem anderen Bauteil freigeben. Begrenzte Zusatzsuche und reguläre Vorschläge getrennt testen. Am Original die beiden Überhöhungen, die benachbarte Mitte und die beiden tiefen Proben derselben Tasche einzeln vergleichen. [Prüfprotokoll](Docs/TrikeValidation.md)

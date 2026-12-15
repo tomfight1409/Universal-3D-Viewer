@@ -195,3 +195,82 @@ test('a folded lip does not authorize removal of a machined flat floor',()=>{
  assert.ok(r.stats.depth.height.reasons.detail>0);
  assert.equal(r.faces.length,0);
 });
+
+// Two blind pockets meet only at a vertex. The narrow underside pocket
+// must remain connected to its own rim, including its original tip.
+function pinched(count,scale){
+ const g=closedFoldedCrater(count),end=g.vertices-1,idx=[],xyz=Array.from(g.xyz.slice(0,-3));
+ for(let k=2;k<xyz.length;k+=3)xyz[k]*=scale;
+ for(let f=0;f<g.faces;f++){
+  const t=g.idx.subarray(f*3,f*3+3);
+  if(!t.includes(end))idx.push(...t);
+ }
+ for(let i=0;i<count;i++){
+  const a=3*(end-count+i);
+  xyz.push(g.xyz[a]*.025,g.xyz[a+1]*.025,-.95*scale);
+  const j=(i+1)%count,p=end-count+i,q=end-count+j;
+  idx.push(p,end+i,end+j,p,end+j,q,end+i,0,end+j);
+ }
+ return build({xyz:Float32Array.from(xyz),idx:Uint32Array.from(idx)});
+}
+
+test('a point contact keeps both cycles separate and the rear pocket intact',()=>{
+ const g=pinched(8,1.5),opt={fillHeight:1,maxMove:2};
+ const Foot=require('../surface-footprint-v214');
+ const cycles=Foot.splitFans(g,0),xyz=g.xyz.slice(),idx=g.idx.slice();
+ assert.deepEqual(cycles.map(c=>c.length),[8,8]);
+ const {r,plan}=run(g,opt);
+ assert.ok(plan.isolated.length);
+ assert.equal(r.stats.depth.height.accepted,1);
+ const patch=r.fit.patch;
+ assert.ok(cycles[0].every(f=>patch.replace.includes(f)));
+ assert.ok(cycles[1].every(f=>!patch.replace.includes(f)&&!patch.parents.includes(f)));
+ assert.deepEqual(g.xyz,xyz);assert.deepEqual(g.idx,idx);
+ assert.equal(run(g,{...opt,fillHeight:0}).r.faces.length,0);
+ assert.equal(run(g,{...opt,craterRange:{min:0,max:10,mmPerUnit:1}}).r.faces.length,0);
+ for(const key of ['current','original']){
+  assert.equal(run(g,opt,({opt})=>opt[key][cycles[1][0]]++).r.faces.length,0);
+ }
+ assert.equal(run(g,opt,({locked})=>locked.add(0)).r.faces.length,0);
+ assert.equal(run(g,opt,({walls})=>walls.add(0)).r.faces.length,0);
+ // A broken or ambiguous edge is never a second complete cycle.
+ const broken={...g,neighbors:g.neighbors.slice()},q=cycles[1][0]*3;
+ broken.neighbors[q+g.idx.subarray(q,q+3).indexOf(0)]=-1;
+ assert.equal(Foot.splitFans(broken,0),undefined);
+ assert.equal(run(broken,opt).r.faces.length,0);
+});
+
+test('a point contact alone cannot certify a floating object as a rear wall',()=>{
+ const g=pinched(8,1.5),opt={fillHeight:1,maxMove:2};
+ const {r}=run(g,opt),set=r.fit.patch.replace;
+ const solid=closedFoldedCrater(8),a=solid.vertices;
+ const xyz=Float32Array.from([...solid.xyz.map((x,i)=>i%3===2?1.5*x:x),
+  -.03,-.03,-1.2,.03,-.03,-1.2,0,.03,-1.2]);
+ const idx=Uint32Array.from([...solid.idx,0,a,a+1,0,a+1,a+2,0,a+2,a,a,a+2,a+1]);
+ const floating=build({xyz,idx}),Foot=require('../surface-footprint-v214');
+ assert.equal(Foot.splitFans(floating,0).length,2);
+ const backed=(mesh,isolated)=>Foot.verifyBackedDisk(mesh,set,
+  Uint32Array.from({length:mesh.faces},(_,i)=>i),[0,0,1],
+  {walk:62000,rays:{left:1000000}},new Set(),isolated);
+ assert.equal(backed(g,null),false);
+ assert.equal(backed(g,{r:.45}),true);
+ assert.equal(backed(floating,{r:.45}),false);
+ assert.equal(run(floating,opt).r.faces.length,0);
+});
+
+test('exhausting the point-contact index leaves ordinary height proposals intact',()=>{
+ const original=closedFoldedCrater(14),xyz=[...original.xyz],idx=[...original.idx];
+ // Opposite tetrahedra touch only at their shared apex.
+ for(let i=0;i<16001;i++){
+  const a=xyz.length/3,x=5+i*3;
+  xyz.push(x,0,0,x,1,1,x+1,-1,1,x-1,-1,1,x,-1,-1,x+1,1,-1,x-1,1,-1);
+  for(const p of [a+1,a+4])idx.push(a,p,p+1,a,p+1,p+2,a,p+2,p,p,p+2,p+1);
+ }
+ const mesh=build({xyz:Float32Array.from(xyz),idx:Uint32Array.from(idx)});
+ const opt={fillHeight:1,maxMove:1,fillSensitivity:3,deepStrength:1};
+ const plan=C.prepare(mesh,opt),initial=C.prepare(original,opt);
+ assert.ok(initial.heightSites.length);
+ assert.equal(plan.heightLimited,true);
+ assert.deepEqual(plan.isolated,[]);
+ assert.deepEqual(plan.heightSites.filter(set=>set[0]<original.faces),initial.heightSites);
+});

@@ -76,7 +76,20 @@ function prepare(g,opt,progress=()=>{}){
  const start=performance.now(),{xyz,idx,areas,normals,neighbors,offsets,inc}=g;
  const stats={seeds:0,tried:0,limited:false},found=[],keys=new Set();
  const heightSites=opt.fillHeight>0?[]:null;
- let heightLimited=false;
+ const isolated=[],split=new Map(),seen=new Set(),entry=new Uint32Array(96);
+ let heightLimited=false,splitLimited=false,repeat=false,stamp=0,retries=0;
+ // Keep point contacts out of the ordinary search. Only a second pass
+ // may follow the incoming sheet without crossing to the other fan.
+ if(heightSites)for(let v=0;v<g.vertices;v++){
+  const cycles=Foot.splitFans(g,v);
+  if(cycles){
+   if(split.size>=16000){
+    // Never use a partial fan index, or consume the regular height budget.
+    split.clear();splitLimited=true;break;
+   }
+   split.set(v,cycles);
+  }
+ }
  const marker=new Int32Array(g.vertices),dist=new Float64Array(g.vertices);
  const visited=new Uint32Array(g.faces),front=new Uint32Array(96),patch=new Uint32Array(140);
  const threshold=.43-.105*(3-(opt.fillSensitivity??1));
@@ -84,17 +97,27 @@ function prepare(g,opt,progress=()=>{}){
   const a=3*v,b=3*w;
   return Math.sqrt((xyz[a]-xyz[b])**2+(xyz[a+1]-xyz[b+1])**2+(xyz[a+2]-xyz[b+2])**2);
  }
- function flood(v){
-  const stamp=++stats.seeds;
-  let m=1,count=0,area=0,x=0,y=0,z=0;
+ function flood(v,separate){
+  stamp++;
+  let m=1,count=0,area=0,x=0,y=0,z=0,branched=false;
   front[0]=v;dist[v]=0;marker[v]=stamp;
   for(let i=1;i<=48&&m;i++){
    let k=0;
    for(let j=1;j<m;j++)if(dist[front[j]]<dist[front[k]])k=j;
-   const a=front[k];front[k]=front[--m];marker[a]=-stamp;
+   const a=front[k],via=entry[k];front[k]=front[--m];entry[k]=entry[m];marker[a]=-stamp;
    if(offsets[a+1]-offsets[a]>24)return;
-   for(let j=offsets[a];j<offsets[a+1];j++){
-    const f=inc[j],h=3*f;
+   const branches=split.size&&split.get(a);
+   let cycle;
+   if(branches){
+    if(!separate)repeat=true;
+    else{
+     cycle=branches.find(q=>q.includes(via));
+     if(!cycle)return;
+     branched=true;
+    }
+   }
+   for(let j=cycle?0:offsets[a];j<(cycle?cycle.length:offsets[a+1]);j++){
+    const f=cycle?cycle[j]:inc[j],h=3*f;
     if(visited[f]!==stamp){
      if(count===patch.length||!areas[f])return;
      visited[f]=stamp;patch[count++]=f;
@@ -105,9 +128,15 @@ function prepare(g,opt,progress=()=>{}){
     const cost=dist[a]+length(a,w);
     if(marker[w]!==stamp){
      if(m===front.length)return;
-     marker[w]=stamp;front[m++]=w;dist[w]=cost;
-    }else if(cost<dist[w])dist[w]=cost;
+     marker[w]=stamp;entry[m]=f;front[m++]=w;dist[w]=cost;
+    }else if(cost<dist[w]){
+     dist[w]=cost;
+     // Keep the entry face paired with the shortest path. A front
+     // that actually enters both cycles fails the full disk test.
+     if(separate&&split.has(w))entry[front.indexOf(w)]=f;
+    }
    }
+   if(separate&&(!branched||i<8||m<5||area*area<9*(x*x+y*y+z*z)))continue;
    if(i<3||m>14||m<3||count!==2*i+m-2||area*area<2.56*(x*x+y*y+z*z))continue;
    let boundary=0,perimeter=0;
    for(let j=0;j<count;j++){
@@ -123,6 +152,22 @@ function prepare(g,opt,progress=()=>{}){
    let lo=2166136261,hi=0;
    for(const f of ids){lo=Math.imul(lo^f,16777619);hi=Math.imul(hi+f,65599);}
    const key=(lo>>>0)*2097152+(hi&2097151);
+   if(separate){
+    if(seen.has(key))continue;
+    if(seen.size>=20000||isolated.length>=1000){splitLimited=true;return;}
+    seen.add(key);
+    // At most a few folded triangles can remain between the geodesic
+    // front and the true rim. Stop at outward-facing material.
+    const N=unit([x,y,z]),set=new Set(ids);
+    for(const f of set){
+     for(const h of neighbors.subarray(3*f,3*f+3)){
+      if(h>=0&&!set.has(h)&&dot(normal(g,h),N)<.22)set.add(h);
+     }
+     if(set.size>count+6)break;
+    }
+    if(set.size<=count+6&&E.heightCandidate(g,set))isolated.push(Uint32Array.from(set).sort());
+    continue;
+   }
    if(keys.has(key))continue;
    if(keys.size>=160000||found.length>=4000){stats.limited=true;return;}
    keys.add(key);stats.tried++;
@@ -144,7 +189,12 @@ function prepare(g,opt,progress=()=>{}){
   for(let j=offsets[v];j<offsets[v+1];j++){
    const h=3*inc[j],k=idx[h]===v?0:idx[h+1]===v?1:2,b=3*neighbors[h+k];
    if(b>=0&&normals[h]*normals[b]+normals[h+1]*normals[b+1]+normals[h+2]*normals[b+2]<threshold){
-    flood(v);break;
+    stats.seeds++;repeat=false;flood(v,false);
+    if(repeat&&!splitLimited&&!split.has(v)){
+     if(retries++<40000)flood(v,true);
+     else splitLimited=true;
+    }
+    break;
    }
   }
  }
@@ -155,7 +205,7 @@ function prepare(g,opt,progress=()=>{}){
   for(const f of ids)for(const v of tri(g,f))for(const h of fan(g,v))extra.add(h);
  }
  stats.searchMs=performance.now()-start;
- return {stats,sites,faces:Uint32Array.from(extra),heightSites,heightLimited};
+ return {stats,sites,faces:Uint32Array.from(extra),heightSites,heightLimited:heightLimited||splitLimited,isolated};
 }
 // A neighboring triangle may already have been replaced. Resolve the
 // *current* mate of every rim edge by its two fixed Float32 endpoints.
@@ -191,6 +241,18 @@ function reference(g,d,chart,sides){
  // out of a narrow neck, and keep sag within half the fit tolerance.
  const error=.025,h=Math.min(0,Math.max(-error/2,center));
  return {at:(x,y)=>h*Math.max(0,1-4.41*(x*x+y*y)),error};
+}
+// A compact, deeply folded pocket can be fitted from the actual rim
+// tangents even when a wider quadratic would include a second opening.
+function isolatedReference(g,d,chart,support){
+ if(d.ring.length>14||d.depth<1.4*d.r||d.ratio<3||d.ratio>12||
+    d.align<.8||d.worst<.35||d.err>.2||d.steep<6)return;
+ const sides=new Map();
+ for(const f of d.set)for(let i=0;i<3;i++){
+  const h=g.neighbors[3*f+i];
+  if(!d.set.has(h)){sides.set(g.idx[3*f+i],normal(g,h));support.add(h);}
+ }
+ if(sides.size===d.ring.length)return reference(g,d,chart,sides);
 }
 function continuous(g,d,patch,sides){
  if(!Number.isFinite(R.patchContinuity(g,patch,true)))return false;
@@ -332,7 +394,7 @@ function apply(g,plan,opt,pos,locked,base,stationary,columns=[],progress=()=>{})
  const reserved=new Set();
  const closed=closeMouths(g,plan,opt,pos,locked,base,stationary,columns,(p,s)=>progress(.4*p,s),reserved);
  return E.apply(g,{sites:plan.heightSites,limited:plan.heightLimited,searchMs:0},opt,pos,locked,closed,
-  stationary,(p,s)=>progress(.4+.6*p,s),columns,null,{reserved,matchesRange});
+  stationary,(p,s)=>progress(.4+.6*p,s),columns,null,{reserved,matchesRange,isolated:plan.isolated,isolatedReference});
 }
 const api={prepare,apply};
 root.SurfaceClosure214=api;

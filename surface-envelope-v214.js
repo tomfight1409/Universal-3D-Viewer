@@ -338,10 +338,12 @@ function build(g,d,state){
     local.original.some(c=>c!==local.original[0]||c>0xffffff))return reject('color');
  const ctx=R.automaticContext(g,fs,local,state.edgeCache);
  if(!ctx||[...vertices].some(v=>ctx.locked.has(v)))return reject('edge');
- const support=new Set(),ref=reference(g,d,chart,state,support);
+ const support=new Set(),ref=state.isolatedReference?
+  state.isolatedReference(g,d,chart,support):reference(g,d,chart,state,support);
  if(!ref)return reject('fit');
  const budget={rays:b.rays,walk:62000};
- if(!Foot.verifyBackedDisk(g,[...set],fs,N,budget,support)||[...support].some(f=>prior.has(f)))return reject('wall');
+ if(!Foot.verifyBackedDisk(g,[...set],fs,N,budget,support,state.isolatedReference?d:null)||
+    [...support].some(f=>prior.has(f)))return reject('wall');
  const disk={...d,uv:chart.uv,rim:new Set(ring),folded:true,riseReserve:1-opt.deepStrength*(state.height??1)};
  if(state.height){
   disk.lipMargin=Math.min(.07,d.err*r/chart.radius);
@@ -416,7 +418,10 @@ function apply(g,plan,opt,pos,locked,base,stationary,progress=()=>{},reserved=[]
  let children=old?.parents.length||0;
  const acceptedBoxes=[];
  sites.sort((a,b)=>b.length-a.length);
+ const firstIsolated=sites.length;
+ if(supplement?.isolated)sites.push(...supplement.isolated.slice().sort((a,b)=>b.length-a.length));
  for(let i=0;i<sites.length;i++){
+  if(i===firstIsolated)state.isolatedReference=supplement.isolatedReference;
   if(!(i%64))progress(i/sites.length,supplement?'Füllhöhe und Rückwände prüfen':'Außenkontur und Durchgänge prüfen');
   if(b.rays.left<=0||b.samples<=0||b.pairs<=0||boxes.length>=160){b.limited=true;break;}
   const key=sites[i].slice().sort().join(',');

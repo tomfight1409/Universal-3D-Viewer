@@ -183,3 +183,9 @@ Beim frühen Weglassen einer einzelnen Rinnenfläche stieg die Zahl der verschob
 Im Vierfarbenmodell lagen die 40 verbliebenen Messpunkte über 0,05 mm auf unveränderten Quellflächen. Eine stärkere Verschiebung der bereits ersetzten Punkte konnte sie nicht erreichen. Zwei benachbarte koplanare Dreiecke am oberen Rand können bei einer rückgefalteten Mulde wie ein ebener Boden aussehen. Deshalb zusätzlich den tieferen Teil prüfen und einen wirklich ebenen Boden als Gegenprobe behalten.
 
 Bei der ersten digitalen Anpassung lag ein Messpunkt rund 0,007 mm über der lokalen Referenz. Eine aus der Randstreuung bestimmte Höhenreserve verringerte dort den absoluten Restabstand auf rund 0,0003 mm. Der Test erfasst auch Überhöhungen. Geringe Teilhöhen können an einer Hinterschneidung unzulässig sein, obwohl eine höhere Kappe passt. Jeden angeforderten Zwischenstand auf Fläche, Anschluss und Kollision prüfen. Grenzen und Gegenbeispiele stehen in [TrikeValidation.md](TrikeValidation.md).
+
+## R19 · Getrennte Wände am gemeinsamen Punkt
+
+Beim Trike führte die Suche über alle Dreiecke eines Eckpunkts aus einer tiefen Tasche in eine zweite Wand. Eine dichtere Abtastung allein kann diesen Unterschied verdecken. Zwei vollständige, kantenweise getrennte Fächer am selben Punkt sind einzeln zu verfolgen. Die feste Seite muss unabhängig über die Außenwand erreichbar sein. Am geprüften Bügel blieben die sieben Dreiecke der beiden benachbarten Fächer erhalten. Zwei Messstellen derselben Tasche liegen jetzt unter 0,01 mm Resttiefe.
+
+Eine pauschal abgesenkte Füllung bewahrte den schrägen Rand nicht hinreichend. Das Abstützen einzelner neuer Punkte auf der gemessenen Flanke reduziert den Überstand. Dabei kann in der Mitte etwas Tiefe zurückbleiben. Deshalb beide Randwerte, den ursprünglichen Überstand und die Mitte mit identischen Strahlen prüfen. [Digitaler Vergleich und Grenzen](TrikeValidation.md)

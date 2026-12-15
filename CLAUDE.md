@@ -49,3 +49,7 @@ Bei Änderungen an Breitenfiltern besonders auf Folgeänderungen nach dem Aussch
 ## R18 · Prüfung der Füllhöhe
 
 Den Nullvergleich mit R17, reservierte Ränder und die getrennte Freigabe der Teilhöhe prüfen. Auf Bodenschutz auch unter einer gefalteten Lippe achten. [Lesender Review](Docs/ClaudeReview.md)
+
+## R19 · Review der Restmulden
+
+Bei der Kontrolle die hintere Wand auch im Fall eines Punktkontakts als eigenständige Geometrie verfolgen. Ihre Erreichbarkeit ersetzt keinen Rückwandtreffer. Begrenzung der zusätzlichen Suche gegen den normalen Reparaturweg prüfen. [Ergebnisse](Docs/ClaudeReview.md)

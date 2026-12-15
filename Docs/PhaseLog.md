@@ -387,3 +387,9 @@ Im ersten Versuch löste das frühe Entfernen eines Abschnitts zwei zusätzliche
 Getrennter Entwicklungsstand ab R17. Zusätzliche Mündungen aus der bestehenden Kantensuche, unabhängige Prüfung der Rundung und der Teilhöhe. Nullstellung erhält R17. Die Trike-Prüfung mit 0, 75 und 100 % ergab 0, 2 und 11 zusätzliche Mulden am gesamten Modell. Im Bügelbild sank bei voller Höhe eine Resttiefe von rund 0,0514 auf 0,0003 mm. Der Durchgang blieb bei allen drei Läufen frei. 39 von 8.786 Messpunkten liegen noch über 0,05 mm Tiefe. Zwei absolute Abweichungen stiegen um mehr als 0,002 mm. Die Prüfgrenze bleibt sichtbar.
 
 199 Node-Tests und acht Python-Tests bestanden. Mobile Bedienung, markierter Rückvergleich, Export und Rückimport sowie Wiederherstellung geprüft. Zwei lesende Claude-Runden. [Referenz](TrikeValidation.md) · [Prüfungen](RepairValidation.md) · [Review](ClaudeReview.md)
+
+## R19 · 15.12.2026 · Getrennte Wände und schräger Rand
+
+Entwicklungszweig `codex/v214-r19-shoulder-fit` ab R18. Die intelligente Tiefenreparatur kann zwei nur an einem Eckpunkt zusammentreffende Wände getrennt prüfen. Der schräg ansteigende Rand erhält lokale Stützpunkte. Am vierfarbigen Trike erreichte der unmarkierte Lauf bei 100 % eine zusätzliche Tasche. Die zwei tiefen Messstellen lagen danach bei 0,00963 und 0,00969 mm. Der erste Überstand ging annähernd auf das Ausgangsmaß zurück, der zweite verschwand. Die Mitte blieb nun 0,00413 mm unter der geschätzten Rundung.
+
+Beide Ausgänge und der Luftweg blieben bei 0, 75 und 100 % frei. Die Prüfgrenze und 37 tiefe Proben bei voller Höhe bleiben. 202 Node-Tests, acht Python-Tests, mobile Oberfläche, markierter Vergleich, Rückimport und Wiederherstellung bestanden. Nach dem unabhängigen Review erhielt die Zusatzsuche ein eigenes Limit. [Messwerte](TrikeValidation.md) · [Prüfungen](RepairValidation.md) · [Claude](ClaudeReview.md)

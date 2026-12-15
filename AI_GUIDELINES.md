@@ -49,3 +49,7 @@ Die Breite einer lokalen Rinne ist ein Schätzwert quer zum Verlauf. Ein offener
 ## R18 · Teilhöhen
 
 Die Füllhöhe bezieht sich auf zusätzlich belegte Restmulden der automatischen Tiefenreparatur. Bei abgewiesener Teilhöhe keine andere Höhe übernehmen. Überhöhungen bei der Bewertung mitzählen. [Verfahren](Docs/Architecture.md)
+
+## R19 · Getrennte Wandflächen
+
+Ein gemeinsamer Punkt allein belegt keine Verbindung zweier Oberflächen. Nur vollständige, über Originalkanten orientierte Fächer getrennt verfolgen. Teilhöhe, Rückwand, freien Durchgang und absolute Abweichung zur Rundung unabhängig prüfen. [Verfahren](Docs/Architecture.md)

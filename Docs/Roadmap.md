@@ -195,3 +195,7 @@ Die getrennten Größenfilter für Krater, Rinnenflanken und offene Vierkantspal
 ## R18 · Füllhöhe
 
 Als Nächstes unklare Rückwände und verbliebene Vertiefungen getrennt auswerten. Die Reserve gegen Überfüllung an weiteren realen Modellen prüfen. Die Durchgangsprobe und der Vergleich gegen die Nullstellung bleiben erhalten. Geräteabnahme mit dem vollständigen Modell auf einem physischen iPhone steht aus.
+
+## R19 · Nächste Prüfung am Bügel
+
+Die verbleibenden Messstellen nach durchlaufenden Luftwegen, absichtlichen Profilen und tatsächlich geschlossenen Taschen trennen. Die größte Abweichung und beide Wände des Nachbarkanals weiter separat messen. An der Mitte unter dem korrigierten Rand prüfen, ob eine engere Abstützung den verbleibenden Rückstand ohne neue Beule reduziert. Physisches iPhone mit dem Vollmodell und Druckprobe bleiben offen.

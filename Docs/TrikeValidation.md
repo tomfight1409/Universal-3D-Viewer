@@ -361,3 +361,31 @@ Sichtbar bedeutet, dass mindestens ein ursprüngliches Dreieck der zusammenhäng
 Bei allen drei Läufen blieben 97 Kanalflächen und 228 Umgebungsdreiecke unverändert. 39.444 Wandpaare waren deckungsgleich, je 65 Strahlen an den beiden Kontrollstellen hatten dieselben Materialübergänge. Der geprüfte 0,486 mm lange Luftweg blieb mit einer rechnerischen Untergrenze von 0,001872 mm frei. Beide Ausgangsstrahlen hatten unverändert rund 0,00965 und 0,00479 mm Abstand zur Geometrie. Die Werte belegen den digitalen Durchgang. Eine Druckprobe fehlt.
 
 Die Nullstellung ergab dieselben Punkt-IDs, Positionen, Ersetzungen, Eltern und neuen Dreiecke wie R17. Alle früheren Punktänderungen und Ersatzdreiecke blieben auch bei positiver Füllhöhe bytegleich erhalten. Die drei vollständigen Läufe dauerten rund 96, 109 bzw. 100 Sekunden für 0, 75 bzw. 100 % in dieser Testumgebung. Die Prüfgrenze wurde weiterhin gemeldet. Keine vollständige Beseitigung der Vertiefungen.
+
+## R19 · 15.12.2026 · Punktkontakte und Überhöhungen
+
+Vierfarbiges Original mit 2.268.770 Dreiecken, Chrome 159 auf dem Mac mit WebGL 2 über SwiftShader. Jeweils frischer Import, keine Markierung, „Intelligente Tiefenreparatur“, Empfindlichkeit 300 %, Reparaturstärke 100 %, Auffüllen und Rekonstruktion 100 %, Glättung und Abtrag 0 %, Größenfilter aus. Auswertung mit identischer Kamera und Beleuchtung. Unveränderte 14 Einzelstellen, 30 Bereiche und 8.786 Messstrahlen der registrierten Ansicht. Die Kamera und die Messwerte dienen ausschließlich der Auswertung.
+
+| Füllhöhe | Zusätzliche Mulden am Gesamtmodell | Davon im Bügelbild | Restproben tiefer als 0,05 mm | Zeit bis zur Übernahme |
+|---|---:|---:|---:|---:|
+| 0 % | 0 | 0 | 40 | 129 s |
+| 75 % | 3 | 1 | 40 | 104 s |
+| 100 % | 12 | 4 | 37 | 105 s |
+
+Ein Lauf je Einstellung, keine Geschwindigkeitsgarantie. Nullstellung bytegleich mit R17 und R18. Gegenüber R18 bei voller Höhe kam eine tiefe Tasche mit 84 Quelldreiecken hinzu. Die sieben Dreiecke beider rückwärtigen Fächer blieben unverändert. Die vier Stellen A bis D entsprechen dem lokalen Bildvergleich. Positive Werte liegen unter der geschätzten Rundung, negative darüber.
+
+| Messstelle | R17 in mm | R18 bei 100 % in mm | R19 bei 100 % in mm |
+|---|---:|---:|---:|
+| A · tiefe Tasche | 0,09575 | 0,09575 | 0,00963 |
+| B · dieselbe Tasche | 0,07646 | 0,07646 | 0,00969 |
+| C · schräger Rand | −0,00427 | −0,00695 | −0,00438 |
+| D · zweiter Rand | 0,00136 | −0,00487 | 0,00009 |
+| Mitte zwischen C und D | 0,05135 | 0,00027 | 0,00413 |
+
+Im direkten Vergleich zu R18 verbesserten sich 13 absolute Abstände um mehr als 0,002 mm. Ein Abstand nahm um mehr als 0,002 mm zu, die Vertiefung zwischen C und D. Keine zusätzliche Überhöhung über dieser Änderungsschwelle. Gegenüber R17 verbesserten sich 23 absolute Abstände um mehr als 0,002 mm, keiner verschlechterte sich über diese Schwelle hinaus. Die größte Abweichung im Messfeld bleibt 0,16157 mm. Die 37 Restproben umfassen auch den geschützten Durchgang. Daraus lässt sich keine Lochzahl ableiten. Die Anwendung meldet weiterhin eine Prüfgrenze.
+
+Alle drei Ergebnisse behielten die 97 Kanalflächen und 228 Nachbarflächen. 39.444 Wandpaare waren deckungsgleich, je 65 Kontrollstrahlen an beiden Stationen hatten unveränderte Materialübergänge. Auf dem 0,486 mm langen Luftweg blieb die rechnerische Untergrenze des Freiraums bei 0,001872 mm. Die beiden Ausgangsstrahlen hatten unverändert rund 0,00965 und 0,00479 mm Abstand zur Geometrie. Das sind digitale Abstände zum jeweiligen Strahl und keine Durchmesser.
+
+Bei 100 % entstanden 2.269.336 Dreiecke. Volumenänderung des gesamten Modells rund +0,0612 mm³. Unveränderte Geometrie außerhalb der gemeldeten Bereiche, keine neuen Nullflächen, festgestellten Kontakte oder zusätzlichen Nahtwinkel über 60° im geprüften Bereich. Anschlusskanten und Euler-Werte der Ersatzflächen, beide Farbströme und Rückkehr über 70 Blöcke geprüft. 3MF unabhängig eingelesen und im Browser wieder geöffnet. Alle Koordinaten und Farben stimmten überein. Das Original blieb erhalten.
+
+Die abschließende Trennung der beiden Suchgrenzen ließ die Vorschlagslisten bei allen drei Einstellungen unverändert. Der erneut über die Oberfläche ausgeführte 100-%-Lauf lieferte bytegleiche Punkt-IDs, Positionen, Flächenauswahl, Ersetzungen, neue Dreiecke und Eltern.

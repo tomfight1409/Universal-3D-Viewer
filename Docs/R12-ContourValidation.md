@@ -268,3 +268,7 @@ Die gespeicherte Detailpinselspur am vierfarbigen Vollmodell wurde bei 25 und 10
 ## R18 · 15.12.2026 · Markierter Rückvergleich
 
 Im Vollmodell mit demselben Detailpinselverlauf bei 25 % und 100 % Reparaturstärke geprüft. Je 1.185 markierte Dreiecke. Maske, verschobene Punkt-IDs, Positionen, Ersatzflächen, neue Dreiecke und Eltern waren jeweils bytegleich mit R17. Die neue Füllhöhe wird ausschließlich an die unmarkierte Gesamtmodellreparatur übergeben.
+
+## R19 · 15.12.2026 · Detailpinsel
+
+Der identische markierte Verlauf am vollständigen vierfarbigen Original erfasste bei 25 und 100 % jeweils 1.185 Dreiecke. Maske, Punkt-IDs, Positionen, Ersatzflächen, neue Dreiecke und Eltern waren jeweils bytegleich mit R18. Rückkehr zur Ausgangsgeometrie in beiden Läufen geprüft. Die neue Suche greift ausschließlich bei aktiver Füllhöhe am Gesamtmodell.

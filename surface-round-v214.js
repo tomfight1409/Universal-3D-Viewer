@@ -253,6 +253,42 @@ function concaveMesh(chart,ref,disk,ctx,addVertex){
  }
  return out;
 }
+// On an inclined lip a straight chord from the seam to the new lattice
+// can stand proud of the source even if the fitted centre is correct.
+// Place the first interior sample back on the measured shoulder. Only
+// move a sample with one unambiguous original rim edge.
+function followLip(chart,disk,ctx,children,keys,verts,local,highest){
+ const patches=new Map(),edges=new Map();
+ for(const f of disk.set){
+  const t=ids(ctx.g,f);
+  for(let j=0;j<3;j++){
+   const h=ctx.g.neighbors[3*f+j];
+   if(!disk.set.has(h))edges.set(t[j],{f,h,b:t[(j+1)%3],opposite:t[(j+2)%3]});
+  }
+ }
+ for(const t of children)for(let k=0;k<3;k++){
+  const a=t[k],b=t[(k+1)%3],c=t[(k+2)%3];
+  if(keys[a]<0||keys[b]<0||keys[c]>=0)continue;
+  const e=edges.get(keys[a]);
+  if(!e||e.b!==keys[b])continue;
+  patches.set(c,patches.has(c)?null:{a,b,f:e.f,h:e.h,opposite:e.opposite});
+ }
+ for(const [c,edge] of patches){
+  if(!edge)continue;
+  const {a,b,f,h,opposite}=edge,n=fn(ctx.g,f),slope=dot(n,chart.n);
+  if(slope<.5||slope>.8||disk.rim.has(opposite))continue;
+  const steep=dot(n,fn(ctx.g,h))<.5;
+  const mid=mul(add(local(verts[a]),local(verts[b])),.5);
+  const blend=(p,q,t)=>add(mul(p,1-t),mul(q,t));
+  const anchor=blend(mid,chart.p2(opposite),steep?2/3:.5);
+  const [x,y]=blend(local(verts[c]),anchor,steep?2/3:1);
+  const top=highest(x,y);
+  if(!top||top.parent!==f)continue;
+  // Keep the new triangle just clear of its old counterpart. All mesh,
+  // volume and contact checks below run on these Float32 coordinates.
+  verts[c]=chart.world(x,y,top.z+.0005*(1-disk.riseReserve)).map(Math.fround);
+ }
+}
 function triangulate(chart,ref,disk,ctx,opts){
  const {uv,ring,set}=disk,n=uv.length,tracks=[],verts=[],keys=[],children=[],parents=[];
  const start=Math.atan2(uv[0][1],uv[0][0]),turn=2*Math.PI;
@@ -403,16 +439,18 @@ function triangulate(chart,ref,disk,ctx,opts){
  // A wider fit can extrapolate past the local curvature. Retain part of
  // the measured deficit at each new vertex, using the outermost original
  // layer. All subsequent tests must use the final Float32 positions.
+ const tilted=disk.lipMargin&&disk.err>.09&&disk.depth>disk.r&&disk.ratio<3;
  if(disk.riseReserve||disk.lipMargin)for(let i=0;i<verts.length;i++)if(keys[i]<0){
   const [x,y,z]=local(verts[i]),old=at(source,x,y,true);
   if(!old)return null;
   if(z>old.z){
    // A tilted lip increases uncertainty in the shoulder estimate. Leave
    // a reserve there, tapering to zero at intact samples.
-   const margin=Math.min(disk.lipMargin||0,.5*(z-old.z));
+   const margin=Math.min(disk.lipMargin||0,(tilted?.75:.5)*(z-old.z));
    verts[i]=chart.world(x,y,z-margin-disk.riseReserve*(z-margin-old.z)).map(Math.fround);
   }
  }
+ if(tilted)followLip(chart,disk,ctx,children,keys,verts,local,(x,y)=>at(source,x,y,true));
  const projected=verts.map(local),tris=children.map(c=>c.map(i=>projected[i]));
  if(new Set(verts.map(p=>p.join(','))).size!==verts.length)return null;
  for(const t of tris){

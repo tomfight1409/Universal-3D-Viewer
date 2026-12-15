@@ -68,7 +68,35 @@ function manifoldFan(g,v){
   }
   return seen.size===incident.length;
 }
-function disk(g,faces,mask){
+// A point contact is separable only when it consists of exactly two
+// disjoint, closed cycles. Walk oriented edge mates, never just proximity.
+function splitFans(g,v){
+  const start=g.offsets[v],end=g.offsets[v+1],n=end-start;
+  if(n<6||n>24)return;
+  function next(f){
+    const k=3*f,i=g.idx[k]===v?0:g.idx[k+1]===v?1:g.idx[k+2]===v?2:-1;
+    if(i<0)return -1;
+    const h=g.neighbors[k+i];
+    if(h<0)return -1;
+    const b=g.idx[k+(i+1)%3];
+    for(let j=0;j<3;j++)if(g.idx[3*h+j]===b&&g.idx[3*h+(j+1)%3]===v&&g.neighbors[3*h+j]===f)return h;
+    return -1;
+  }
+  const first=g.inc[start];
+  let k=first,count=0;
+  do{ k=next(k);if(k<0||++count>n-3)return; }while(k!==first);
+  if(count<3)return;
+  const left=new Set(g.inc.subarray(start,end)),fans=[];
+  if(left.size!==n)return;
+  for(let i=0;i<2;i++){
+    const a=left.values().next().value,cycle=[];k=a;
+    do{if(!left.delete(k))return;cycle.push(k);k=next(k);}while(k!==a);
+    if(cycle.length<3)return;
+    fans.push(cycle);
+  }
+  if(!left.size)return fans;
+}
+function disk(g,faces,mask,separate){
   const ids=new Set(faces),vertices=new Set(),rim=new Map(),border=new Set();
   let hinges=0,rough=0,folded=0;
   for(const f of faces)for(let k=0;k<3;k++){
@@ -89,7 +117,15 @@ function disk(g,faces,mask){
   const start=rim.keys().next().value;let v=start;
   for(let i=0;i<rim.size;i++){v=rim.get(v);if(v===undefined||v===start&&i+1!==rim.size)return null;}
   if(v!==start)return null;
-  for(const id of vertices)if(!manifoldFan(g,id))return null;
+  for(const id of vertices)if(!manifoldFan(g,id)){
+    if(!separate||rim.has(id))return null;
+    const cycles=splitFans(g,id);
+    if(!cycles)return null;
+    const inside=cycles.find(q=>q.every(f=>ids.has(f)));
+    const fixed=cycles.find(q=>q.every(f=>mask.has(f)));
+    if(!inside||!fixed)return null;
+    for(const f of fixed)separate.add(f);
+  }
   return {vertices,border,rim,ids,rough:rough/(hinges||1),folded:folded/(hinges||1)};
 }
 function center(g,f){
@@ -186,8 +222,8 @@ function supportedPocket(g,faces,p,view,bounds,budget,supportFaces){
   if(!rimPlane||r.every(x=>Math.abs(dot([x[0]-a[0],x[1]-a[1],x[2]-a[2]],rimPlane))<span*.035))return false;
   return rearWall(g,faces,p,view,bounds,budget,6,supportFaces);
 }
-function rearWall(g,faces,p,view,bounds,budget,reach,supportFaces){
-  const {span,o}=bounds,hits=new Set();
+function rearWall(g,faces,p,view,bounds,budget,reach,supportFaces,required){
+  const {span,o}=bounds,hits=new Set(required);
   for(const f of faces){
     const c=center(g,f),d=direction(view,c).map(x=>-x),end=c.map((x,k)=>x+d[k]*span*reach);
     let far=Infinity,farFace=-1;const crossings=[];
@@ -279,10 +315,20 @@ function verifySupportedDisk(g,faces,allowed,normal,budget,supportFaces){
 // A shallow one-sided basin has no overturned triangles. Its caller proves
 // a signed enclosed floor separately. Keep the same manifold and connected
 // material evidence behind every source triangle.
-function verifyBackedDisk(g,faces,allowed,normal,budget,supportFaces){
+function verifyBackedDisk(g,faces,allowed,normal,budget,supportFaces,isolated){
   const mask=new Set(allowed);for(const f of faces)mask.delete(f);
-  const p=disk(g,faces,mask);if(!p)return false;
-  return rearWall(g,faces,p,{direction:normal},localBounds(g,p.vertices),budget,6,supportFaces);
+  const fixed=isolated?new Set():undefined;
+  const p=disk(g,faces,mask,fixed);if(!p)return false;
+  // Keep the entire second fan well behind the lowest rim point and
+  // require a path around the outside to it, without the removed faces.
+  if(fixed){
+    if(!fixed.size)return false;
+    const low=Math.min(...Array.from(p.rim.keys(),v=>dot(point(g,v),normal)));
+    for(const f of fixed)for(let k=0;k<3;k++){
+      if(dot(point(g,g.idx[3*f+k]),normal)>=low-isolated.r*.5)return false;
+    }
+  }
+  return rearWall(g,faces,p,{direction:normal},localBounds(g,p.vertices),budget,6,supportFaces,fixed);
 }
-const api={complete,verifyBlindDisk,verifySupportedDisk,verifyBackedDisk};root.SurfaceFootprint214=api;if(typeof module==='object')module.exports=api;
+const api={complete,verifyBlindDisk,verifySupportedDisk,verifyBackedDisk,splitFans};root.SurfaceFootprint214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);
