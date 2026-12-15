@@ -274,3 +274,23 @@ Unmarkierter Lauf am vierfarbigen Original mit 2.268.770 Dreiecken. In der zusä
 - Die beiden neuen Mulden liegen abseits dieser Messpunkte. Ihre größte Randspannweite beträgt 0,1121 bzw. 0,0909 mm. Die Tiefe des tiefsten Eckpunkts unter der gemeinsamen lokalen Randebene sinkt von 0,0161 auf 0,0068 mm bzw. von 0,0181 auf 0,0095 mm. Die Ebene geht durch den Mittelwert der Randpunkte mit flächengewichteter Normale. Diese Messung beschreibt die Abflachung. Die tatsächliche Sollform ist unbekannt.
 - Beide Wände an 39.444 Paaren, die 97 Kerndreiecke und 228 umgebenden Dreiecke bleiben erhalten. Der 0,486 mm lange geprüfte Luftweg ist offen. 34.118 Hintergrundstrahlen bleiben frei. In zehn untersuchten Schnitten ist kein Verlust des Nachbarabstands gemessen. Keine Aussage zu ungemessenen Kanälen oder Druckbarkeit.
 - Die manuelle Detailpinselprobe mit denselben 1.185 Dreiecken bei 25 und 100 % ist je Stufe in Auswahl, Punktbewegung, Elternzuordnung und Ersatzdreiecken bytegleich mit R12c. Sie bleibt ein eigener Vorgang. [Zeitreihe](R12-ContourValidation.md)
+
+## R14 · 15.12.2026 · Tiefe, Luftweg und Zugänge
+
+Das private vierfarbige Original mit 2.268.770 Dreiecken wurde im einfachen Modus ohne Markierung über „Gesamtes Modell reparieren“ geprüft. Intelligente Tiefenreparatur, 300 % Empfindlichkeit, 100 % Stärke. Die Referenzstrahlen wurden erst auf das Ergebnis angewendet. Die Tiefe bezieht sich auf die aus den umliegenden Schultern geschätzte Form. Gezählt wird eine Änderung des absoluten Abstands um mehr als 0,002 mm einschließlich möglicher Überfüllung.
+
+| Prüfung | R13 | R14 |
+|---|---:|---:|
+| Tiefenproben näher an der Rundung als in R10, von 817 | 159 | 177 |
+| Proben mit Restabstand unter 0,015 mm, von 817 | 102 | 111 |
+| Median des absoluten Abstands der 817 Proben in mm | 0,02103 | 0,02073 |
+| Felder mit verbessertem Median gegenüber R10, von 30 | 6 | 7 |
+| Verbesserte Einzelstellen gegenüber R10, von 14 | 2 | 3 |
+| Resttiefe über 0,05 mm, Anzahl Messpunkte | 43 | 43 |
+| Größte Resttiefe in mm | 0,161568 | 0,161568 |
+
+Direkt gegenüber R13 verbessern sich 20 der 8.786 Proben, darunter 18 tiefe. Keine Verschlechterung über der Prüfschwelle, größte Zunahme rund 0,000901 mm. Die stärkste lokale Abnahme geht von 0,034864 auf 0,004007 mm. Im zusätzlichen Feld mit 51 Proben sinkt der Median von 0,022288 auf 0,018978 mm. Gegenüber R10 bleiben drei Verschlechterungen über der Schwelle bestehen. Die 157 Rinnenproben ergeben vier Verbesserungen gegenüber dem bisherigen R11-Vergleichsstand. Die beiden festen Rinnenabstände liegen bei 0,00728 und 0,00471 mm. Der maximale Restfehler und die Anzahl tiefer Reststellen verhindern eine Abnahme als vollständige Rekonstruktion.
+
+Beide Kanalwände bleiben an 39.444 Messpaaren identisch. 97 Kerndreiecke und 228 überwachte Umgebungsdreiecke unverändert. Kein Verlust unter 34.118 offenen Sichtstrahlen, alle Materialübergänge der je 65 Profile an den Stellen 7 und 11 gleich. 487 Stützstellen entlang des 0,486 mm langen Luftwegs ergeben weiterhin mindestens 0,001872 mm Abstand zur Oberfläche unter Berücksichtigung der Abtastung. Das ist keine Öffnungsweite.
+
+Zusätzlich wurden die beiden Endpunkte des Weges entlang der Blickrichtung bis ins Freie geprüft. Projektion der vor den Endpunkten liegenden Dreiecksanteile ergibt am Original sowie bei R13 und R14 freie Strahlen mit rund 0,00965 und 0,00479 mm Mindestabstand zum Netz. Die Achsen liegen rund 0,20649 mm auseinander. Der gemeinsame Schnitt durch diese Achsen ist bei R13 und R14 deckungsgleich. In der Schnittebene liegt Material zwischen beiden Zugängen. Die Verbindung verläuft teilweise aus der Ebene heraus. Am Messpunkt 11 würde ein durchgehender Hub bis zur geschätzten Zielhöhe einen dieser Zugänge versperren. Das belegt einen realen Konflikt an dieser Stelle. Die konstruktive Absicht und die Ursache der übrigen Restvertiefungen bleiben offen.

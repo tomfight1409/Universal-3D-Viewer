@@ -175,3 +175,7 @@ Der automatische Tiefenmodus kann zusammenhängende, stark gefaltete Innenfläch
 ## R13 · 15.12.2026 · Nächste Abnahme
 
 Die zusätzliche Formerkennung im automatischen Tiefenmodus ist implementiert. Für eine breitere Freigabe weitere unabhängige Modelle mit absichtlichen Profilen und unregelmäßigen reliefartigen Details einbeziehen. Am breiten Bügelansatz bleibt die geometrische Trennung zwischen seitlichem Durchgang und stark überhängender Mulde offen. Zusätzliche Verbesserungen gegen R12c bei gleicher Kamera, beiden Kanalwänden und identischen Messstrahlen nachweisen. Die Abnahme auf einem physischen iPhone bleibt erforderlich.
+
+## R14 · 15.12.2026 · Restliche Rückfaltungen
+
+Vor einer weiteren Ausweitung die tiefsten verbleibenden Messungen nach Art der Umgebung trennen. Bei einem offenen seitlichen Luftweg ist die geschätzte Außenhöhe allein kein Füllziel. Für seitlich überhängende und mehrfach durchstoßene Bereiche wäre eine räumliche Trennung zwischen Kraterboden, Durchgangswänden und zusammenhängendem Außenraum zu prüfen. Das Verfahren zuerst an geschlossenen Gegenmodellen mit zwei eng benachbarten Öffnungen und anschließend am unveränderten Gesamtmodell erproben. Mindestabstand im Durchgang und maximale absolute Resttiefe zusammen beurteilen. Reales iPhone und praktische Beurteilung bleiben offen.

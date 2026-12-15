@@ -132,3 +132,11 @@ Im einfachen Menü **Reparatur → Intelligente Tiefenreparatur → Gesamtes Mod
 Die Suche umfasst alle Objektgruppen. Aufwendige Prüfungen sind begrenzt. Die Automatik kann kleine unregelmäßige Krater in ebenen und allmählich gekrümmten Flächen, unregelmäßige Beulen und Ausbrüche an geraden konvexen Kanten bearbeiten. Für die Kante braucht sie zwei ebene Flanken und erhaltene Abschnitte auf beiden Seiten des Schadens. Gewollte Reliefs können wie Schäden aussehen. Bei unklarer Form, offener Rückseite, möglichem Kontakt oder geschützter Farbe bleibt der Vorschlag aus. Eine sichere Unterscheidung jeder beabsichtigten Vertiefung ist aus dem Dreiecksnetz allein unmöglich.
 
 Die manuelle Tiefenreparatur bleibt auf die markierte Rohrfläche beschränkt. Der Standardmodus bleibt voreingestellt. Offene Ränder und konstruktive Durchgänge sind kein Ziel dieser neuen Flächenrekonstruktion.
+
+## R14 · Zusammenhängende Mulden ohne Markierung
+
+Im einfachen Menü unter Reparatur den Modus „Intelligente Tiefenreparatur“ wählen und „Gesamtes Modell reparieren“ drücken. Die Empfindlichkeit beeinflusst die Erkennung. Die Stärke begrenzt den Eingriff. Der Schalter für Beulen betrifft den Abtrag. Die zusätzliche Auffüllung arbeitet ohne Abtrag. Markieren, Standardmodus und manuelle Rohrbearbeitung bleiben unverändert.
+
+Um eine Vertiefung zu erkennen, prüft die Suche, wie weit eine von außen angesetzte Kugel bei verschiedenen Neigungen mit den beiden Nachbarringen kollidieren würde. Mehrere Schwellwerte fassen benachbarte Punkte zusammen. Nur eine topologische Scheibe mit einer einfachen projizierten Randkontur kann weiterkommen. Drei umlaufende Messringe auf der angrenzenden Fläche liefern je 20 Richtungen. Gegenüberliegende Messungen, getrennte Winkelgruppen und robuste quadratische Anpassungen müssen zusammenpassen. Die konservativste Schätzung samt Fehlerreserve begrenzt die Füllhöhe.
+
+Der Ansatz benötigt keine feste Rohrachse. Er setzt eine lokal als Höhenfeld beschreibbare Außenkontur voraus. Rückfaltungen, ein fehlender oder zweifelhafter Boden sowie geschützte Nachbarflächen können eine Füllung verhindern. Auch eine regelmäßig abgesenkte Fläche mit der Krümmung der Umgebung kann ein Gestaltungselement sein. Eine eindeutige Erkennung der gestalterischen Absicht aus dem Netz ist nicht möglich.

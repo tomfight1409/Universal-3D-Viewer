@@ -250,22 +250,31 @@ function previousGeometry(g,base){
 // Two oriented disks with the same seam bound the added material.
 // Check both sheets for intersections and test winding inside the swept
 // volume. Existing geometry along a common fixed rim vertex is permitted.
-function clearVolume(g,d,patch,previous,b,box){
- const old=Array.from(d.set,f=>({p:Spatial.points(g,f),ids:Array.from(tri(g,f))}));
- const cap=patch.children.map(t=>({p:t.map(i=>patch.verts[i]),ids:t.map(i=>patch.keys[i])}));
+function clearVolume(g,d,patch,previous,b,box,ignore){
  const rim=new Map(d.ring.map(v=>[point(g,v).join(','),v]));
+ // On a second lift the old sheet is the validated, already inserted disk.
+ // Its unchanged triangles may coincide with the new sheet. The caller
+ // checks identical connectivity, positive Jacobians and outward motion.
+ const disk=patch.retained;
+ if(disk&&(!previous||ignore?.size!==disk.children.length||disk.children.length!==patch.children.length))return false;
+ const old=disk?disk.children.map(t=>{
+  const p=t.map(i=>disk.verts[i]);
+  return {p,ids:p.map(q=>rim.get(q.join(','))??-1)};
+ }):Array.from(d.set,f=>({p:Spatial.points(g,f),ids:Array.from(tri(g,f))}));
+ const cap=patch.children.map(t=>({p:t.map(i=>patch.verts[i]),ids:t.map(i=>patch.keys[i])}));
  const dir=d.N.map(x=>-x);
  for(const face of cap){
   const center=mean(face.p);
   let nearest=Infinity;
-  for(const src of old){
+  if(!patch.retained)for(const src of old){
    if(--b.pairs<0||Mesh.unexpectedContact(face.p,src.p,face.ids,src.ids))return false;
    nearest=Math.min(nearest,Spatial.rayTriangle(center,dir,src.p));
   }
-  if(!(nearest>0&&Number.isFinite(nearest)))return false;
+  if(!patch.retained&&!(nearest>0&&Number.isFinite(nearest)))return false;
   const end=add(center,d.N,2*d.r),range=bounds([center,end]);
   let clear=true;
   const free=mesh=>f=>{
+   if(mesh===previous&&ignore?.has(f)||mesh===g&&patch.retained&&d.set.has(f))return;
    if(Spatial.rayTriangle(center,d.N,Spatial.points(mesh,f))<2*d.r){clear=false;return false;}
   };
   if(!Spatial.queryGroup(g,range,free(g),b.rays)||!clear)return false;
@@ -274,6 +283,7 @@ function clearVolume(g,d,patch,previous,b,box){
  if(!previous)return true;
  let safe=true;
  const complete=Spatial.queryGroup(previous,box,f=>{
+  if(ignore?.has(f))return;
   const p=Spatial.points(previous,f),center=mean(p),ids=p.map(q=>rim.get(q.join(','))??-1);
   let winding=0;
   for(const group of [old,cap])for(const src of group){
@@ -407,6 +417,6 @@ function combine(base,extra,boxes,report){
  return {...base,faces:join(Uint32Array,'replace',base.faces).sort(),fit:{...old,pocketBounds,reason:'',reasonCode:undefined,
   patch:{replace:join(Uint32Array,'replace').sort(),parents:join(Uint32Array,'parents'),positions:join(Float32Array,'positions')}}};
 }
-const api={apply,rebuild,combine,previousGeometry,planarFloor,bounds,overlaps};root.SurfaceBasin214=api;
+const api={apply,rebuild,combine,previousGeometry,clearVolume,planarFloor,bounds,overlaps};root.SurfaceBasin214=api;
 if(typeof module==='object')module.exports=api;
 })(globalThis);

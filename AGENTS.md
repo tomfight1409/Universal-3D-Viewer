@@ -163,3 +163,7 @@ Bei Änderungen an `surface-basin-v214.js` zusätzlich die kleine und die große
 ## R13 · Automatische Flächen und Kanten
 
 Die zusätzliche Formerkennung gehört ausschließlich zum Gesamtmodell im Tiefenmodus. Bei Änderungen die geschlossenen Prüfkörper in `tests/surface-reconstruct-v214.test.cjs` und die mobile Gesamtmodellprüfung in `tests/surface-browser-v214.cjs` ausführen. Ebene Kuppen, wiederholte Reliefs, schmale Rückwandspitzen zwischen Messstrahlen und Nachbargruppen als Gegenproben erhalten. Bei neuem Abtrag das gesamte Schutzvolumen prüfen. Nur die geprüfte Differenz gegenüber R12c als neuen Nutzen ausweisen. [Prüfprotokoll](Docs/RepairValidation.md)
+
+## R14 · Gemeinsame Mulden und Nachfüllung
+
+Im Tiefenmodus zusätzliche Prüfungen aus `tests/surface-envelope-v214.test.cjs` ausführen. Unmarkiert das ganze Modell über die Bedienoberfläche prüfen. Direkten Vergleich gegen R13 und Langzeitvergleich gegen R10 getrennt ausweisen. Die Abweichung zur lokalen Sollfläche als Betrag auswerten. Vorherigen Ersatz nur als vollständige zusammenhängende Komponente ablösen und feste Messstrahlen ausschließlich zur Auswertung verwenden. [Trike-Prüfung](Docs/TrikeValidation.md)

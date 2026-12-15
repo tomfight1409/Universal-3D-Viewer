@@ -29,3 +29,7 @@ Ein untersuchter Rand ist ein Versuch. Erst eine bestätigte und gespeicherte Er
 ## R13 · Formbeleg vor Materialänderung
 
 Die automatische Tiefenreparatur darf lokale Sollflächen nur aus geometrischen Nachbarn ableiten. Kameradaten, Referenzstrahlen, Modellnamen und Farben sind keine Suchmerkmale. Einen Höhenfehler gegen die bekannte synthetische Sollfläche getrennt vom geschätzten Abstand im Referenzmodell angeben. Zusätzliche Bereiche im Gesamtmodell belegen für sich keinen Fortschritt am Bügel.
+
+## R14 · Vertiefungen neben Durchgängen
+
+Die äußere Hüllfläche ist eine Schätzung. Vor dem Auffüllen müssen umlaufende geometrische Stützen, ein geschlossener Boden und ausreichend freier Raum nachweisbar sein. Bei widersprüchlicher Evidenz die betroffene Stelle erhalten. Die Anzahl korrigierter Flächen sagt nichts über die tiefste Stelle aus. [Messverfahren](Docs/RepairValidation.md)

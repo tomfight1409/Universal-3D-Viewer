@@ -409,6 +409,13 @@ function scan(g,options,progress=()=>{}){
   }
  }
  result.faces=Uint32Array.from(faces).sort();
+ if(result.forms){
+  const envelope=root.SurfaceEnvelope214||(typeof require==='function'&&require('./surface-envelope-v214.js'));
+  result.envelope=envelope.prepare(g,result.faces,options,progress);
+  for(const f of result.envelope.faces)faces.add(f);
+  result.faces=Uint32Array.from(faces).sort();
+  result.stats.limited||=result.envelope.limited;
+ }
  result.stats.limited||=limitedCollars>0;
  result.pockets=pockets;
  result.stats.pocketSearch=found.stats;
@@ -754,7 +761,10 @@ function repair(g,scan,options,progress=()=>{}){
  const filled=basin.apply(g,scan,params,pos,locked,refined,stationary,(p,s)=>progress(.8+.15*p,s),retry);
  if(!scan.forms)return filled;
  const forms=root.SurfaceReconstruct214||(typeof require==='function'&&require('./surface-reconstruct-v214.js'));
- return forms.apply(g,{...scan.forms,retry},params,pos,locked,filled,stationary,(p,s)=>progress(.95+.05*p,s));
+ const shaped=forms.apply(g,{...scan.forms,retry},params,pos,locked,filled,stationary,(p,s)=>progress(.95+.025*p,s));
+ if(!scan.envelope)return shaped;
+ const envelope=root.SurfaceEnvelope214||(typeof require==='function'&&require('./surface-envelope-v214.js'));
+ return envelope.apply(g,scan.envelope,params,pos,locked,shaped,stationary,(p,s)=>progress(.975+.025*p,s));
 }
 // Extra manual tools share the full-model movement, color and wall checks.
  // Preserve a previously validated cap; its source and target enclose the

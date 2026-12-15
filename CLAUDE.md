@@ -29,3 +29,7 @@ Bei der unabhängigen Prüfung den Übergang zwischen der bisherigen Reparatur u
 ## R13 · Lesende Gegenprüfung
 
 Bei Vorschlägen zur Flächenrekonstruktion zuerst die geometrischen Gegenbeispiele und die getrennten Grenzen der Rohr-, Flächen- und Kantenerkennung prüfen. Für eine Beule ist die Referenznormale nach außen gerichtet. Den Abstand ins Material und das Vorzeichen des Höhenfehlers getrennt beurteilen. [Review und Entscheidungen](Docs/ClaudeReview.md)
+
+## R14 · Freiraum vor neuen Dreiecken
+
+Bei einem Review der Tiefenreparatur die gesamte Fläche zwischen den Strahlen und den gemeinsamen Bewegungsraum mehrerer Eingriffe einbeziehen. Zwischen Originalflächen, zuvor eingesetzten Dreiecken und den unveränderten Zeugen der Umgebung unterscheiden. [Bewertung der Hinweise](Docs/ClaudeReview.md)
