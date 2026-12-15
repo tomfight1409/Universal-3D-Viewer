@@ -219,3 +219,7 @@ Für die verbliebenen tiefen Stellen den gesamten Verlauf zwischen den Mündunge
 ## Nach R24 · Offene Fälle an Verzweigungen
 
 Die zusätzliche Suche erreicht freie und eckige Flächen unabhängig von einer Rohrachse. Der breite Anschluss bleibt teilweise unruhig. Als Nächstes zusammenhängende flache Rinnen mit mehreren Rändern getrennt von tatsächlichen Luftwegen vermessen. Zunächst auf bekannten, unbeschädigten Referenzflächen eine längere Ersatzfläche mit mehreren inneren Stützpunkten gegen den festen Rand und scharfe Merkmalslinien prüfen. Überfüllung und den Abstand zu beiden Nachbarwänden weiterhin getrennt messen. Kein allgemeines Schließen mehrdeutiger Durchgänge. Geräteabnahme am realen iPhone offen.
+
+## Nach R25
+
+Nächster Forschungsgegenstand sind zusammenhängende Wandflächen entlang von Durchgängen. Vor einer stärkeren Korrektur die tatsächlich freien Wege über mehrere Querschnitte mit eigener Mindestabstandsprüfung verfolgen und die gegenüberliegende Wand unangetastet lassen. Unzureichend belegte Stellen im Prüfbericht sichtbar machen. Mit den getrennten Sackmulden, Nutenden und Durchgangsproben vergleichen. Die virtuelle Kugel allein reicht dafür nicht.

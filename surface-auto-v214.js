@@ -313,7 +313,7 @@ function scanPoints(g,options,progress,collector){
  const stats={totalFaces:g.faces,scannedFaces:g.faces,candidateVertices:candidates,examinedVertices:examined,remainingCandidates:candidates-examined,
   limited:skippedRegions>0,skippedRegions,ceilingLimited,proposedVertices:moves.size,detectedRegions:sites};
  progress(1,'Punktkorrekturen geprüft');
- return {faces,moves,stats,options:opt};
+ return {faces,moves,stats,options:opt,order:options.deep&&options.solid&&options.contour&&(options.toolStrengths?.reconstruct??1)>0?order:undefined};
 }
 function scan(g,options,progress=()=>{}){
  const start=performance.now(),strengths=Tools.profile(options),opt=settings(options);
@@ -439,6 +439,13 @@ function scan(g,options,progress=()=>{}){
   result.freeform=free.prepare(g,options,(_,s)=>progress(.999,s));
   for(const f of result.freeform.faces)result.solid.faces.add(f);
   result.solid.limited||=result.freeform.stats.limited;
+  if(result.order){
+   const fair=root.SurfaceFair214||(typeof require==='function'&&require('./surface-fair-v214.js'));
+   result.fair=fair.prepare(g,result.order,options,(_,s)=>progress(.999,s));
+   for(const f of result.fair.faces)result.solid.faces.add(f);
+   result.solid.limited||=result.fair.limited;
+   delete result.order;
+  }
   result.solid.extra=[...result.solid.faces].filter(f=>!faces.has(f));
   result.stats.limited||=result.solid.limited;
   for(const f of result.solid.extra)faces.add(f);
@@ -836,7 +843,12 @@ function repair(g,scan,options,progress=()=>{}){
   if(!scan.freeform)return base;
   const free=root.SurfaceFreeform214||(typeof require==='function'&&require('./surface-freeform-v214.js'));
   progress(.999,'Freiformflächen und Durchgänge am fertigen Netz prüfen');
-  return free.apply(g,scan.freeform,base,faces,options,stationary,plans,initialOptions.lockedVertices);
+  const walls=new Set();
+  const result=free.apply(g,scan.freeform,base,faces,options,stationary,plans,initialOptions.lockedVertices,walls);
+  if(!scan.fair)return result;
+  progress(.999,'Kleine Dellen an die Außenkontur anpassen');
+  const fair=root.SurfaceFair214||(typeof require==='function'&&require('./surface-fair-v214.js'));
+  return fair.apply(g,scan.fair,result,faces,options,{has:f=>walls.has(f)||stationary?.has(f)},plans);
  };
  const finish=out=>{
   const base=caps.withheld.size?root.SurfaceGroove214.withoutDisks(out,caps.withheld):out;

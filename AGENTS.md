@@ -211,3 +211,7 @@ Bei Änderungen an der Anschlusskorrektur den breiten Innenmantel, nahe Fremdfl�
 ## R24 · Freie Konturen und gemeinsame Punkte
 
 Den automatischen Lauf ohne Vollkörperprofil und den zweiten Lauf über eine zusammengesetzte Naht getrennt prüfen. Echte Rückwand- und Randbelege dauerhaft schützen. Bei zwei nur punktweise verbundenen Fächern vollständigen Ersatz des ersten und die Kollisionsfreiheit des zweiten nachweisen. Beim Vergleich mit R23 die abgelösten Zwischendreiecke einzeln der Naht zuordnen. Prüfungen in `tests/surface-freeform-v214.test.cjs` und [TrikeValidation.md](Docs/TrikeValidation.md).
+
+## R25 · Schutz konstruierter Vertiefungen
+
+Beim Ändern der Kugelgrenze oder des Fairings zuerst `tests/surface-fair-v214.test.cjs` einschließlich Nutende, Kreuzung, Rückwand und Farbsperren ausführen. Die zusätzliche Anhebung gegen R24 getrennt von der Wirkung aller Reparaturschritte messen. Änderungswinkel, feste Tiefenproben und drei freie Wege separat prüfen. Keine Prüfdaten als Eingaben verwenden. [Prüfstand](Docs/TrikeValidation.md)

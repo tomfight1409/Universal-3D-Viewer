@@ -539,3 +539,31 @@ Unmarkierter Lauf über „Außenkontur rekonstruieren“ und „Gesamtes Modell
 **Geometrie und Sicherungen.** Alle früheren Punktverschiebungen erhalten. Die entfernten Zwischendreiecke gehörten ausnahmslos zur alten Vollkörpernaht. Diese wurde um 14 bzw. 12 native Quelldreiecke erweitert. Die anfängliche starre R23-Prüfung aller Zwischendreiecke und die Eulerprüfung nur für den Schaft schlugen am Original an. Der Vergleich prüft daher die ausgeschiedenen Dreiecke einzeln, die genaue Herkunft der neuen Faces und alle übrigen Ersatzflächen auf identische Bytes. Bei der gerichteten Randprüfung des geänderten Gebiets stimmen 13.507 bzw. 12.635 Kanten überein. Euleränderung am Original +63, davon +61 aus dem Vollkörper und +2 aus zwei einzeln nachgewiesenen, vollständig entfallenen Punktkontakten. Beim zweiten Eingang +61 ohne dieses Paar. Die 4.028 bzw. 2.870 Ersatzrandkanten stimmen ebenfalls überein. Keine neuen Nullflächen oder lokalen Kantenfehler, außerhalb der Änderung identische Daten. Lokaler Schnittpaartest je sieben Treffer vor und null nach der Reparatur. Im Originalgebiet steigt der Median der Dreiecksqualität von 0,799 auf 0,838. Das Minimum sinkt wie bei R23 von 0,00473 auf 0,00289. Sehr schmale Dreiecke bleiben.
 
 Je 70 Sicherungsblöcke einschließlich beider Farbströme gegen die erwarteten Daten geprüft. Abbruch, Rückkehr zum Ausgangsstand sowie beide echten 3MF-Downloads und erneuter Browserimport mit vier Farben und GPU-Vergleich erfolgreich. Das Originalergebnis zusätzlich unabhängig rückgelesen. Je eine Zeitmessung des Abschlussstands mit Chromium und Software-WebGL auf dem Mac. Gemeinsame Speicherseiten können mehrfach gezählt sein. Frühere Suchstufen melden weiterhin Prüfgrenzen. Keine vollständige Selbstüberschneidungs-, iPhone- oder Druckfreigabe.
+
+## R25 · Lokale Kugelgrenze und Fairing · 16.12.2026
+
+Abschlusslauf R25b gegen R24c am vierfarbigen Original und an derselben vorreparierten 3MF wie in R24. Je ein Lauf mit Chromium auf dem Mac und Software-WebGL, regulärer Button „Gesamtes Modell reparieren“, Außenkontur 100 %, keine Markierung. Die gespeicherten Prüfstrahlen und Masken dienen nur zur Auswertung.
+
+| Messung | Original | Vorrepariert |
+|---|---:|---:|
+| Dreiecke Eingang → Ergebnis | 2.268.770 → 2.271.658 | 2.269.288 → 2.271.822 |
+| Vollkörper / tiefe Füllungen insgesamt | 1 / 19 | 1 / 19 |
+| Unverändert übernommene Punktkorrekturen aus R24 | 8.540 | 8.420 |
+| Zusätzliche Punkte / Stellen gegenüber R24 | 55 / 18 | 67 / 19 |
+| Davon neue Punkte an breiten Anschlüssen | 3 | 3 |
+| Größter zusätzlicher Hub im Modell in mm | 0,010735 | 0,010735 |
+| Innere Kanten im zusätzlichen Änderungsbereich | 253 | 317 |
+| Mittlerer Winkel zwischen Nachbarflächen in Grad, R24 → R25 | 15,65 → 12,98 | 13,92 → 11,10 |
+| 95. Perzentil dieser Winkel in Grad | 39,25 → 32,56 | 35,68 → 28,27 |
+| Tiefenproben über 0,05 mm, R24 → R25 | 30 → 30 | 32 → 32 |
+| Volumendifferenz zum jeweiligen Eingang in mm³ | +0,077435 | +0,058170 |
+| Zeit bis zur Übernahme in Sekunden | 110,21 | 103,81 |
+| Höchste beobachtete Summe der Prozess-RSS in MiB | 2.414 | 2.072 |
+
+**Was sich verbessert.** Die Winkelmessung umfasst Kanten zwischen zwei Dreiecken, die an zusätzlich bewegte Punkte grenzen. Sie beschreibt die lokale Glättung. Die drei Zusatzbewegungen am breiten Anschluss des Originals betragen 0,003075, 0,001703 und 0,001622 mm. Die Vergleichsansicht zeigt oben Original und R25, unten dieselbe 0,16 mm breite Nahaufnahme des größten zusätzlichen Hubs am Anschluss in R24 und R25.
+
+**Was offen bleibt.** An allen 8.786 festen Bügelproben sind die Tiefenwerte gegenüber R24 in beiden Läufen identisch. Kein zusätzlicher Überschuss dort. Größte Resttiefe 0,16157 mm am Luftweg. Die 19 rekonstruierten Mulden im Gesamtmodell gehören zum bisherigen Verfahren. Aus den Messpunkten lässt sich keine Anzahl verbleibender Löcher ableiten. Im Übergangsbereich des gefüllten inneren Kanals gibt es weiterhin einzelne freie Proben. Keine Behauptung einer vollständig geschlossenen, überall massiven Oberfläche.
+
+**Durchgänge.** 97 Kern- und 228 erweiterte Kontrollflächen unverändert. Drei freie Wege von 0,486, 0,380 und 0,218 mm mit 487, 381 und 219 Proben in beiden Ergebnissen. Konservative Abstandsuntergrenzen 0,00187, 0,00564 und 0,01030 mm. Beide Enden jedes Weges frei. Die kleinste gemessene freie Distanz an den beiden Hauptausgängen liegt bei 0,00479 mm. Das ist eine digitale Prüfung, keine Garantie für einen offenen Durchgang nach dem Druck.
+
+**Integrität.** Beide Vergleiche mit R24 bestätigen identische bisherige Zielkoordinaten, Ersatzflächen, Elternzuordnungen und Ergebnisindizes. Kein neues flächenloses Dreieck. Unbeteiligte Dreiecke bitidentisch. Die untersuchten lokalen Schnittpaare gehen je von sieben auf null zurück. Das kleinste Qualitätsmaß im geänderten Gebiet des Originals bleibt mit 0,00289 schlechter als am Eingang mit 0,00473. Sehr schmale Dreiecke bleiben erhalten. Die Topologieprüfung einschließlich orientierter Anschlusskanten, 17.424 Schaftstrahlen, vier Farben, beider Farbströme in 70 Sicherungsblöcken, Abbruch, Rückgängigmachen und frischer Browserimport der 3MF-Exporte lief erfolgreich. Speicherwerte enthalten möglicherweise mehrfach gezählte gemeinsame Seiten. Frühere Stufen melden weiterhin Prüfgrenzen. Kein vollständiger Beweis für Kollisionsfreiheit oder Druckbarkeit.

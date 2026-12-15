@@ -42,7 +42,7 @@ function request(type,payload,transfer=[]){
 }
 async function groupWorker(g,token){
   if(workerGroup===g&&worker)return;
-  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r24');const w=worker;
+  dropWorker();worker=new Worker('./surface-worker-v214.js?v=214r25');const w=worker;
   w.onerror=e=>{if(worker===w){const p=pending;pending=null;dropWorker();p?.reject(Error(e.message||'Reparaturworker fehlgeschlagen.'));}};
   w.onmessageerror=()=>w.onerror({message:'Antwort des Reparaturworkers unlesbar.'});
   w.onmessage=({data})=>{
@@ -517,6 +517,7 @@ async function buildPlan(token,options){
     if(d){
       for(const k of ['accepted','flipped','second','moved','arcs','arcPoints','basins','basinSource','basinNew'])scanReport['deep'+k]=(scanReport['deep'+k]||0)+(d[k]||0);
       if(d.solid)scanReport.solids=(scanReport.solids||0)+d.solid.length;
+      if(d.fair)scanReport.fair=(scanReport.fair||0)+d.fair.raised;
       if(d.freeform)scanReport.freeform=(scanReport.freeform||0)+d.freeform.accepted;
       if(d.joint)scanReport.jointRaised=(scanReport.jointRaised||0)+d.joint.raised;
       if(d.contour?.rejected)scanReport.profileRejected=true;
@@ -705,6 +706,7 @@ function depthReport(r,saved){
     }
     if(r.heightChecked!==undefined)lines.push('Restmulden · '+n('heightChecked')+' Randvarianten geprüft · '+n('heightAccepted')+(saved?' zusätzlich gefüllt':' zum Auffüllen vorgesehen'));
     if(r.solids)lines.push(n('solids')+' Abschnitte als Vollkörper rekonstruiert');
+    if(r.fair)lines.push(n('fair')+(r.fair===1?' Punkt in einer kleinen Delle angehoben':' Punkte in kleinen Dellen angehoben'));
     if(r.freeform)lines.push(n('freeform')+' Vertiefungen aus der umgebenden Kontur rekonstruiert');
     if(r.jointRaised)lines.push(n('jointRaised')+' Punkte an breiten Anschlüssen angehoben');
     if(r.blocked)lines.push(n('blocked')+' Objekte wegen Nachbarabstand ausgelassen');
@@ -740,7 +742,7 @@ el('EasyAll').onclick=()=>run(async token=>{
   }
   await commitPlan(token,plan);
   if(options.contour){
-    const detail=scan.solids?count(scan.solids)+(scan.solids===1?' Abschnitt':' Abschnitte')+' als Vollkörper neu aufgebaut. ':scan.freeform?'':'Kein Vollkörper aufgebaut. Bei vorreparierten Modellen möglichst die Originaldatei verwenden. ';
+    const detail=scan.solids?count(scan.solids)+(scan.solids===1?' Abschnitt':' Abschnitte')+' als Vollkörper neu aufgebaut. ':scan.freeform||scan.fair?'':'Kein Vollkörper aufgebaut. Bei vorreparierten Modellen möglichst die Originaldatei verwenden. ';
     const free=scan.freeform?count(scan.freeform)+(scan.freeform===1?' tiefe Mulde aufgefüllt. ':' tiefe Mulden aufgefüllt. '):'';
     const joints=scan.jointRaised?count(scan.jointRaised)+(scan.jointRaised===1?' Punkt am Anschluss angehoben. ':' Punkte an Anschlüssen angehoben. '):'';
     status(summary+' '+detail+free+joints+count(scan.moved)+' Punkte bewegt, davon '+count(scan.removed)+' abgesenkt. Details im Prüfbericht.'+limit+' Rückgängig ist möglich.','ready');return;

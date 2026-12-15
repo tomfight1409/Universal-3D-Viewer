@@ -73,3 +73,7 @@ Positive lokale Krümmung kann auch an einer Innenwand auftreten. Änderungen de
 ## R24
 
 Die automatische Außenkontur muss ohne vorgegebene Grundform, Farbinformationen, Kameraposition und Modellkennung suchen. Den Erfolg an festen Messstrahlen und den Erhalt benachbarter Luftwege getrennt belegen. Eine Zahl gefüllter Mulden allein sagt nichts über die gewünschte Stelle aus.
+
+## R25
+
+Punktzahl, Zahl der Mulden und gemessene Tiefe getrennt ausweisen. Die Abweichung zur lokalen Sollfläche ist eine Schätzung. Neue Korrekturen an der letzten abgenommenen Version messen. [Verfahrensgrenzen](Docs/R25-Contour.md)

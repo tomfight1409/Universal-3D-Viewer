@@ -411,7 +411,10 @@ function refineSeams(g,base,plans,faces,opt,stationary,locked,parent,report){
   const delta=candidate.parents.length-children.length;
   if(count+delta>160000){report.limited=true;break;}
   count+=delta;
-  for(const f of state.walls)state.prior.add(f);
+  for(const f of state.walls){
+   state.prior.add(f);
+   if(source[f]>=0)parent.fairWalls?.add(source[f]);
+  }
   for(const f of d.set)state.prior.add(f);
   for(const h of children)cut.add(h);
   state.boxes.push(box);
@@ -434,12 +437,12 @@ function refineSeams(g,base,plans,faces,opt,stationary,locked,parent,report){
 function inside(box,p,margin=0){
  return p.every((x,k)=>x>box[k]+margin&&x<box[k+3]-margin);
 }
-function apply(g,scan,base,faces,opt,stationary,plans=[],locked=[]){
+function apply(g,scan,base,faces,opt,stationary,plans=[],locked=[],walls){
  if((!scan.sites.length&&!plans.length)||!(opt.deepStrength>0&&opt.deepStrength<=1))return base;
  const pos=new Map();
  for(let i=0;i<faces.length;i++)if(scan.faces.has(faces[i]))pos.set(faces[i],i);
  const budget={rays:{left:5000000},pairs:4000000,checks:{left:6000000}};
- const state={previous:Basin.previousGeometry(g,base),opt,pos,stationary,prior:new Set(base.faces),
+ const state={previous:Basin.previousGeometry(g,base),opt,pos,stationary,fairWalls:walls,prior:new Set(base.faces),
   removed:new Set(base.fit.patch?.replace),locks:new Set(opt.lockedVertices||[]),boxes:[],budget,reasons:{}};
  const extra=[],report={...scan.stats,accepted:0,paired:0,seams:0,retired:0,volume:0,source:0,children:0,maxShift:0,reasons:state.reasons};
  for(const {ids} of scan.sites){
@@ -456,7 +459,7 @@ function apply(g,scan,base,faces,opt,stationary,plans=[],locked=[]){
   if(out.paired)report.paired++;
   // Backing rays still traverse the original BVH. Neither a fixed
   // wall nor a discarded source triangle may become a later fill.
-  for(const f of state.walls)state.prior.add(f);
+  for(const f of state.walls){state.prior.add(f);walls?.add(f);}
   for(const f of d.set)state.prior.add(f);
   extra.push(out.candidate);state.boxes.push(out.box);
   report.accepted++;report.source+=ids.length;report.children+=out.candidate.parents.length;
