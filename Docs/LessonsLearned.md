@@ -227,3 +227,9 @@ Die beiden geschlossenen Dreiecksfächer getrennt verfolgen. Messstrahlen und Ra
 ## R25 · Nuten von Dellen trennen
 
 Ein Gitter mit gleich gerichteten Diagonalen lieferte unter einer geraden Nut scheinbar zweidimensionale Stützung. Die erste Fassung hob auf einer geschlossenen Prüfplatte drei Punkte des Nutbodens an. Der Punktabstand allein sagt zu wenig über die Form aus. Die Streuung der projizierten Flächensteigungen, radiale Steigungen und ein tiefer Weg bis in den zweiten Ring schützen im geprüften Fall Nut, Nutende, Kreuzung und Kegelsitz. Die asymmetrische Delle wird weiterhin angehoben. Beleg in `tests/surface-fair-v214.test.cjs`. Eine weniger kantige Oberfläche kann dabei unveränderte tiefe Reststellen haben. Beide Größen getrennt messen. Kein allgemeiner Nachweis der konstruktiven Absicht.
+
+## R26 · 16.12.2026 · Ränder erhalten und die Tiefe separat prüfen
+
+Ein bereits verschobener Punkt am Rand einer tiefen Tasche kann einen sicheren Verschluss verhindern, wenn seine gesamte Umgebung pauschal gesperrt wird. Im vierfarbigen Trike ließ sich die Mündung am aktuellen Netz prüfen und ihr Rand unverändert übernehmen. Rückwände und auch die weiter außen zur Formerkennung gelesenen Dreiecke müssen über alle nachfolgenden Eingriffe hinweg gültig bleiben.
+
+Eine der beiden zusätzlich gefüllten Taschen lag zwischen den festen Messstrahlen. Für die Abnahme sind deshalb auch Schnitte durch die tiefsten Innenpunkte und ein Vergleich der Randwinkel wichtig. Umgekehrt sind hohe Tiefenmesswerte neben einem Durchgang kein Beweis für fehlendes Material. [Messverfahren und Grenzen](TrikeValidation.md)

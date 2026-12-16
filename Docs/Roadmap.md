@@ -223,3 +223,7 @@ Die zusätzliche Suche erreicht freie und eckige Flächen unabhängig von einer 
 ## Nach R25
 
 Nächster Forschungsgegenstand sind zusammenhängende Wandflächen entlang von Durchgängen. Vor einer stärkeren Korrektur die tatsächlich freien Wege über mehrere Querschnitte mit eigener Mindestabstandsprüfung verfolgen und die gegenüberliegende Wand unangetastet lassen. Unzureichend belegte Stellen im Prüfbericht sichtbar machen. Mit den getrennten Sackmulden, Nutenden und Durchgangsproben vergleichen. Die virtuelle Kugel allein reicht dafür nicht.
+
+## Nach R26
+
+Die verbleibenden Messbereiche mit mehreren Ausgängen getrennt von Sacktaschen untersuchen. Für eine seitliche Korrektur erst den unveränderten freien Querschnitt entlang des vollständigen Wegs belegen. Neue Nachweise für bewusst konstruierte Hinterschneidungen und für verzweigte Anschlüsse ergänzen. Geräteabnahme mit dem Vollmodell auf dem iPhone bleibt offen.

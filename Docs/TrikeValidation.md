@@ -567,3 +567,29 @@ Abschlusslauf R25b gegen R24c am vierfarbigen Original und an derselben vorrepar
 **Durchgänge.** 97 Kern- und 228 erweiterte Kontrollflächen unverändert. Drei freie Wege von 0,486, 0,380 und 0,218 mm mit 487, 381 und 219 Proben in beiden Ergebnissen. Konservative Abstandsuntergrenzen 0,00187, 0,00564 und 0,01030 mm. Beide Enden jedes Weges frei. Die kleinste gemessene freie Distanz an den beiden Hauptausgängen liegt bei 0,00479 mm. Das ist eine digitale Prüfung, keine Garantie für einen offenen Durchgang nach dem Druck.
 
 **Integrität.** Beide Vergleiche mit R24 bestätigen identische bisherige Zielkoordinaten, Ersatzflächen, Elternzuordnungen und Ergebnisindizes. Kein neues flächenloses Dreieck. Unbeteiligte Dreiecke bitidentisch. Die untersuchten lokalen Schnittpaare gehen je von sieben auf null zurück. Das kleinste Qualitätsmaß im geänderten Gebiet des Originals bleibt mit 0,00289 schlechter als am Eingang mit 0,00473. Sehr schmale Dreiecke bleiben erhalten. Die Topologieprüfung einschließlich orientierter Anschlusskanten, 17.424 Schaftstrahlen, vier Farben, beider Farbströme in 70 Sicherungsblöcken, Abbruch, Rückgängigmachen und frischer Browserimport der 3MF-Exporte lief erfolgreich. Speicherwerte enthalten möglicherweise mehrfach gezählte gemeinsame Seiten. Frühere Stufen melden weiterhin Prüfgrenzen. Kein vollständiger Beweis für Kollisionsfreiheit oder Druckbarkeit.
+
+## R26 · 16.12.2026 · Tiefe Taschen am breiten Anschluss
+
+Verglichen wurden die letzten R25-Läufe und der Stand R26b mit dem erweiterten Schutz der Stützflächen. Jeweils frischer Import in Chromium, ohne Markierung über **Gesamtes Modell reparieren**, Außenkontur 100 %, Empfindlichkeit 300 %. Eine Datei war das vierfarbige Original, die zweite der zuvor verwendete vorreparierte Stand. Kamera, Prüfpunkte, Farbdaten und bekannte Stellen bestimmen keine Suchposition. Beide Läufe fanden die gleichen zwei zusätzlichen Taschen. Die Vorfassung ohne den zusätzlichen Schutz der zweiten Stützreihe ist kein eigener Reparaturerfolg.
+
+| Messung | Original | Vorrepariert |
+|---|---:|---:|
+| Dreiecke beim Import | 2.268.770 | 2.269.288 |
+| Dreiecke beim Export | 2.271.588 | 2.271.752 |
+| Positionsänderungen der vorangehenden Stufen, gleich R25 | 8.595 | 8.487 |
+| Unveränderte Dreiecke gegenüber R25, einschließlich Herkunft | 2.271.580 | 2.271.744 |
+| Unveränderte orientierte Außenkanten aller Eingriffe | 4.036 | 2.878 |
+| Volumenänderung gegenüber Eingang in mm³ | +0,077625 | +0,058360 |
+| Zusatzvolumen gegenüber R25 in mm³ | +0,0001903 | +0,0001903 |
+| Gemessene Reparaturdauer in Sekunden | 116,1 | 111,4 |
+| Größte beobachtete Summe der Prozess-RSS in MiB | 2.372 | 2.295 |
+
+Ein Durchlauf je Eingang auf dem abschließenden Stand, teilweise parallele Prüfprogramme. Gemeinsame Speicherseiten können mehrfach gezählt sein. Keine Zeit- oder Speicherzusage.
+
+**Rundung.** Zwei zusätzliche Taschen mit je vier Randkanten. 24 und 54 alte Flächen weichen jeweils vier neuen. Für die Schnitte am Original wurde die Ebene durch den Mittelwert der festen Randpunkte mit der flächengewichteten Randnormalen verwendet. Der tiefste Innenpunkt lag um 0,11891 bzw. 0,11019 mm darunter. Der neue Mittelpunkt liegt noch 0,00137 bzw. 0,00332 mm darunter. Die Punkte liegen seitlich versetzt. Das ist ein Vergleich der Innengeometrie mit derselben Randebene, keine bekannte historische CAD-Sollfläche. An allen acht Kanten sank der Winkel zwischen den Flächennormalen. Die Höchstwerte sanken von 158,96° auf 20,47° und von 87,09° auf 23,52°. Die Randpunkte blieben bitgleich.
+
+**Unabhängige Tiefenproben.** Bei 8.786 vorgegebenen Bildstrahlen in beiden Läufen verbesserten sich genau zwei Beträge von 0,02398 auf 0,00587 mm und von 0,01789 auf 0,01647 mm. Keine zusätzliche Überfüllung an diesen Proben. Eine neue Tasche lag zwischen den Strahlen. Die 30 bzw. 32 Proben über 0,05 mm bleiben bestehen. Das Maximum von 0,16157 mm liegt im Bereich eines durchgehenden Luftwegs. Die Anzahl ist keine Lochzahl. Am Original blieben 34.118 zuvor freie Hintergrundstrahlen frei.
+
+**Durchgang.** 97 Kernflächen und 228 Flächen der erweiterten Prüfung bleiben in beiden Läufen bitgleich zur Quelle. Drei durchgehende Wege wurden an 487, 381 und 219 Proben gegen die Dreiecke geprüft. Die unteren Schranken für den Abstand der jeweiligen Linie zur Oberfläche betragen rund 0,00187, 0,00564 und 0,01030 mm. Das sind keine Durchmesser. Die beiden freien Austrittsstrahlen des ersten Weges haben am Original 0,00955 und 0,00479 mm Abstand zur nächsten Fläche, am vorreparierten Modell 0,00965 und 0,00479 mm. Gegenüber R25 unverändert. Der zuvor freigegebene innere Spalt bleibt an der mittleren Messstelle im Material. Am Schaft zeigen 17.424 Radialproben keine Mehrfachtreffer.
+
+**Grenzen.** Keine zusätzlichen Schnittpaare, neuen Nullflächen oder offenen Anschlusskanten in der lokalen Prüfung. Die schlechteste Dreiecksqualität im gesamten Eingriffsbereich des Originals bleibt mit 0,00289 unter dem Eingangswert 0,00473. Sehr schmale Dreiecke bleiben möglich. Die neue Stufe meldet am Original zehn Vorschläge und zwei Übernahmen ohne Erreichen ihrer eigenen Prüfgrenze. Frühere Stufen erreichen weiter Grenzen. Die Prüfung deckt weder jede denkbare Kollision noch die praktische Druckbarkeit der sehr schmalen Wege ab. Modelle, Schnitte, Bilder und Rohdaten bleiben privat.

@@ -77,3 +77,7 @@ Die automatische Außenkontur muss ohne vorgegebene Grundform, Farbinformationen
 ## R25
 
 Punktzahl, Zahl der Mulden und gemessene Tiefe getrennt ausweisen. Die Abweichung zur lokalen Sollfläche ist eine Schätzung. Neue Korrekturen an der letzten abgenommenen Version messen. [Verfahrensgrenzen](Docs/R25-Contour.md)
+
+## R26 · Nachweis einer Füllung
+
+Tiefenmessungen unter einem festen Rand, Abweichungen zur geschätzten Außenkontur und freie Luftwege getrennt ausweisen. Ein Messstrahl kann seitlich unterhöhlte Bereiche verfehlen. Referenzdaten ausschließlich zur Auswertung verwenden.

@@ -318,7 +318,7 @@ function batch(g,sites,state,local){
  if(local)report.shoulder=moves.size;
  report.maxShift=Math.max(report.maxShift,max);
 }
-function apply(g,scan,base,faces,opt,stationary,plans=[]){
+function apply(g,scan,base,faces,opt,stationary,plans=[],supports){
  if(!(opt.deepStrength>0&&opt.deepStrength<=1))return base;
  const zones=base.fit.patch&&base.fit.stats.depth?.solid?.length===plans.length?plans.flatMap(p=>p.joints||[]):[];
  if(!scan.sites.length&&!zones.length)return base;
@@ -341,6 +341,7 @@ function apply(g,scan,base,faces,opt,stationary,plans=[]){
    batch(local.mesh,sites,{...state,source:local.source},local);
   }
  }
+ if(supports)for(const f of state.held)if(f>=0)supports.add(f);
  const current={...base.stats,...base.fit.stats,limited:base.stats.limited||report.limited,
   depth:{...base.fit.stats.depth,fair:report}};
  const out=merge(base,state);

@@ -341,3 +341,7 @@ Die Ergebnisdaten durchlaufen den bestehenden Worker-, Sicherungs- und Rückkehr
 ## R25 · Abschließende Formkorrektur
 
 `surface-auto-v214.js` stellt im automatischen Außenkonturmodus die vorhandene geometrische Suchreihenfolge für `surface-fair-v214.js` bereit. Zusätzliche Farbflächen bleiben über die bestehende Reservierung von den Vorgängerschritten getrennt. Der Worker prüft erst die R24-Flächen und danach die lokale Korrektur. Ein separater Sammler erhält deren tragende Rückwände über Kandidatenwechsel hinweg. Die abschließende Prüfung verwendet die Bewegungsliste, beide unveränderten Farbströme und die bisherigen Prüfungen für Nachbargruppen und Sicherung. [Details](R25-Contour.md)
+
+## R26 · 16.12.2026 · Letzte Stufe im Worker
+
+Nach der Konturanpassung übergibt `surface-auto-v214.js` die belegten Rückwände und den vollständigen Reparaturplan an `surface-throat-v214.js`. Die Stufe setzt einen bestätigten Vollkörper mit Anschlussregion voraus. `Joint.localMesh` bildet die lokal bereits reparierte Geometrie ab. Nur erhaltene ursprüngliche Dreiecke dürfen zur neuen Tasche gehören. Die unveränderte Umgebung stützt den Verlauf. `Free.check` und `Basin.combine` prüfen und verbinden Teilpläne. `depth.throat` zählt neue Verschlüsse separat, der Worker übernimmt den kombinierten Plan in die bestehenden Prüf-, Sicherungs- und Rückkehrwege. Standardreparatur und Pinsel bleiben getrennt.

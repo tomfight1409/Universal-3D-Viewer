@@ -77,3 +77,7 @@ Bei Freiformänderungen getrennt prüfen, ob eine echte Stützfläche oder ein e
 ## R25 · Prüfauftrag
 
 Bei der Konturkorrektur besonders auf die Unterscheidung zwischen Punktverteilung und Flächenneigung, fortgesetzte Nuten, feste Rückwände und die tatsächliche Endgeometrie achten. [Review](Docs/ClaudeReview.md)
+
+## R26 · Prüfung am Anschluss
+
+Beim Review die in beiden Reihenfolgen gültigen Stützflächen, Rückwände und Austrittsstrahlen kontrollieren. Hinweise und Entscheidungen stehen in [ClaudeReview.md](Docs/ClaudeReview.md).

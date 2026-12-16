@@ -474,5 +474,5 @@ function apply(g,scan,base,faces,opt,stationary,plans=[],locked=[],walls){
  result.stats.limited||=report.limited;
  return result;
 }
-const api={prepare,geometry,proposal,apply};root.SurfaceFreeform214=api;if(typeof module==='object')module.exports=api;
+const api={prepare,geometry,proposal,apply,check};root.SurfaceFreeform214=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

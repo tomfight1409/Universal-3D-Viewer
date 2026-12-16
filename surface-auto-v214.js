@@ -848,7 +848,12 @@ function repair(g,scan,options,progress=()=>{}){
   if(!scan.fair)return result;
   progress(.999,'Kleine Dellen an die Außenkontur anpassen');
   const fair=root.SurfaceFair214||(typeof require==='function'&&require('./surface-fair-v214.js'));
-  return fair.apply(g,scan.fair,result,faces,options,{has:f=>walls.has(f)||stationary?.has(f)},plans);
+  const fixed={has:f=>walls.has(f)||stationary?.has(f)};
+  const finished=fair.apply(g,scan.fair,result,faces,options,fixed,plans,walls);
+  if(!plans.length)return finished;
+  progress(.999,'Tiefe Taschen und freie Durchgänge am Anschluss prüfen');
+  const throat=root.SurfaceThroat214||(typeof require==='function'&&require('./surface-throat-v214.js'));
+  return throat.apply(g,plans,finished,faces,options,fixed);
  };
  const finish=out=>{
   const base=caps.withheld.size?root.SurfaceGroove214.withoutDisks(out,caps.withheld):out;

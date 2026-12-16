@@ -435,3 +435,9 @@ Im unmarkierten Browserlauf 19 zusätzliche Freiformfüllungen am Gesamtmodell j
 ## R25 · 16.12.2026 · Kleine Dellen und gekrümmte Anschlüsse
 
 Verfahrensvergleich und lesende Beratung durch Claude Code. Umsetzung im lokalen Worker, unabhängige Codex- und Claude-Prüfung. Schutz für gerade und verzweigte Nuten sowie getrennte Rückwandreservierung ergänzt. Endstand R25b gegen R24c digital am gesamten vierfarbigen Trike und an der vorreparierten Datei geprüft. 55 bzw. 67 zusätzliche Anhebungen, geringere Kantenwinkel im Zusatzbereich, keine zusätzliche Verbesserung der 8.786 Tiefenproben. Alle drei untersuchten Luftwege offen. Die ursprünglichen 19 Muldenfüllungen pro Lauf erhalten. Prüfgrenzen früherer Stufen bleiben. 241 Node- und acht Python-Tests erfolgreich, Chromium- und Simulatorergebnis sowie die offene Touch-Frage in [RepairValidation.md](RepairValidation.md). [Messwerte](TrikeValidation.md) und [Verfahrensvergleich](R25-Contour.md).
+
+## 16.12.2026 · V2.14 Beta R26 · Tiefe Taschen am breiten Anschluss
+
+Nach der Beratung mit Claude wurde die automatische Außenkontur um eine begrenzte Suche hinter schmalen Öffnungen erweitert. Die letzte Fassung schützt auch die zweite Reihe der Stützflächen gegen Folgereparaturen. Der Gegenversuch mit zwei benachbarten Öffnungen unterscheidet Sacktasche und Durchgang. Auf dem vierfarbigen Trike und der vorreparierten Datei entstanden jeweils zwei zusätzliche Verschlüsse mit acht Dreiecken. Drei Wege und beide Ausgänge des ersten blieben offen. Die 30 bzw. 32 tiefen Messwerte über 0,05 mm bestehen weiter. Keine pauschale Freigabe weiterer Vertiefungen.
+
+249 JavaScript- und acht Python-Tests, Chromium am Vollmodell und Safari-Simulator am kleinen Prüfkörper bestanden. Die stabile Seite bleibt unverändert. [Trike](TrikeValidation.md) · [Testumfang](RepairValidation.md) · [Review](ClaudeReview.md).

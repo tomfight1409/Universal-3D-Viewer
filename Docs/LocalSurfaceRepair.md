@@ -230,3 +230,9 @@ Die Form ergibt sich aus der lokalen Umgebung. Der Worker sucht geschlossene Rä
 ## R25 · Kleine Dellen an die Außenkontur anpassen
 
 „Außenkontur rekonstruieren“ und „Gesamtes Modell reparieren“ verwenden zusätzlich eine virtuelle Kugel und eine lokale Glättung. Eine Markierung entfällt. Der Stärkeregler begrenzt die Anhebung. Der Prüfbericht zählt zusätzlich angehobene Netzpunkte getrennt von tiefen Mulden. Eine Delle kann viele Punkte haben. Der neue Durchgang greift ausschließlich bei ausreichender geometrischer und farblicher Absicherung und ändert die Vernetzung nicht. [Verfahren und Grenzen](R25-Contour.md)
+
+## R26 · Tiefe Taschen am Anschluss
+
+Im Modus **Außenkontur rekonstruieren** die Stärke wählen und **Gesamtes Modell reparieren** drücken. Die Suche läuft ohne Markierung, ohne Kameradaten und ohne zusätzlichen Schalter. Der Bericht weist geschlossene Taschen am Anschluss separat aus. Vor einem Vergleich beider Versionen jeweils dasselbe Ausgangsmodell öffnen.
+
+Eine enge Mündung kann sich unter der Oberfläche seitlich erweitern. Der Worker sucht solche Taschen an bestätigten breiten Anschlüssen und schätzt die Rundung aus den äußeren Dreiecken am festen Rand. Eine unklare Rückwand, eine zweite Öffnung, ein Konflikt mit einer geschützten Fläche oder eine nicht belegbare Form lässt die Stelle unverändert. Die Stärke begrenzt die zulässige Tiefe. Eine hohe Einstellung erzwingt keinen Verschluss. Die Zusatzsuche erfasst keine beliebigen offenen Netze oder sämtliche Freiformflächen.

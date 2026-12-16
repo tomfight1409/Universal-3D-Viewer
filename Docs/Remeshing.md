@@ -123,3 +123,11 @@ Bei zwei vollständigen geschlossenen Dreiecksfächern an einem gemeinsamen Punk
 ## R25 · Bestehendes Netz weiterverwenden
 
 Das neue lokale Fairing erzeugt keine Dreiecke. Es hält die älteren Ersatzflächen fest und verändert bisher unveränderte Eckpunkte entlang einer lokal geschätzten Normalen. Fehlende Topologie und tiefe überhängende Taschen bleiben Aufgabe separater Verfahren. [Verfahrensvergleich und Quellen](R25-Contour.md)
+
+## R26 · Enge Mündungen, seitlich erweiterte Taschen
+
+Ausgehend von einem starken Knick verfolgt die Suche vier bis acht orientierte Kanten mit zusammenpassenden äußeren Normalen. Sie sperrt die Kanten der Mündung und untersucht die innere Komponente mit 12 bis 256 Dreiecken. Ein vollständiger einfacher Rand, die Topologie einer Scheibe, deutliche Tiefe, seitliche Aufweitung, raue Innenwand und zwei tragende Reihen äußerer Flächen sind Voraussetzungen. Die Grenzen sind Erkennungsheuristiken. Auch konstruktive Vertiefungen können ähnlich aussehen.
+
+Der Ersatz nutzt für jede Randkante ein Dreieck bis zum gemeinsam angepassten Mittelpunkt. Jede Fläche behält einen ursprünglichen Farbgeber. Die Prüfung verlangt einheitliche aktuelle und ursprüngliche Farben in den beteiligten Fächern. Bereits bewegte Randpunkte bleiben in ihrer geprüften Position. Frühere Ersatzflächen und bewegte Innenpunkte sind als neue Innenfläche gesperrt. Rückwände, vollständige Kontaktfächer und Stützflächen werden reserviert. Zwei neue Oberflächen dürfen sich gegenseitig keinen geprüften Austrittsstrahl verstellen.
+
+Pro Objekt gelten unter anderem 1,8 Millionen Suchschritte, 5.000 verschiedene Randfolgen, 192 Vorschläge und bis zu 24 Übernahmen. Der erste erreichte Grenzwert kann spätere Regionen ausschließen. Die berichtete Tiefenangabe der Tasche bezieht sich auf die bisherige Innengeometrie unter der Randebene. Sie ist keine gemessene Bewegung jedes entfernten Punktes.
