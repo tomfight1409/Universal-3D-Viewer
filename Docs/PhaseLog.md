@@ -465,3 +465,11 @@ Die gemeinsame Gastanmeldung ersetzt die öffentliche Galerie und die bisherigen
 Die gemeldete Gegenbewegung bei Einfingerbedienung ließ sich im Renderertest nachstellen. In der Startansicht bewegt eine Zunahme des horizontalen Drehwinkels den vordersten Punkt nach links. Das Vorzeichen der horizontalen Änderung wurde für einzelne Touch-Kontakte umgedreht. Nur der Renderer der Bibliothek wurde dafür geändert.
 
 `node --test bibliothek/check-touch.cjs` mit Node 24 prüft die tatsächlichen Ereignisbehandler und die an WebGL übergebene Drehmatrix mit simulierten Eingaben. Vorher scheiterten beide Richtungen. Danach vier Tests bestanden, einschließlich Abbruch, Zoom, Verschieben und unveränderter Mausrichtung. TypeScript, Build und Veröffentlichung als v3 erfolgreich. Die Passwortabfrage erscheint auch in der neuen Version vor dem ersten Modellabruf. Eine physische Touch-Abnahme steht aus.
+
+## 17.12.2026 · Bibliothek v4 · Horizontale Drehung
+
+Die Fallunterscheidung aus v3 drehte Maus und Stift entgegengesetzt zum Finger. Die horizontale Drehung verwendet jetzt für alle Zeiger dasselbe Vorzeichen. Die seitlichen Pfeiltasten folgen der gleichen Konvention. Vertikale Drehung, Zoomen und Verschieben bleiben unverändert.
+
+- Im erweiterten Test mit Node 24 scheiterten vor der Änderung sechs von zehn Fällen. Anschließend bestanden alle zehn mit `node --test bibliothek/check-touch.cjs`. TypeScript und Build erfolgreich.
+- Lokaler Browsertest mit dem Renderer aus v4 und einer Testkugel. Der rote Punkt auf der Vorderseite bewegte sich von der Mitte beim Ziehen nach rechts auf die rechte Seite und beim Zurückziehen über die Mitte nach links. Physische Tests mit Stift und iPhone stehen aus.
+- Version 4 veröffentlicht. Im Gastbrowser erscheint die Passwortabfrage. Ohne Anmeldung liefern Galerie und je sechs direkte Abrufe für Metadaten, Vorschaubild, 3MF und STL jeweils HTTP 401 mit Cacheverbot. Die sechs Titeländerungen wurden geprüft. Modellschlüssel, Dateien und Freigabeparameter blieben dabei erhalten.

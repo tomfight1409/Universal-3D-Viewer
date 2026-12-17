@@ -369,3 +369,7 @@ Ersetzt die öffentliche Galerie und die bisherigen Einzelpasswörter der v1. [E
 ## 17.12.2026 · Bibliothek v3 · Horizontale Drehung per Finger
 
 Beim Ziehen mit einem Finger folgt die Vorderseite in der Startansicht der horizontalen Fingerbewegung. Die Änderung betrifft die [Modellbibliothek](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/) und lässt den lokalen Editor unverändert. Zwei-Finger-Bedienung, vertikale Steuerung, Maus und Tastatur bleiben gleich. Bestehende Tabs für die neue Bedienung neu laden. [Prüfung](Docs/PhaseLog.md)
+
+## 17.12.2026 · Bibliothek v4 · Drehen mit Maus und Finger
+
+Die Vorderseite folgt jetzt auch beim Ziehen mit Maus, Trackpad und Stift der horizontalen Bewegung. Linke und rechte Pfeiltaste folgen derselben Richtung. Für die [Modellbibliothek](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/) bestehende Tabs einmal neu laden. Die Fingersteuerung aus v3 und der lokale Editor bleiben unverändert. [Prüfung](Docs/PhaseLog.md)

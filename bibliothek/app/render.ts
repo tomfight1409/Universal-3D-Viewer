@@ -97,7 +97,7 @@ export function renderer(canvas:HTMLCanvasElement,mesh:Mesh,photo=false){
    }else if(e.buttons===2||e.shiftKey){x+=dx;y+=dy;}
    else if(pointers.size===1){
     // Increasing yaw moves the front of the model to the left on screen.
-    yaw+=(e.pointerType==='touch'?-dx:dx)*.009;
+    yaw-=dx*.009;
     pitch+=dy*.009;
    }
    schedule();
@@ -108,7 +108,7 @@ export function renderer(canvas:HTMLCanvasElement,mesh:Mesh,photo=false){
    e.preventDefault();
    if(e.key==='Home')reset();
    if(e.key==='+'||e.key==='-')magnify(e.key==='+'?1.22:.82);
-   yaw+=e.key==='ArrowLeft'?-.13:e.key==='ArrowRight'?.13:0;
+   yaw-=e.key==='ArrowLeft'?-.13:e.key==='ArrowRight'?.13:0;
    pitch+=e.key==='ArrowUp'?-.13:e.key==='ArrowDown'?.13:0;schedule();
   },opt);
  }
