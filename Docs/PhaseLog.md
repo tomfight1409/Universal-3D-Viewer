@@ -451,3 +451,11 @@ Separater Dienst für persönliche Uploads und eine schreibgeschützte Gastansic
 - TypeScript, Site-Build, 249 Node-Tests und Chromium-Test des Editors bei 390 Pixel Breite bestanden. Lokale Galerie mit Upload, Freigabe und Gastansicht im Browser geprüft. Live öffentliche Seite und leere Galerie-API mit HTTP 200, Verwaltung anonym HTTP 401, Spiralvase und beide Downloadlinks sichtbar. Live-Upload mit echtem Eigentümerkonto, großer Online-Transfer und physisches iPhone offen.
 
 [Bedienung und Grenzen](../bibliothek/README.md) · [Beratung](ClaudeReview.md)
+
+## 17.12.2026 · Bibliothek v2 · Eine Passwortabfrage für alle Modelle
+
+Die gemeinsame Gastanmeldung ersetzt die öffentliche Galerie und die bisherigen Einzelpasswörter. Während der Umstellung war die Site auf den Eigentümer beschränkt. Seit der Bereitstellung von v2 ist der Einstieg ohne Konto erreichbar. Ohne gesetztes Passwort bleibt die gesamte Bibliothek für Gäste gesperrt. Die Verwaltung ist ausschließlich dem Eigentümer vorbehalten.
+
+- Lokal TypeScript, Build, neue Migration und Integration bestanden. Passwortvergabe, Schutz eines echten Testmodells vor und nach Anmeldung, fehlerhafter Nachweis, Begrenzung auf 15 Versuche je Zeitfenster und Quelle, zweite Sitzung, Abmeldung, Passwortwechsel, Sperrung, Linkwechsel, Ablauf und Rücknahme geprüft. Mehrteiliger Transfer von 9.648.084 Byte bytegleich.
+- Browser lokal mit Testkonto und generierter Spiralvase. Passwort in der Verwaltung festgelegt, eine Anmeldung für Galerie und Detailansicht mit beiden Downloadlinks. Direktlink nach Abmeldung wieder gesperrt.
+- Online vor und nach Freigabe der Einstiegsseite getestet. Ohne Gastanmeldung liefern Liste, Verwaltung, Modellmetadaten, PNG, STL und 3MF jeweils HTTP 401 mit Cacheverbot. Für direkte Anfragen wurde ein synthetischer Modellschlüssel verwendet. Der Browser zeigt ohne eingerichtetes Passwort die Zugangssperre. Erstanmeldung des echten Eigentümers, Vergabe des persönlichen Gästepassworts und angemeldete Online-Downloads sind offen. Keine privaten Daten hochgeladen. [Anleitung](../bibliothek/README.md)

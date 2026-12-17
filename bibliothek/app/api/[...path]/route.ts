@@ -43,21 +43,83 @@ function labels(b:Record<string,unknown>){
 function info(r:Row,admin=false){
   return {title:r.title,folder:r.folder,triangles:r.triangles,sizes:JSON.parse(r.sizes),
     dimensions:JSON.parse(r.dimensions),token:r.token,expiry:r.expiry,
-    ...(admin?{id:r.id,state:r.state,revision:r.revision,access:r.access,created:r.created}:{})};
+    ...(admin?{id:r.id,state:r.state,revision:r.revision,access:r.access==='password'?'private':r.access,created:r.created}:{})};
 }
-// A grant is valid only on this link and until its signed deadline.
-// The raw password and the browser-derived proof are never persisted.
-async function signature(r:Row,until:number){
-  const key=await crypto.subtle.importKey('raw',encode(r.verifier!),{name:'HMAC',hash:'SHA-256'},false,['sign']);
-  return hex(await crypto.subtle.sign('HMAC',key,encode(r.token+':'+until)));
+// All model routes, including direct file links, pass this check before the model lookup.
+type Gate={generation:string;salt:string;verifier:string};
+const lifetime=8*3600;
+const locked=()=>json({error:'Bitte das gemeinsame Passwort eingeben.'},401);
+const wait=()=>json({error:'Zu viele Versuche. Bitte nach fünf Minuten erneut versuchen.'},429);
+async function access(req:Request,db:D1Database,admin:boolean,now:number,area:string){
+  const https=new URL(req.url).protocol==='https:';
+  const name=https?'__Host-library':'library';
+  const cookie=(value:string)=>({'Set-Cookie':name+'='+value+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+(value?lifetime:0)+(https?'; Secure':'')});
+  const session=req.headers.get('cookie')?.split(/;\s*/).find(k=>k.startsWith(name+'='))?.slice(name.length+1);
+  const id=session&&isKey(session)?await digest(session):null;
+  if(area==='access'&&req.method==='DELETE'){
+    if(id)await db.prepare('DELETE FROM sessions WHERE digest=?').bind(id).run();
+    return json({ok:true},200,cookie(''));
+  }
+  if(admin&&area!=='access')return null;
+  const gate=await db.prepare('SELECT generation,salt,verifier FROM gate WHERE id=1').first<Gate>();
+  if(area==='access'&&req.method==='POST'){
+    if(!gate?.verifier)return locked();
+    const b=await body(req);
+    check(typeof b.proof==='string'&&/^[a-f0-9]{64}$/.test(b.proof));
+    if(b.salt!==gate.salt)return json({error:'Das Passwort wurde geändert. Bitte neu laden.'},409);
+    const slot=Math.floor(now/300000);
+    const source=await digest(gate.generation+':'+slot+':'+(req.headers.get('cf-connecting-ip')||'unknown'));
+    const [,counter]=await db.batch([
+      db.prepare('DELETE FROM attempts WHERE slot<?').bind(slot),
+      db.prepare('INSERT INTO attempts(bucket,slot,n) VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET n=n+1 WHERE n<15').bind(source,slot)
+    ]);
+    if(!counter.meta.changes)return wait();
+    const allowed=await db.prepare('UPDATE gate SET tries=CASE WHEN window=? THEN tries+1 ELSE 1 END,window=? WHERE id=1 AND generation=? AND (window<>? OR tries<150)')
+      .bind(slot,slot,gate.generation,slot).run();
+    if(!allowed.meta.changes)return wait();
+    if(await digest(b.proof)!==gate.verifier)return json({error:'Passwort stimmt nicht.'},403);
+    const token=random();
+    const [,,saved]=await db.batch([
+      db.prepare('DELETE FROM attempts WHERE bucket=?').bind(source),
+      db.prepare('DELETE FROM sessions WHERE expires<=?').bind(now),
+      db.prepare('INSERT INTO sessions(digest,generation,expires) SELECT ?,generation,? FROM gate WHERE id=1 AND generation=?')
+        .bind(await digest(token),now+lifetime*1000,gate.generation)
+    ]);
+    if(!saved.meta.changes)return locked();
+    return json({ok:true},200,cookie(token));
+  }
+  const guest=gate?.verifier&&id?await db.prepare(
+    'SELECT expires FROM sessions JOIN gate ON gate.id=1 AND gate.generation=sessions.generation WHERE digest=? AND expires>?'
+  ).bind(id,now).first<{expires:number}>():null;
+  if(area==='access'){
+    check(req.method==='GET');
+    if(admin)return json({role:'owner',generation:gate?.generation||'',enabled:!!gate?.verifier});
+    return guest?json({role:'guest',expires:guest.expires}):json({role:'locked',salt:gate?.salt||''});
+  }
+  return guest?null:locked();
 }
-async function granted(req:Request,r:Row){
-  const cookie=req.headers.get('cookie')?.split(/;\s*/).find(k=>k.startsWith('view_'+r.token+'='));
-  if(!cookie||!r.verifier)return false;
-  const [stamp,mac]=cookie.split('=')[1].split('.');
-  const until=Number(stamp);
-  return Number.isSafeInteger(until)&&until>Date.now()&&mac===await signature(r,until);
+
+async function changeAccess(req:Request,db:D1Database){
+  const b=await body(req);
+  check(typeof b.generation==='string'&&(b.generation===''||isKey(b.generation)));
+  const disable=b.disable===true;
+  let salt='',proof='';
+  if(!disable){
+    check(typeof b.proof==='string'&&/^[a-f0-9]{64}$/.test(b.proof)&&typeof b.salt==='string'&&isKey(b.salt));
+    salt=b.salt;proof=await digest(b.proof);
+  }
+  const generation=random();
+  // Compare-and-swap also prevents a stale administrator tab re-enabling a closed library.
+  const [result]=await db.batch([
+    b.generation===''?
+      db.prepare('INSERT OR IGNORE INTO gate(id,generation,salt,verifier) VALUES(1,?,?,?)').bind(generation,salt,proof):
+      db.prepare('UPDATE gate SET generation=?,salt=?,verifier=?,tries=0,window=0 WHERE id=1 AND generation=?').bind(generation,salt,proof,b.generation),
+    db.prepare('DELETE FROM sessions WHERE generation NOT IN (SELECT generation FROM gate WHERE id=1)')
+  ]);
+  if(!result.meta.changes)return json({error:'Der Zugang wurde bereits geändert. Bitte neu laden.'},409);
+  return json({role:'owner',generation,enabled:!disable});
 }
+
 function partKey(id:string,kind:string,part:number){return id+'/'+kind+'/'+part;}
 async function discard(db:D1Database,bucket:R2Bucket,r:Row,deadOnly=false){
   const state=deadOnly?"state='pending'":"revision=?";
@@ -112,6 +174,10 @@ async function route(req:Request){
   const admin=Boolean(user?.userId && ((owner && user.email.toLowerCase()===owner)||
     (process.env.NODE_ENV==='development' && user.userId==='local_seedy' && ['localhost','127.0.0.1'].includes(url.hostname))));
   const now=Date.now();
+  if(area!=='admin'){
+    const denied=await access(req,db,admin,now,area);
+    if(denied)return denied;
+  }
   if(area==='gallery'&&path.length===1&&method==='GET'){
     const rows=await db.prepare("SELECT * FROM models WHERE state='ready' AND access='public' AND (expiry=0 OR expiry>?) ORDER BY created DESC").bind(now).all<Row>();
     return json({rows:rows.results.map(r=>info(r))});
@@ -136,6 +202,7 @@ async function route(req:Request){
         .bind(id,title,folder,now,n,JSON.stringify(sizes),JSON.stringify(b.dimensions),random()).run();
       return json({id},201);
     }
+    if(key==='access'&&path.length===2&&method==='PUT')return changeAccess(req,db);
     if(!isKey(key))return missing();
     const r=await db.prepare('SELECT * FROM models WHERE id=?').bind(key).first<Row>();
     if(!r)return missing();
@@ -178,50 +245,19 @@ async function route(req:Request){
     if(path.length===2&&method==='PATCH'&&r.state==='ready'){
       const b=await body(req),[title,folder]=labels(b);
       const access=String(b.access),expiry=Number(b.expiry);
-      check(['private','link','public','password'].includes(access));
+      check(['private','link','public'].includes(access));
       check(Number.isSafeInteger(expiry)&&(expiry===0||expiry>now),'Das Ablaufdatum muss in der Zukunft liegen.');
-      let verifier:string|null=null;
-      if(access==='password'){
-        if(!b.proof&&r.access==='password')verifier=r.verifier;
-        else{
-          check(typeof b.proof==='string'&&/^[a-f0-9]{64}$/.test(b.proof)&&typeof b.salt==='string'&&isKey(b.salt),'Passwort fehlt.');
-          verifier=b.salt+'.'+await digest(b.proof);
-        }
-        check(verifier);
-      }
-      const rotate=access!==r.access||b.renew===true||verifier!==r.verifier||(r.expiry&&r.expiry<=now);
+      const rotate=access!==r.access||b.renew===true||(r.expiry&&r.expiry<=now);
       const changed=await db.prepare("UPDATE models SET title=?,folder=?,access=?,expiry=?,token=?,verifier=?,revision=revision+1,tries=0,window=0 WHERE id=? AND revision=? AND state='ready' RETURNING *")
-        .bind(title,folder,access,expiry,rotate?random():r.token,verifier,key,Number(b.revision)).first<Row>();
+        .bind(title,folder,access,expiry,rotate?random():r.token,null,key,Number(b.revision)).first<Row>();
       return changed?json({model:info(changed,true)}):conflict();
     }
     return missing();
   }
   if(area!=='model'||!isKey(key)||path.length>3)return missing();
   const r=await db.prepare("SELECT * FROM models WHERE token=? AND state='ready'").bind(key).first<Row>();
-  if(!r||(!admin&&(r.access==='private'||(r.expiry&&r.expiry<=now))))return missing();
-  if(r.access==='password'&&!admin){
-    if(op==='unlock'&&method==='POST'&&r.verifier){
-      const b=await body(req);
-      check(typeof b.proof==='string'&&/^[a-f0-9]{64}$/.test(b.proof));
-      const slot=Math.floor(now/300000);
-      // Isolate typos from different visitors. Only a short-lived, per-link
-      // digest is retained. The model also has an overall traffic ceiling.
-      const source=await digest(key+':'+slot+':'+(req.headers.get('cf-connecting-ip')||'unknown'));
-      const [,counter]=await db.batch([
-        db.prepare('DELETE FROM attempts WHERE slot<?').bind(slot),
-        db.prepare('INSERT INTO attempts(bucket,slot,n) VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET n=n+1 WHERE n<15').bind(source,slot)
-      ]);
-      if(!counter.meta.changes)return json({error:'Bitte nach fünf Minuten erneut versuchen.'},429);
-      const allowed=await db.prepare("UPDATE models SET tries=CASE WHEN window=? THEN tries+1 ELSE 1 END,window=? WHERE token=? AND (window<>? OR tries<150)").bind(slot,slot,key,slot).run();
-      if(!allowed.meta.changes)return json({error:'Bitte nach fünf Minuten erneut versuchen.'},429);
-      if(await digest(b.proof)!==r.verifier.split('.')[1])return json({error:'Passwort stimmt nicht.'},403);
-      await db.prepare('DELETE FROM attempts WHERE bucket=?').bind(source).run();
-      const until=now+3600000;
-      const cookie='view_'+key+'='+until+'.'+await signature(r,until)+'; Path=/api/model/'+key+'; HttpOnly; SameSite=Strict; Max-Age=3600'+(url.protocol==='https:'?'; Secure':'');
-      return json({ok:true},200,{'Set-Cookie':cookie});
-    }
-    if(!await granted(req,r))return json({error:'Passwort erforderlich.',salt:r.verifier?.split('.')[0]},401);
-  }
+  // Legacy model passwords require the owner to share the model again.
+  if(!r||(!admin&&(!['public','link'].includes(r.access)||(r.expiry&&r.expiry<=now))))return missing();
   if(method!=='GET')return missing();
   if(path.length===2)return json(info(r));
   return fields.includes(op)?download(bucket,r,op):missing();

@@ -21,3 +21,18 @@ export const attempts = sqliteTable('attempts',{
   slot:integer('slot').notNull(),
   n:integer('n').notNull(),
 },t=>[index('timeslot').on(t.slot)]);
+
+// One owner-managed password. A new generation immediately invalidates all older sessions.
+export const gate = sqliteTable('gate',{
+  id:integer('id').primaryKey(),
+  generation:text('generation').notNull(),
+  salt:text('salt').notNull(),
+  verifier:text('verifier').notNull(),
+  window:integer('window').notNull().default(0),
+  tries:integer('tries').notNull().default(0),
+});
+export const sessions = sqliteTable('sessions',{
+  digest:text('digest').primaryKey(),
+  generation:text('generation').notNull(),
+  expires:integer('expires').notNull()
+},t=>[index('expires_at').on(t.expires)]);

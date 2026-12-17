@@ -15,6 +15,13 @@
       "when": 1797507530920,
       "tag": "0001_spooky_zeigeist",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797508200003,
+      "tag": "0002_guest_access",
+      "breakpoints": true
     }
   ]
 }

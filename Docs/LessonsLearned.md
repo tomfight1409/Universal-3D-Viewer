@@ -237,3 +237,5 @@ Eine der beiden zusätzlich gefüllten Taschen lag zwischen den festen Messstrah
 ## 17.12.2026 · Freigabe eines 3D-Modells
 
 Beim Teilen einer Slicerdatei können Einstellungen, Notizen und Vorschaubilder mit übertragen werden. Die Bibliothek erstellt vor dem bewussten Upload beide Downloads aus der eingelesenen Geometrie neu. Dabei können herstellerspezifische Farben oder Texturen fehlen. Originale behalten. Die Sichtbarkeit erst nach Abgleich der vollständigen Blockliste erlauben und bei jedem Abruf erneut prüfen. Ein lokal geprüfter Transfer über mehrere Blöcke war bytegleich. Widerruf sperrt neue Anfragen, bereits geladene Kopien bleiben erhalten. [Tests](PhaseLog.md)
+
+Ergänzung zur Bibliothek v2. Eine Einzelfreigabe schützt die restliche Galerie nicht. Für ein gemeinsames Passwort muss jeder Abruf noch vor der Modellabfrage eine gültige Gastanmeldung oder die Eigentümerberechtigung prüfen. Im lokalen Test blieb auch ein zuvor funktionierender kopierter Direktlink nach der Abmeldung gesperrt.

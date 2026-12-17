@@ -52,15 +52,34 @@ const send=async(path,cookie='',method='GET',body,status=200,extra={})=>{
  };
  let r=await assemble(files,m.triangles);
  const path='admin/'+r.id;
- const gallery=async()=> (await (await send('gallery')).json()).rows.some(m=>m.token===r.token);
+ const access=async(cookie='')=>(await send('access',cookie)).json();
+ let auth=await access(owner);assert.equal(auth.role,'owner');
+ const update=async extra=>{
+  const data={generation:auth.generation,...extra};
+  await send('admin/access','','PUT',data,401);
+  auth=await (await send('admin/access',owner,'PUT',data)).json();
+  await send('admin/access',owner,'PUT',data,409);
+ };
+ const credential=()=>{
+  const salt=key(),proof=pbkdf2Sync(key(),salt,600000,32,'sha256').toString('hex');
+  return {salt,proof};
+ };
+ const login=async c=>{
+   const cookie=(await send('access','','POST',c)).headers.get('set-cookie');
+   assert.match(cookie,/HttpOnly/);
+   const grant=cookie.split(';')[0];
+   assert.equal((await access(grant)).role,'guest');return grant;
+ };
+ let grant='';
+ const gallery=async()=> (await (await send('gallery',grant)).json()).rows.some(m=>m.token===r.token);
  const change=async(access,more={})=>{
   const b={title:'Beispiel',folder:'Teile',revision:r.revision,access,expiry:0,...more};
   const old=r.token;
   r=(await (await send(path,owner,'PATCH',b)).json()).model;
   await send(path,owner,'PATCH',b,409);
-  if(old!==r.token)await send('model/'+old+'/3mf','','GET',undefined,404);
+  if(old!==r.token)await send('model/'+old+'/3mf',grant,'GET',undefined,404);
  };
- const verify=async(cookie='',status=200)=>{
+ const verify=async(cookie=grant,status=200)=>{
   for(const k of Object.keys(files)){
    const res=await send('model/'+r.token+'/'+k,cookie,'GET',undefined,status);
    if(status===200){
@@ -69,17 +88,39 @@ const send=async(path,cookie='',method='GET',body,status=200,extra={})=>{
    }
   }
  };
- await verify('',404);await verify(owner);assert.ok(!await gallery());
- await change('link');await verify();assert.ok(!await gallery());
- await change('public');await verify();assert.ok(await gallery());
- const salt=key(),proof=pbkdf2Sync('Testwort',salt,600000,32,'sha256').toString('hex');
- await change('password',{proof,salt});await verify('',401);assert.ok(!await gallery());
- await send('model/'+r.token+'/unlock','','POST',{proof:hash('wrong')},403);
- const grant=(await send('model/'+r.token+'/unlock','','POST',{proof})).headers.get('set-cookie').split(';')[0];
- await verify(grant);await change('password',{renew:true});await verify(grant,401);
- await change('link',{expiry:Date.now()+1400});await verify();
- await new Promise(resolve=>setTimeout(resolve,1500));await verify('',404);
- await change('private');await verify('',404);
+ const denied=async(cookie='')=>{
+   const res=await send('gallery',cookie,'GET',undefined,401);
+   assert.match(res.headers.get('cache-control'),/no-store/);
+   assert.ok(!(await res.text()).includes(r.token));
+   await send('model/'+r.token,cookie,'GET',undefined,401);
+   await verify(cookie,401);
+ };
+ await update({disable:true});
+ await denied();await verify(owner);assert.equal((await access()).salt,'');
+ const first=credential();
+ await send('access','','POST',first,401);
+ await update(first);
+ await send('access','','POST',{...first,proof:hash('wrong')},403);
+ grant=await login(first);
+ await send('admin',grant,'GET',undefined,401);
+ await send('admin/access',grant,'PUT',{disable:true},401);
+ await verify(grant,404);await verify(owner);assert.ok(!await gallery());
+ await change('link');await verify();await denied();assert.ok(!await gallery());
+ await change('public');await verify();assert.ok(await gallery());await denied();
+ const other=await login(first);
+ await send('access',other,'DELETE');await denied(other);await verify();
+ await denied(grant.slice(0,-2)+'xx');
+ const next=credential();
+ await update(next);await denied(grant);await send('access','','POST',first,409);
+ await Promise.all(Array.from({length:15},()=>send('access','','POST',{...next,proof:key().padEnd(64,'a')},403)));
+ await send('access','','POST',next,429);
+ const last=credential();
+ await update(last);grant=await login(last);await verify();assert.ok(await gallery());
+ await change('link',{expiry:Date.now()+1400});await verify();await denied();
+ await new Promise(resolve=>setTimeout(resolve,1500));await verify(grant,404);
+ await change('private');await verify(grant,404);
+ await update({disable:true});await denied(grant);await verify(owner);
+ console.log('OK: guest gate, private, direct links, session rotation, rate limit, logout, disable');
  await send(path,owner,'DELETE',{revision:r.revision});
  await verify(owner,404);
  console.log('OK: 3MF, STL, login, owner, upload, integrity, public, link, password, expiry, rotate, revoke, delete');

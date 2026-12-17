@@ -238,3 +238,7 @@ Die unabhängige Codex-Prüfung führte zu Grenzen für große Punktfächer und 
 ## 17.12.2026 · Eigenständige Modellbibliothek
 
 Zwei begrenzte beratende Runden mit Claude Code, ohne Werkzeugzugriff und ohne private Modelldaten. Entwurf mit serverseitiger Eigentümerprüfung, getrennter Fertigstellung und Freigabe, erneuter Prüfung je Download und erneuerbaren Links übernommen. Im zweiten Durchgang wurden die Begrenzung von JSON ohne Content-Length, zu breite Sperren bei Fehlversuchen, Wiederholung abgebrochener Löschungen und die Kontrolle aller Uploadblöcke angesprochen. Umsetzung mit begrenztem Lesepuffer, zeitgebundenen Zählern pro Quelle und Link, erneuter Bereinigung und SHA-256-Abgleich des gesamten Blockverzeichnisses. Die lokale Integration prüft unter anderem unvollständige und widersprüchliche Uploads, den Download und den Rechtewechsel. Kein externes Sicherheitsaudit.
+
+## 17.12.2026 · Gastzugang v2
+
+Eine beratende Runde mit Claude Code ohne Werkzeuge. Empfehlung zur Prüfung von Nebenwegen, Caches, Widerruf und Anmeldebegrenzung aufgegriffen. Lokale Gegenproben mit getrennter Gastanmeldung und Aufruf ohne Cookie für Metadaten, Vorschau und Downloads. Nach Passwortwechsel und Sperrung verweigert die API neue Abrufe. Bereits übertragene Dateien und begonnene Downloads lassen sich dadurch nicht zurückholen. Keine Prüfung über ein verteiltes Netz von Clients.

@@ -4,7 +4,7 @@ export type Model={
  dimensions:number[];triangles:number;sizes:Record<string,number>;state:string;
 };
 export const admin='/api/admin',manage='/?verwaltung=1';
-export const modeNames:Record<string,string>={private:'Privat',link:'Nur mit Link',password:'Mit Passwort',public:'Öffentlich'};
+export const modeNames:Record<string,string>={private:'Privat',link:'Mit Passwort und Link',public:'In der Bibliothek'};
 export const endpoint=(r:Model)=>'/api/model/'+r.token;
 export const url=(r:Model)=>'/#modell/'+r.token;
 export const expired=(r:Model)=>!!r.expiry&&r.expiry<=Date.now();
@@ -15,6 +15,7 @@ export async function api<T=unknown>(path:string,method='GET',data?:unknown,sign
  if(data)headers['Content-Type']='application/json';
  const response=await fetch(path,{method,headers,cache:'no-store',body:data?JSON.stringify(data):undefined,signal});
  const obj=await response.json().catch(()=>({error:'Bitte Verbindung prüfen.'})) as {error?:string;salt?:string};
+ if(response.status===401&&(path==='/api/gallery'||path.startsWith('/api/model/')))window.dispatchEvent(new Event('library-locked'));
  if(!response.ok)throw Object.assign(new Error(obj.error||'Anfrage fehlgeschlagen.'),{status:response.status,salt:obj.salt});
  return obj as T;
 }

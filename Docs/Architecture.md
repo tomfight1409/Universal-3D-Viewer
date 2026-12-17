@@ -349,3 +349,7 @@ Nach der Konturanpassung übergibt `surface-auto-v214.js` die belegten Rückwän
 ## Online-Modellbibliothek v1
 
 Die [Modellbibliothek](../bibliothek/README.md) ist eine eigenständige Anwendung mit öffentlicher WebGL-Ansicht und serverseitiger Eigentümerprüfung. Der lokale Editor öffnet nur eine externe Seite. Ein separater Worker verwendet die vorhandenen Viewer-Codecs, erstellt Standard-3MF und STL und übergibt die Geometrie für das Vorschaubild. D1 verwaltet die Rechte und den Status, R2 enthält die privaten Datenblöcke. Der Server prüft jede Modellanfrage und streamt einen Block nach dem anderen. Der lokale Service Worker speichert keine freigegebenen Downloads.
+
+## Bibliothek v2 · Gemeinsamer Gästezugang
+
+Nur die Einstiegsseite ist ohne Zugang aufrufbar. Die API weist anonyme Modellanfragen vor der Modellsuche zurück. Die Kontoverwaltung der Plattform identifiziert den Eigentümer. Der davon getrennte gemeinsame Gastzugang verwendet einen gesalzenen PBKDF2-Nachweis und einen serverseitig gespeicherten Prüfwert. Gastanmeldungen erhalten ein zufälliges HttpOnly-Cookie. D1 enthält dessen SHA-256-Wert, die Passwortgeneration und das Ablaufdatum. Passwortwechsel oder Sperrung wechseln die Generation und entziehen allen bisherigen Sitzungen die Berechtigung. Private Modelle bleiben gesperrt. Die frühere Bezeichnung „public“ bezeichnet intern ausschließlich die Liste nach Anmeldung. Frühere Einzelpasswortmodelle sind nur dem Eigentümer zugänglich. Migration 0002 ergänzt zwei Tabellen ohne Modelländerungen.

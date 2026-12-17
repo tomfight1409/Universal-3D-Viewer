@@ -114,3 +114,21 @@ form .hint{margin-top:-.28rem}
  footer button{font-size:.9rem;padding-inline:.65rem;flex-grow:1}
 }
 @media(max-width:360px){.account{font-size:.84rem;gap:.25rem}.logo{gap:.4rem}.bar{width:94%}.bar .button{font-size:.86rem}}
+
+.gate{margin:clamp(0px,5vh,4rem) auto;gap:1.05rem}
+.lock{display:grid;place-items:center;background:#e2f5ee;color:var(--accent);border-radius:16px;width:3.6rem;height:3.6rem}
+.lock svg{width:1.8rem;height:1.8rem}
+.settings{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(1rem,3vw,1.65rem);display:grid;gap:.85rem;margin-bottom:1.8rem}
+.settings h2{display:flex;align-items:center;font-size:1.18rem;gap:.5rem}
+.settings h2 svg{color:var(--accent)}
+.settings form{max-width:460px}
+.settings .actions{flex-wrap:wrap}
+.settings .success{margin:0}
+.ownerNote{margin:0 0 1.3rem}
+@media(max-width:540px){
+ .gate{padding:1.45rem}
+ .gate h1{font-size:1.46rem}
+ .bar .account{font-size:.87rem;gap:.3rem}
+ .settings .actions button{flex:1 1 100%}
+}
+@media(max-width:370px){.bar .logo img{display:none}.bar .logo{max-width:112px}}

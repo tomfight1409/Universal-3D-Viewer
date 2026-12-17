@@ -5,7 +5,7 @@ import {admin,api,endpoint,errorText,expired,manage,modeNames,url,type Model} fr
 import Viewer from './viewer';
 import Administration from './admin';
 
-export default function Library({login,logout}:{login:string;logout:string}){
+export default function Library({login,logout,settings,leave}:{login:string;logout:string;settings:React.ReactNode;leave:()=>void}){
  const [route,go]=useState(''),[rows,list]=useState<Model[]>([]),[loading,load]=useState(true);
  const [problem,fail]=useState(''),[code,setCode]=useState(0),[filter,search]=useState(''),[folder,select]=useState('');
  const [dialog,open]=useState<Model|true>(),[version,refresh]=useState(0),[note,notify]=useState('');
@@ -32,13 +32,16 @@ export default function Library({login,logout}:{login:string;logout:string}){
  const folders=Array.from(new Set(rows.map(r=>r.folder).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'de'));
  const visible=rows.filter(m=>(!folder||m.folder===folder)&&m.title.toLowerCase().includes(filter.trim().toLowerCase()));
  const single=route.startsWith('view:')||route==='demo';
- const sample=route==='home'&&!loading&&!problem&&!rows.length;
+ const sample=!!settings&&route==='home'&&!loading&&!problem&&!rows.length;
  return <>
   <nav><div className="bar">
     <a className="logo" href="/"><img src="/favicon.svg" alt="" width="39" height="39"/>Universal 3D Viewer</a>
     {owner?<div className="actions"><a href="/" className="button">Galerie</a>{!problem&&!loading&&<a href={logout} target="_top" aria-label="Abmelden" title="Abmelden" className="square"><LogOut/></a>}</div>:
-     single?<a className="button" href="/">Bibliothek</a>:
-     <a className="account" title="Zur Verwaltung" href={manage}><UserRound/>Verwaltung</a>}
+     <div className="actions">
+       {single&&<a className="button" href="/">Bibliothek</a>}
+       {settings?<a className="account" title="Zur Verwaltung" href={manage}><UserRound/>Verwaltung</a>:
+       <button className="account" onClick={leave} aria-label="Abmelden"><LogOut/>{!single&&'Abmelden'}</button>}
+     </div>}
    </div></nav>
   <main>
    {single?<Viewer key={route} token={route.slice(5)}/>:problem?
@@ -48,13 +51,15 @@ export default function Library({login,logout}:{login:string;logout:string}){
     </section>:<>
     <div className="heading">
      <div><h1>{owner?'Meine Modelle':'Modellbibliothek'}</h1>
-     {owner?<p>Hier verwaltest du deine Dateien und Freigaben.</p>:sample?<p>Noch keine öffentlichen Modelle. Probiere den Viewer mit diesem Beispiel aus.</p>:null}</div>
+     {owner?<p>Hier verwaltest du deine Dateien und Freigaben.</p>:sample?<p>Noch keine Modelle in der Bibliothek. Hier siehst du ein Beispiel.</p>:null}</div>
      {owner&&!loading&&<button className="primary" onClick={()=>{notify('');open(true);}}><CloudUpload/>Modell hochladen</button>}
     </div>
+    {owner&&settings}
+    {!owner&&settings&&<p className="ownerNote">Eigentümeransicht · Gäste benötigen das gemeinsame Passwort.</p>}
     {note&&<p className="success" role="status">{note}</p>}
     {loading?<p role="status">Bibliothek wird geladen …</p>:
      sample?<Viewer token=""/>:
-     rows.length===0?<section className="notice"><Box/><h2>Dein erstes Modell</h2><p>Wähle eine Datei aus. Du siehst zuerst eine Vorschau und entscheidest nach dem Upload, wer sie öffnen darf.</p></section>:<>
+     rows.length===0&&!owner?<section className="notice"><Box/><h2>Noch keine Modelle freigegeben</h2></section>:rows.length===0?<section className="notice"><Box/><h2>Dein erstes Modell</h2><p>Wähle eine Datei aus. Du siehst zuerst eine Vorschau und entscheidest nach dem Upload, wer sie öffnen darf.</p></section>:<>
       <div className="filters">
        <label className="inline"><Search/><input type="search" value={filter} onChange={e=>search(e.target.value)} placeholder="Modelle suchen" aria-label="Modelle suchen"/></label>
        <label className="inline"><Folder/><select value={folder} aria-label="Ordner filtern" onChange={e=>select(e.target.value)}><option value="">Alle Ordner</option>{folders.map(s=><option key={s}>{s}</option>)}</select></label>

@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {Check,CloudUpload,Copy,FileBox,Link2,Trash2,X} from 'lucide-react';
-import {admin,api,errorText,expired,modeNames,read,size,thumbnail,upload,url,verifier,type Model,type Prepared} from './client';
+import {admin,api,errorText,expired,modeNames,read,size,thumbnail,upload,url,type Model,type Prepared} from './client';
 
 type Props={model?:Model;folders:string[];close:()=>void;update:(m?:Model)=>void};
 export default function Administration({model,folders,close,update}:Props){
@@ -11,7 +11,7 @@ export default function Administration({model,folders,close,update}:Props){
  const [busy,wait]=useState(false),[error,fail]=useState(''),[msg,status]=useState('');
  const [drag,over]=useState(false),[confirm,ask]=useState(false),[copied,copy]=useState(false);
  const [date,setDate]=useState(model?.expiry?new Date(model.expiry-1-new Date(model.expiry-1).getTimezoneOffset()*60000).toISOString().slice(0,10):'');
- const [renew,rotate]=useState(false),[password,pass]=useState('');
+ const [renew,rotate]=useState(false);
  useEffect(()=>{const dialog=modal.current!;dialog.showModal();return ()=>{dialog.close();active.current?.abort();};},[]);
  useEffect(()=>()=>{if(src)URL.revokeObjectURL(src);},[src]);
  const link=model&&model.access!=='private'&&!expired(model)?location.origin+url(model):'';
@@ -43,8 +43,7 @@ export default function Administration({model,folders,close,update}:Props){
    }else{
     const expiry=mode!=='private'&&date?new Date(date+'T00:00:00'):null;
     if(expiry)expiry.setDate(expiry.getDate()+1);
-    const credentials=mode==='password'&&password?await verifier(password):{};
-    const data={title,folder,access:mode,expiry:expiry?.getTime()||0,revision:model.revision,renew,...credentials};
+    const data={title,folder,access:mode,expiry:expiry?.getTime()||0,revision:model.revision,renew};
     const r=await api<{model:Model}>(admin+'/'+model.id,'PATCH',data);
     update(r.model);
    }
@@ -75,15 +74,14 @@ export default function Administration({model,folders,close,update}:Props){
    </>}
    {model&&<>
     <label>Zugriff<select value={mode} onChange={e=>setMode(e.target.value)}>{Object.entries(modeNames).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
-    <p className="hint">{{private:'Nur du kannst das Modell öffnen.',link:'Wer den Link hat, kann das Modell ansehen und herunterladen.',public:'Das Modell erscheint in der öffentlichen Bibliothek.',password:'Besucher brauchen den Link und das Passwort.'}[mode]}</p>
-    {mode==='password'&&<label>{model.access==='password'?'Neues Passwort (leer lassen zum Beibehalten)':'Passwort'}<input type="password" autoComplete="new-password" value={password} onChange={e=>pass(e.target.value)} minLength={8} required={model.access!=='password'} placeholder="Mindestens 8 Zeichen"/></label>}
+    <p className="hint">{{private:'Nur du kannst das Modell öffnen.',link:'Gäste brauchen den Modelllink und das gemeinsame Passwort.',public:'Alle mit dem gemeinsamen Passwort können dieses Modell in der Bibliothek finden und herunterladen.'}[mode]}</p>
     {mode!=='private'&&<label>Freigabe bis einschließlich (optional)<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label>}
-    {link&&mode===model.access&&!password&&<>
+    {link&&mode===model.access&&<>
      <label className="check"><input type="checkbox" checked={renew} onChange={e=>rotate(e.target.checked)}/>Bisherigen Link ersetzen</label>
      {!renew&&<><label>Aktiver Freigabelink<input readOnly onFocus={e=>e.target.select()} value={link}/></label>
       <button type="button" className="copy" onClick={async()=>{try{await navigator.clipboard.writeText(link);copy(true);}catch{fail('Bitte den Link im Feld kopieren.');}}}>{copied?<Check/>:<Copy/>}{copied?'Link kopiert':'Link kopieren'}</button></>}
     </>}
-    {link&&(mode!==model.access||password||renew)&&<p className="warning">Beim Speichern wird der bisherige Link ungültig.</p>}
+    {link&&(mode!==model.access||renew)&&<p className="warning">Beim Speichern wird der bisherige Link ungültig.</p>}
     {expired(model)&&mode!=='private'&&<p className="warning">Abgelaufen. Für einen neuen Link das Datum ändern oder entfernen.</p>}
    </>}
   </>}

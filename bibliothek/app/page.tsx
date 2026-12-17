@@ -1,5 +1,5 @@
 import {chatGPTSignInPath,chatGPTSignOutPath} from './chatgpt-auth';
-import Library from './library';
+import Access from './access';
 export default function Page(){
- return <Library login={chatGPTSignInPath('/?verwaltung=1')} logout={chatGPTSignOutPath('/')}/>;
+ return <Access login={chatGPTSignInPath('/?verwaltung=1')} logout={chatGPTSignOutPath('/')}/>;
 }

@@ -223,3 +223,5 @@ Bei Änderungen an `surface-throat-v214.js` auch benachbarte Bohrungen, kleinste
 ## Optionale Modellbibliothek
 
 Der lokale Viewer darf weder Projektstände noch geöffnete Modelle automatisch übertragen. Der separate [Bibliotheksdienst](bibliothek/README.md) nimmt nur ausdrücklich gestartete Uploads des Eigentümers an. Gäste dürfen freigegebene Modelle ansehen und als 3MF oder STL herunterladen. Bei Änderungen Freigabe, Widerruf und unvollständige Uploads lokal mit Testdaten prüfen. Keine echten Modelle oder Zugangsdaten einchecken.
+
+Ab Bibliothek v2 müssen alle Gastzugriffe auf Modellliste, Metadaten, Vorschaubilder, STL und 3MF das gemeinsame Passwort über eine gültige Sitzung nachweisen. Auch Links allein genügen nicht. Fehlende Konfiguration sperrt Gäste. Alte Versionen ohne diese Kontrolle niemals als frei erreichbare Galerie erneut bereitstellen.

@@ -10,6 +10,6 @@ Bedienung und Grenzen stehen in [LocalSurfaceRepair.md](Docs/LocalSurfaceRepair.
 
 ## Modelle teilen
 
-[Öffentliche Modellbibliothek](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/) · [Verwaltung](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/?verwaltung=1) · [Anleitung](bibliothek/README.md)
+[Passwortgeschützte Modellbibliothek](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/) · [Verwaltung](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/?verwaltung=1) · [Anleitung](bibliothek/README.md)
 
-Freigegebene Modelle im Browser betrachten und als 3MF oder STL herunterladen. Der Editor arbeitet weiterhin lokal. Nur die Verwaltung lädt nach ausdrücklicher Auswahl eine Modellkopie hoch.
+Mit dem gemeinsamen Gästepasswort freigegebene Modelle im Browser betrachten und als 3MF oder STL herunterladen. Der Editor arbeitet weiterhin lokal. Nur die Verwaltung lädt nach ausdrücklicher Auswahl eine Modellkopie hoch.

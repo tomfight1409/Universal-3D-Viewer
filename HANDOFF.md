@@ -361,3 +361,7 @@ Lokaler Prüfstand R26b nach zwei beratenden Claude-Runden und unabhängiger Cod
 Zweig `codex/modellbibliothek` auf R26. [Bibliothek](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/) als eigenständige Site v1 öffentlich erreichbar. [Verwaltung](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/?verwaltung=1) mit Eigentümerkonto. Das Beta-Menü „Speichern und wiederherstellen“ verlinkt auf die Verwaltung. Keine automatische Übermittlung des geöffneten Modells und keine Änderung der Reparatur oder der stabilen Seite.
 
 [Anleitung](bibliothek/README.md) und [Prüfprotokoll](Docs/PhaseLog.md). Live anonym Galerie, 3D-Beispiel und gesperrten Verwaltungszugriff geprüft. Upload und Freigabe lokal mit Testkonto geprüft. Erster angemeldeter Upload auf der veröffentlichten Site und physisches iPhone noch offen. Keine persönlichen Modelle hochgeladen. Bei Updates der Viewer-Formate den separaten Codec erneut erzeugen und beide Formate rücklesen.
+
+## 17.12.2026 · Bibliothek v2 · Gemeinsames Passwort
+
+Ersetzt die öffentliche Galerie und die bisherigen Einzelpasswörter der v1. [Eigentümer](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/?verwaltung=1) legt ein gemeinsames Gästepasswort fest. Beim Start sind Gäste gesperrt. [Gäste](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/) sehen nur nach erfolgreicher Eingabe freigegebene Modelle. Die Verwaltung erfordert weiterhin die Eigentümeranmeldung. Keine persönliche Datei für die Prüfung veröffentlicht. [Anleitung](bibliothek/README.md) und [Tests](Docs/PhaseLog.md).
