@@ -365,3 +365,7 @@ Zweig `codex/modellbibliothek` auf R26. [Bibliothek](https://modellbibliothek-3d
 ## 17.12.2026 · Bibliothek v2 · Gemeinsames Passwort
 
 Ersetzt die öffentliche Galerie und die bisherigen Einzelpasswörter der v1. [Eigentümer](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/?verwaltung=1) legt ein gemeinsames Gästepasswort fest. Beim Start sind Gäste gesperrt. [Gäste](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/) sehen nur nach erfolgreicher Eingabe freigegebene Modelle. Die Verwaltung erfordert weiterhin die Eigentümeranmeldung. Keine persönliche Datei für die Prüfung veröffentlicht. [Anleitung](bibliothek/README.md) und [Tests](Docs/PhaseLog.md).
+
+## 17.12.2026 · Bibliothek v3 · Horizontale Drehung per Finger
+
+Beim Ziehen mit einem Finger folgt die Vorderseite in der Startansicht der horizontalen Fingerbewegung. Die Änderung betrifft die [Modellbibliothek](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/) und lässt den lokalen Editor unverändert. Zwei-Finger-Bedienung, vertikale Steuerung, Maus und Tastatur bleiben gleich. Bestehende Tabs für die neue Bedienung neu laden. [Prüfung](Docs/PhaseLog.md)

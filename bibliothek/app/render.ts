@@ -95,7 +95,11 @@ export function renderer(canvas:HTMLCanvasElement,mesh:Mesh,photo=false){
     const dist=(q:PointerEvent)=>Math.hypot(q.clientX-t.clientX,q.clientY-t.clientY);
     magnify(dist(e)/Math.max(dist(prev),2));x+=dx/2;y+=dy/2;
    }else if(e.buttons===2||e.shiftKey){x+=dx;y+=dy;}
-   else if(pointers.size===1){yaw+=dx*.009;pitch+=dy*.009;}
+   else if(pointers.size===1){
+    // Increasing yaw moves the front of the model to the left on screen.
+    yaw+=(e.pointerType==='touch'?-dx:dx)*.009;
+    pitch+=dy*.009;
+   }
    schedule();
   },opt);
   canvas.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0015));},{...opt,passive:false});
