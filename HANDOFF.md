@@ -355,3 +355,9 @@ Entwicklungszweig `codex/v214-r25-kontur`, Ausgang R24 `c9ec595`. Separate Vorsc
 Entwicklungszweig `codex/v214-r26-flanken` auf R25. Der Modus **Außenkontur rekonstruieren** prüft bei **Gesamtes Modell reparieren** nach der bisherigen Glättung zusätzlich enge Mündungen an bestätigten Anschlüssen. Kein neuer Schalter. Zwei weitere Taschen in Original und vorrepariertem Trike gefüllt. Beide Male bleiben der frühere Vollkörper, die 19 Mulden und die drei überprüften Luftwege erhalten. Alle acht zusätzlichen Randwinkel sind kleiner. Die bisher tiefsten Messstrahlen ändern sich nicht. Bei einer Fortsetzung die Durchgangswände erhalten und nur eindeutig davon getrennte Seitenmulden bearbeiten.
 
 Lokaler Prüfstand R26b nach zwei beratenden Claude-Runden und unabhängiger Codex-Prüfung. [Ergebnisse und Einschränkungen](Docs/TrikeValidation.md), [Review](Docs/ClaudeReview.md), [Tests](Docs/RepairValidation.md). Keine Ablösung der stabilen Seite, keine Modell- oder Bilddaten im Repository.
+
+## 17.12.2026 · Online-Modellbibliothek
+
+Zweig `codex/modellbibliothek` auf R26. [Bibliothek](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/) als eigenständige Site v1 öffentlich erreichbar. [Verwaltung](https://modellbibliothek-3d.rvjq5mghqh.chatgpt.site/?verwaltung=1) mit Eigentümerkonto. Das Beta-Menü „Speichern und wiederherstellen“ verlinkt auf die Verwaltung. Keine automatische Übermittlung des geöffneten Modells und keine Änderung der Reparatur oder der stabilen Seite.
+
+[Anleitung](bibliothek/README.md) und [Prüfprotokoll](Docs/PhaseLog.md). Live anonym Galerie, 3D-Beispiel und gesperrten Verwaltungszugriff geprüft. Upload und Freigabe lokal mit Testkonto geprüft. Erster angemeldeter Upload auf der veröffentlichten Site und physisches iPhone noch offen. Keine persönlichen Modelle hochgeladen. Bei Updates der Viewer-Formate den separaten Codec erneut erzeugen und beide Formate rücklesen.

@@ -81,3 +81,7 @@ Punktzahl, Zahl der Mulden und gemessene Tiefe getrennt ausweisen. Die Abweichun
 ## R26 · Nachweis einer Füllung
 
 Tiefenmessungen unter einem festen Rand, Abweichungen zur geschätzten Außenkontur und freie Luftwege getrennt ausweisen. Ein Messstrahl kann seitlich unterhöhlte Bereiche verfehlen. Referenzdaten ausschließlich zur Auswertung verwenden.
+
+## Modellbibliothek
+
+Lokalen Viewer und [Online-Bibliothek](bibliothek/README.md) getrennt halten. Keine implizite Übertragung von Projekten, Originaldateien oder lokalen Sicherungen. Freigaberechte müssen auch für Vorschaubilder und direkte Downloads gelten.

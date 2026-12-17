@@ -219,3 +219,7 @@ Beim Ändern der Kugelgrenze oder des Fairings zuerst `tests/surface-fair-v214.t
 ## R26 · Tiefe Anschlusstaschen
 
 Bei Änderungen an `surface-throat-v214.js` auch benachbarte Bohrungen, kleinste Austritte, Gegenkörper, bereits verschobene Randpunkte und beide Farbströme prüfen. Im Trike-Vergleich zusätzlich die Tiefe unter der festen Randebene und alle Anschlusswinkel auswerten. Die bestehenden 8.786 Messstrahlen und drei Luftwege einschließlich der Ausgänge beibehalten. [Abnahme](Docs/TrikeValidation.md)
+
+## Optionale Modellbibliothek
+
+Der lokale Viewer darf weder Projektstände noch geöffnete Modelle automatisch übertragen. Der separate [Bibliotheksdienst](bibliothek/README.md) nimmt nur ausdrücklich gestartete Uploads des Eigentümers an. Gäste dürfen freigegebene Modelle ansehen und als 3MF oder STL herunterladen. Bei Änderungen Freigabe, Widerruf und unvollständige Uploads lokal mit Testdaten prüfen. Keine echten Modelle oder Zugangsdaten einchecken.

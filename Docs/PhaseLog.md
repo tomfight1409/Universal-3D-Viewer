@@ -441,3 +441,13 @@ Verfahrensvergleich und lesende Beratung durch Claude Code. Umsetzung im lokalen
 Nach der Beratung mit Claude wurde die automatische Außenkontur um eine begrenzte Suche hinter schmalen Öffnungen erweitert. Die letzte Fassung schützt auch die zweite Reihe der Stützflächen gegen Folgereparaturen. Der Gegenversuch mit zwei benachbarten Öffnungen unterscheidet Sacktasche und Durchgang. Auf dem vierfarbigen Trike und der vorreparierten Datei entstanden jeweils zwei zusätzliche Verschlüsse mit acht Dreiecken. Drei Wege und beide Ausgänge des ersten blieben offen. Die 30 bzw. 32 tiefen Messwerte über 0,05 mm bestehen weiter. Keine pauschale Freigabe weiterer Vertiefungen.
 
 249 JavaScript- und acht Python-Tests, Chromium am Vollmodell und Safari-Simulator am kleinen Prüfkörper bestanden. Die stabile Seite bleibt unverändert. [Trike](TrikeValidation.md) · [Testumfang](RepairValidation.md) · [Review](ClaudeReview.md).
+
+## 17.12.2026 · Modellbibliothek v1
+
+Separater Dienst für persönliche Uploads und eine schreibgeschützte Gastansicht. Die öffentliche Liste enthält nur ausdrücklich veröffentlichte, vollständige und gültige Einträge. Neue Uploads sind privat. Link, Passwort, Ablaufdatum und Widerruf wurden im lokalen Sites-Starter mit D1 und R2 geprüft. Das Menü der Entwicklungsseite verlinkt die Verwaltung. Cachekennung aktualisiert.
+
+- Lokale Integration mit Testidentität und Gast. Fremder Ursprung abgelehnt, unvollständiges Modell gesperrt, widersprüchlicher Block und veraltete Änderung abgelehnt. Wechsel der Rechte, Passwort, Ablauf, Linkwechsel, Widerruf und Löschung geprüft. Mehrteiliger Testdownload mit 9.648.084 Byte identisch.
+- Demomodell mit 64.320 Dreiecken in beiden Formaten getestet. Ein privates Modell mit 5.343.118 Dreiecken lokal konvertiert. Standard-3MF mit 83.661.072 Byte bei erneutem Einlesen mit gleicher Dreieckszahl und gleichen Außenmaßen, binäres STL mit 267.155.984 Byte erzeugt. Kein Nachweis aller Farben und Slicerfunktionen.
+- TypeScript, Site-Build, 249 Node-Tests und Chromium-Test des Editors bei 390 Pixel Breite bestanden. Lokale Galerie mit Upload, Freigabe und Gastansicht im Browser geprüft. Live öffentliche Seite und leere Galerie-API mit HTTP 200, Verwaltung anonym HTTP 401, Spiralvase und beide Downloadlinks sichtbar. Live-Upload mit echtem Eigentümerkonto, großer Online-Transfer und physisches iPhone offen.
+
+[Bedienung und Grenzen](../bibliothek/README.md) · [Beratung](ClaudeReview.md)

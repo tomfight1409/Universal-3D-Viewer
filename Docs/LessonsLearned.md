@@ -233,3 +233,7 @@ Ein Gitter mit gleich gerichteten Diagonalen lieferte unter einer geraden Nut sc
 Ein bereits verschobener Punkt am Rand einer tiefen Tasche kann einen sicheren Verschluss verhindern, wenn seine gesamte Umgebung pauschal gesperrt wird. Im vierfarbigen Trike ließ sich die Mündung am aktuellen Netz prüfen und ihr Rand unverändert übernehmen. Rückwände und auch die weiter außen zur Formerkennung gelesenen Dreiecke müssen über alle nachfolgenden Eingriffe hinweg gültig bleiben.
 
 Eine der beiden zusätzlich gefüllten Taschen lag zwischen den festen Messstrahlen. Für die Abnahme sind deshalb auch Schnitte durch die tiefsten Innenpunkte und ein Vergleich der Randwinkel wichtig. Umgekehrt sind hohe Tiefenmesswerte neben einem Durchgang kein Beweis für fehlendes Material. [Messverfahren und Grenzen](TrikeValidation.md)
+
+## 17.12.2026 · Freigabe eines 3D-Modells
+
+Beim Teilen einer Slicerdatei können Einstellungen, Notizen und Vorschaubilder mit übertragen werden. Die Bibliothek erstellt vor dem bewussten Upload beide Downloads aus der eingelesenen Geometrie neu. Dabei können herstellerspezifische Farben oder Texturen fehlen. Originale behalten. Die Sichtbarkeit erst nach Abgleich der vollständigen Blockliste erlauben und bei jedem Abruf erneut prüfen. Ein lokal geprüfter Transfer über mehrere Blöcke war bytegleich. Widerruf sperrt neue Anfragen, bereits geladene Kopien bleiben erhalten. [Tests](PhaseLog.md)

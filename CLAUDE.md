@@ -81,3 +81,7 @@ Bei der Konturkorrektur besonders auf die Unterscheidung zwischen Punktverteilun
 ## R26 · Prüfung am Anschluss
 
 Beim Review die in beiden Reihenfolgen gültigen Stützflächen, Rückwände und Austrittsstrahlen kontrollieren. Hinweise und Entscheidungen stehen in [ClaudeReview.md](Docs/ClaudeReview.md).
+
+## Reviews der Modellbibliothek
+
+[Anleitung](bibliothek/README.md) und [Review](Docs/ClaudeReview.md) beachten. Gastrechte, Linkwechsel, Schutz unvollständiger Uploads und beide Downloadformate mit generierten Daten prüfen. Keine privaten Modelle oder Geheimnisse an Review-Werkzeuge übermitteln.
